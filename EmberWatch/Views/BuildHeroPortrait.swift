@@ -61,6 +61,14 @@ struct PlayerPortraitView: View {
                 cornerRadius: heroCornerRadius,
                 accessibilityName: heroAccessibilityName
             )
+            .overlay(alignment: .bottomTrailing) {
+                if hasChosenCompanion {
+                    heroCompanion
+                        .offset(x: size * 0.22, y: -size * 0.04)
+                        .allowsHitTesting(false)
+                }
+            }
+            .padding(.trailing, hasChosenCompanion ? size * 0.22 : 0)
         } else if hasChosenCompanion {
             CompanionAvatarView(
                 species: species,
@@ -78,6 +86,21 @@ struct PlayerPortraitView: View {
                 size: size,
                 style: style,
                 extraGlow: extraGlow
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var heroCompanion: some View {
+        if species == .robot {
+            CompanionRobotImage(size: size * 0.5)
+        } else {
+            CompanionAvatarView(
+                species: species,
+                stage: stage,
+                tier: tier,
+                size: size * 0.5,
+                extraGlow: false
             )
         }
     }
