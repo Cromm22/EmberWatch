@@ -38,9 +38,9 @@ struct FoodDiaryView: View {
                     .listRowBackground(Color.clear)
                     
                     Section {
-                        scanFoodButton
                         scanBarcodeButton
                         searchFoodButton
+                        scanFoodButton
                     }
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .listRowSeparator(.hidden)
