@@ -5,10 +5,14 @@ import UIKit
 
 enum FoodScanError: Error, Equatable, Sendable {
     case missingAPIKey
+    case invalidAPIKey
     case imageEncodingFailed
     case network
+    case rateLimited
+    case outOfCredits
     case unparsable
     case emptyResult
+    case api(String)
 
     var alertTitle: String {
         switch self {
@@ -16,12 +20,12 @@ enum FoodScanError: Error, Equatable, Sendable {
             return "AI scan isn't set up yet"
         case .imageEncodingFailed:
             return "Couldn't use that photo"
-        case .network:
-            return "Couldn't analyze that photo"
         case .unparsable:
             return "Couldn't read that scan"
         case .emptyResult:
             return "No food detected"
+        case .invalidAPIKey, .network, .rateLimited, .outOfCredits, .api(_):
+            return "Couldn't analyze that photo"
         }
     }
 
@@ -29,14 +33,22 @@ enum FoodScanError: Error, Equatable, Sendable {
         switch self {
         case .missingAPIKey:
             return "Add an OpenAI API key on this device to estimate nutrition from photos, or enter the meal by hand."
+        case .invalidAPIKey:
+            return "AI scan key is invalid. Check OPENAI_API_KEY."
         case .imageEncodingFailed:
             return "Try another photo, or enter the food manually."
         case .network:
-            return "Check your connection and try again, or enter the food manually."
+            return "No connection. Check your internet and try again."
+        case .rateLimited:
+            return "Too many scans right now, try again in a moment."
+        case .outOfCredits:
+            return "AI scan is out of credits. Add credits to your OpenAI account to keep scanning."
         case .unparsable:
             return "The estimate came back in a format we couldn't use. Try another photo, or enter the food manually."
         case .emptyResult:
             return "We couldn't identify food in that photo. Try a closer shot, or enter the food manually."
+        case .api(let detail):
+            return "Couldn't analyze that photo. \(detail)"
         }
     }
 
@@ -50,7 +62,39 @@ enum FoodScanError: Error, Equatable, Sendable {
         if error is CancellationError {
             return .network
         }
+        if error is URLError {
+            return .network
+        }
         return .network
+    }
+
+    static func fromHTTP(statusCode: Int, data: Data) -> FoodScanError {
+        let apiError = (try? JSONDecoder().decode(OpenAIErrorEnvelope.self, from: data))?.error
+        let type = apiError?.type
+        let code = apiError?.code
+
+        if statusCode == 401 {
+            return .invalidAPIKey
+        }
+        if statusCode == 429 {
+            if code == "credit_balance_exhausted" || type == "insufficient_quota" {
+                return .outOfCredits
+            }
+            return .rateLimited
+        }
+
+        if let detail = shortenedOpenAIMessage(apiError?.message) {
+            return .api(detail)
+        }
+        return .api("HTTP \(statusCode)")
+    }
+
+    private static func shortenedOpenAIMessage(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if trimmed.count <= 180 { return trimmed }
+        return String(trimmed.prefix(177)) + "..."
     }
 }
 
@@ -204,11 +248,8 @@ enum FoodScanService: Sendable {
             throw FoodScanError.network
         }
 
-        if http.statusCode == 401 || http.statusCode == 403 {
-            throw FoodScanError.missingAPIKey
-        }
         guard (200..<300).contains(http.statusCode) else {
-            throw FoodScanError.network
+            throw FoodScanError.fromHTTP(statusCode: http.statusCode, data: data)
         }
 
         let envelope: OpenAIChatEnvelope
@@ -409,5 +450,34 @@ private struct OpenAIChatEnvelope: Codable, Sendable {
 
     struct Message: Codable, Sendable {
         var content: String?
+    }
+}
+
+private struct OpenAIErrorEnvelope: Decodable, Sendable {
+    var error: APIError?
+
+    struct APIError: Decodable, Sendable {
+        var message: String?
+        var type: String?
+        var code: String?
+
+        enum CodingKeys: String, CodingKey {
+            case message
+            case type
+            case code
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            message = try container.decodeIfPresent(String.self, forKey: .message)
+            type = try container.decodeIfPresent(String.self, forKey: .type)
+            if let value = try? container.decodeIfPresent(String.self, forKey: .code) {
+                code = value
+            } else if let value = try? container.decodeIfPresent(Int.self, forKey: .code) {
+                code = String(value)
+            } else {
+                code = nil
+            }
+        }
     }
 }
