@@ -8,11 +8,13 @@ struct FoodDiaryView: View {
     @EnvironmentObject var calorieGoalManager: CalorieGoalManager
     @EnvironmentObject var emberTalkManager: EmberTalkManager
     @State private var showingAddFood = false
+    @State private var showingFoodScan = false
     @State private var showingBarcodeScanner = false
     @State private var scannedProduct: FoodProduct?
     @State private var showingFoodSearch = false
     @State private var entryToEdit: FoodEntry?
     @State private var copyToastMessage: String?
+    @State private var showingScanSetupAlert = false
     
     var remainingCalories: Double {
         calorieGoalManager.calculateRemainingCalories(
@@ -36,6 +38,7 @@ struct FoodDiaryView: View {
                     .listRowBackground(Color.clear)
                     
                     Section {
+                        scanFoodButton
                         scanBarcodeButton
                         searchFoodButton
                     }
@@ -100,6 +103,19 @@ struct FoodDiaryView: View {
                 AddFoodView(isPresented: $showingAddFood)
                     .environmentObject(foodDataManager)
                     .environmentObject(emberTalkManager)
+            }
+            .sheet(isPresented: $showingFoodScan) {
+                FoodScanSheet(isPresented: $showingFoodScan)
+                    .environmentObject(foodDataManager)
+                    .environmentObject(emberTalkManager)
+            }
+            .alert("AI scan isn't set up yet", isPresented: $showingScanSetupAlert) {
+                Button("Enter manually") {
+                    showingAddFood = true
+                }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Add an OpenAI API key on this device to estimate nutrition from photos, or enter the meal by hand.")
             }
             .sheet(isPresented: $showingBarcodeScanner) {
                 BarcodeScannerView(
@@ -189,6 +205,34 @@ struct FoodDiaryView: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(EmberColors.lightPlum)
         )
+    }
+    
+    private var scanFoodButton: some View {
+        Button(action: presentFoodScan) {
+            HStack {
+                Image(systemName: "camera.fill")
+                    .font(.title2)
+                
+                Text("Scan Food")
+                    .font(.headline)
+            }
+            .foregroundColor(EmberColors.cream)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(EmberColors.ember)
+            )
+        }
+        .accessibilityHint("Take a photo of a meal to estimate nutrition")
+    }
+    
+    private func presentFoodScan() {
+        if FoodScanService.isConfigured {
+            showingFoodScan = true
+        } else {
+            showingScanSetupAlert = true
+        }
     }
     
     private var scanBarcodeButton: some View {
@@ -686,6 +730,8 @@ private struct ManualFoodVoiceRow: View {
 
 struct AddFoodView: View {
     @Binding var isPresented: Bool
+    var initialMealType: MealType = MealType.suggested()
+    var showsScanButton: Bool = true
     @EnvironmentObject var foodDataManager: FoodDataManager
     @EnvironmentObject var emberTalkManager: EmberTalkManager
     
@@ -699,6 +745,9 @@ struct AddFoodView: View {
     @State private var sodium = ""
     @State private var servingGrams = ""
     @State private var selectedMealType: MealType = MealType.suggested()
+    @State private var didApplyInitialMeal = false
+    @State private var showingFoodScan = false
+    @State private var showingScanSetupAlert = false
     
     var body: some View {
         NavigationView {
@@ -707,6 +756,9 @@ struct AddFoodView: View {
                     .ignoresSafeArea()
                 
                 Form {
+                    if showsScanButton {
+                        scanFoodSection
+                    }
                     foodDetailsSection
                     caloriesSection
                     macrosSection
@@ -737,6 +789,29 @@ struct AddFoodView: View {
                 }
             }
             .speechPermissionAlert(speechRecognizer)
+            .sheet(isPresented: $showingFoodScan) {
+                FoodScanSheet(
+                    isPresented: $showingFoodScan,
+                    initialMealType: selectedMealType,
+                    showsManualFallbackForm: false,
+                    onLogged: {
+                        isPresented = false
+                    }
+                )
+                .environmentObject(foodDataManager)
+                .environmentObject(emberTalkManager)
+            }
+            .alert("AI scan isn't set up yet", isPresented: $showingScanSetupAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Add an OpenAI API key on this device to estimate nutrition from photos, or enter the meal by hand.")
+            }
+            .onAppear {
+                if !didApplyInitialMeal {
+                    selectedMealType = initialMealType
+                    didApplyInitialMeal = true
+                }
+            }
             .onChange(of: speechRecognizer.transcript) { _, spoken in
                 applyLiveTranscript(spoken)
             }
@@ -746,6 +821,35 @@ struct AddFoodView: View {
             .onDisappear {
                 speechRecognizer.stopListening()
             }
+        }
+    }
+    
+    private var scanFoodSection: some View {
+        Section {
+            Button(action: presentFoodScan) {
+                HStack {
+                    Image(systemName: "camera.fill")
+                        .font(.title3)
+                    Text("Scan Food")
+                        .font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundColor(EmberColors.cream.opacity(0.35))
+                }
+                .foregroundColor(EmberColors.cream)
+            }
+            .accessibilityHint("Take a photo of a meal to estimate nutrition")
+        }
+        .listRowBackground(EmberColors.ember)
+    }
+    
+    private func presentFoodScan() {
+        speechRecognizer.stopListening()
+        if FoodScanService.isConfigured {
+            showingFoodScan = true
+        } else {
+            showingScanSetupAlert = true
         }
     }
     

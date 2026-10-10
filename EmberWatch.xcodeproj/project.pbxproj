@@ -78,6 +78,8 @@
 		COMPPKR00000000000000002 /* CompanionPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPPKR00000000000000001 /* CompanionPickerView.swift */; };
 		EVOCEL000000000000000002 /* EvolutionCelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EVOCEL000000000000000001 /* EvolutionCelebrationView.swift */; };
 		EQVIEW000000000000000002 /* EquipmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQVIEW000000000000000001 /* EquipmentView.swift */; };
+		F0ODSCAN0000000000000002 /* FoodScanService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0ODSCAN0000000000000001 /* FoodScanService.swift */; };
+		F0ODSCANV000000000000002 /* FoodScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0ODSCANV000000000000001 /* FoodScanView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -155,6 +157,8 @@
 		COMPPKR00000000000000001 /* CompanionPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPickerView.swift; sourceTree = "<group>"; };
 		EVOCEL000000000000000001 /* EvolutionCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionCelebrationView.swift; sourceTree = "<group>"; };
 		EQVIEW000000000000000001 /* EquipmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentView.swift; sourceTree = "<group>"; };
+		F0ODSCAN0000000000000001 /* FoodScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodScanService.swift; sourceTree = "<group>"; };
+		F0ODSCANV000000000000001 /* FoodScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodScanView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -208,6 +212,7 @@
 				241794DFC4C04FC2B1D379C7 /* ShareView.swift */,
 				8721E5A5D76F49409FD1125D /* ServingSizePickerView.swift */,
 				F00D5E4V1NG5H33T00000001 /* FoodServingSheet.swift */,
+				F0ODSCANV000000000000001 /* FoodScanView.swift */,
 				FAPKR0000000000000000001 /* FoodAmountPickerView.swift */,
 				BD9F37E2885F4A5DA562B21E /* BoardView.swift */,
 				ADDFR1END0000000000000001 /* AddFriendView.swift */,
@@ -260,6 +265,7 @@
 			isa = PBXGroup;
 			children = (
 				E207C3D8A8E94B9795D0B344 /* FoodLookupService.swift */,
+				F0ODSCAN0000000000000001 /* FoodScanService.swift */,
 				FN4MEFMT0000000000000001 /* FoodNameFormatting.swift */,
 			);
 			path = Services;
@@ -390,6 +396,8 @@
 				8E5DA849CC0443BE82012160 /* BoardView.swift in Sources */,
 				764DDF56756743BC868300EF /* BarcodeScannerView.swift in Sources */,
 				8F2CDB3CB6AF4483BE07C4BB /* FoodLookupService.swift in Sources */,
+				F0ODSCAN0000000000000002 /* FoodScanService.swift in Sources */,
+				F0ODSCANV000000000000002 /* FoodScanView.swift in Sources */,
 				FN4MEFMT0000000000000002 /* FoodNameFormatting.swift in Sources */,
 				17A3DEE4B67041BFA987AF40 /* WaterManager.swift in Sources */,
 				7A96FDEB984F4C908FB94581 /* EmberFlameAvatar.swift in Sources */,
