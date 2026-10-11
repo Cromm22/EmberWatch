@@ -118,6 +118,9 @@ struct OnboardingView: View {
         }
         if step == 2, let selectedBuild {
             characterManager.selectBuild(selectedBuild)
+            if selectedSpecies == nil {
+                selectedSpecies = CompanionSpecies.defaultPairing(for: selectedBuild)
+            }
         }
         if step == 3, let selectedSpecies {
             companionManager.selectSpecies(selectedSpecies, level: max(1, levelManager.level))

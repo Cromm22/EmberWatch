@@ -92,8 +92,8 @@ struct PlayerPortraitView: View {
 
     @ViewBuilder
     private var heroCompanion: some View {
-        if species == .robot {
-            CompanionRobotImage(size: size * 0.5)
+        if let art = species.artAssetName {
+            CompanionArtImage(assetName: art, size: size * 0.5)
         } else {
             CompanionAvatarView(
                 species: species,

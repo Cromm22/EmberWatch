@@ -10,17 +10,19 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
     case slime
     case phoenix
     case cyberCat
+    case golem
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .babyDragon: return "Baby Dragon"
+        case .babyDragon: return "Dragon"
         case .robot: return "Robot"
-        case .wolf: return "Wolf"
+        case .wolf: return "Spirit Wolf"
         case .slime: return "Slime"
         case .phoenix: return "Phoenix"
-        case .cyberCat: return "Cyber Cat"
+        case .cyberCat: return "Shadowcat"
+        case .golem: return "Golem"
         }
     }
 
@@ -31,7 +33,8 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
         case .wolf: return "Pack-minded and fierce"
         case .slime: return "Bouncy, bright, and brave"
         case .phoenix: return "Rises higher with every streak"
-        case .cyberCat: return "Sleek, curious, always watching"
+        case .cyberCat: return "Silent, swift, always watching"
+        case .golem: return "Unbreakable stone, steady heart"
         }
     }
 
@@ -43,6 +46,7 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
         case .slime: return "drop.fill"
         case .phoenix: return "bird.fill"
         case .cyberCat: return "cat.fill"
+        case .golem: return "mountain.2.fill"
         }
     }
 
@@ -55,6 +59,7 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
         case .slime: return "#4ade80"
         case .phoenix: return "#f43f5e"
         case .cyberCat: return "#a855f7"
+        case .golem: return "#78716c"
         }
     }
 
@@ -66,6 +71,7 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
         case .slime: return "#86efac"
         case .phoenix: return "#fb7185"
         case .cyberCat: return "#c084fc"
+        case .golem: return "#a8a29e"
         }
     }
 
@@ -77,6 +83,7 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
         case .slime: return "#dcfce7"
         case .phoenix: return "#fecdd3"
         case .cyberCat: return "#e9d5ff"
+        case .golem: return "#e7e5e4"
         }
     }
 
@@ -88,6 +95,31 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
         case .slime: return "#15803d"
         case .phoenix: return "#fbbf24"
         case .cyberCat: return "#22d3ee"
+        case .golem: return "#44403c"
+        }
+    }
+
+    /// Transparent-background illustration in Assets.xcassets, when the
+    /// species has one. Rendered with scaledToFit.
+    var artAssetName: String? {
+        switch self {
+        case .babyDragon: return "CompanionDragon"
+        case .robot: return "CompanionRobot"
+        case .wolf: return "CompanionSpiritWolf"
+        case .cyberCat: return "CompanionShadowcat"
+        case .golem: return "CompanionGolem"
+        case .slime, .phoenix: return nil
+        }
+    }
+
+    /// Default companion for each hero build.
+    static func defaultPairing(for build: BuildKind) -> CompanionSpecies {
+        switch build {
+        case .warrior: return .babyDragon
+        case .assassin: return .cyberCat
+        case .tank: return .golem
+        case .ranger: return .wolf
+        case .mage: return .robot
         }
     }
 

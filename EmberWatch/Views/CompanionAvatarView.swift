@@ -91,8 +91,8 @@ struct CompanionStageIcon: View {
 
     @ViewBuilder
     private var stageGlyph: some View {
-        if species == .robot {
-            CompanionRobotImage(size: size * 0.72)
+        if let art = species.artAssetName {
+            CompanionArtImage(assetName: art, size: size * 0.72)
         } else {
             Image(systemName: species.iconName)
                 .font(.system(size: size * 0.46, weight: .semibold))
