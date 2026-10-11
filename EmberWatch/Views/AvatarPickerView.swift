@@ -417,7 +417,8 @@ struct AvatarPickerView: View {
                                     style: style,
                                     isSelected: avatarManager.selectedAvatarId == style.id,
                                     isLocked: !unlocked,
-                                    price: SparksManager.avatarUnlockPrice
+                                    price: SparksManager.avatarUnlockPrice,
+                                    species: companionManager.resolvedSpecies
                                 ) {
                                     previewSubject = .avatar(style.id)
                                 }
@@ -996,6 +997,7 @@ struct AvatarThumbnail: View {
     let isSelected: Bool
     var isLocked: Bool = false
     var price: Int = 100
+    var species: CompanionSpecies = .robot
     let onTap: () -> Void
 
     var body: some View {
@@ -1014,7 +1016,7 @@ struct AvatarThumbnail: View {
                             y: 2
                         )
 
-                    CompanionRobotImage(size: 56)
+                    CompanionCreatureLayer(species: species, stage: .elite, size: 56, prestigeSkinId: nil)
 
                     if isSelected && !isLocked {
                         VStack {
