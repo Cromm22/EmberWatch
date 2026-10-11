@@ -171,9 +171,51 @@ EmberWatch uses CloudKit Public Database with these record types:
 3. **Challenge** (schema ready, not yet implemented)
    - Placeholder for future challenge features
 
+4. **FeedbackItem** (shared, cross-user feedback)
+   - `text` (String) - Original feedback
+   - `normalizedText` (String) - Lowercased copy used for client-side keyword match
+   - `upvotes` (Int64) - Vote count (author starts at 1)
+   - `createdAt` (Date) - Submit time
+   - `authorID` (String) - Existing profile / friend code
+
+5. **FeedbackVote** (one vote per user per item)
+   - `feedbackRef` (Reference) - Target FeedbackItem
+   - `voterID` (String) - Existing profile / friend code
+   - `recordName` - `vote-<feedbackRecordName>-<voterID>` so a second save is treated as already voted
+
+#### FeedbackItem indexes (required)
+
+Development auto-creates record types on first save, but **does not** create query / sort indexes. Add these on `FeedbackItem` in CloudKit Dashboard → Schema → Indexes before the top-feedback query will succeed:
+
+| Field | Queryable | Sortable | Why |
+| --- | --- | --- | --- |
+| `upvotes` | ✅ | ✅ | Fetch top items (`upvotes` descending) |
+| `createdAt` |  | ✅ | Tie-break after upvotes (`createdAt` descending) |
+| `recordName` | ✅ |  | Lookup / vote-record pairing |
+
+`FeedbackVote` is fetched by constructed `recordName` (`records(for:)`), so it does not need extra query indexes for the current client.
+
+#### Feedback permissions
+
+Default public-DB rules only let the **creator** update a `FeedbackItem`. Upvotes from other users need authenticated write:
+
+- **FeedbackItem:** World Read; Authenticated Read + Write (so any signed-in user can increment `upvotes`)
+- **FeedbackVote:** World Read; Authenticated Create; Creator Write
+
+#### Deploy Development → Production before release
+
+Schema changes stay in the Development environment until you deploy them. Before TestFlight / App Store:
+
+1. CloudKit Dashboard → `iCloud.com.ember.watch` → **Development**
+2. Confirm `FeedbackItem` / `FeedbackVote` fields, indexes, and security roles
+3. **Deploy Schema Changes…** to **Production**
+
+Shipping without this deploy means Production clients cannot query or save shared feedback (webhook submit still works).
+
 ### Privacy & Data
 - All friend data uses **Public Database** (no private data stored)
 - Only synced fields: display name, avatar ID, weekly XP
+- Shared feedback (`FeedbackItem` / `FeedbackVote`) is also public: feedback text, upvote counts, and profile/friend codes
 - No HealthKit data is sent to CloudKit
 - Friend codes are randomly generated 8-character strings
 
