@@ -588,6 +588,7 @@
 			ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = EmberWatch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = QuestFit;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Ember uses the microphone so you can log food, workouts, and weight by speaking.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Ember uses speech recognition to turn what you say into food searches, workouts, and weight entries.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -620,6 +621,7 @@
 			ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = EmberWatch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = QuestFit;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Ember uses the microphone so you can log food, workouts, and weight by speaking.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Ember uses speech recognition to turn what you say into food searches, workouts, and weight entries.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
