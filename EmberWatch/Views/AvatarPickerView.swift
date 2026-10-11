@@ -528,7 +528,7 @@ struct AvatarPickerView: View {
 
     private var shopPreview: some View {
         HStack(spacing: 12) {
-            Image("CompanionRobot")
+            Image(companionManager.resolvedSpecies.artAssetName ?? "CompanionRobot")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 110, height: 110)

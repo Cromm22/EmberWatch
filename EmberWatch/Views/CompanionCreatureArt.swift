@@ -11,6 +11,9 @@ struct CompanionCreatureLayer: View {
     var body: some View {
         let scaled = size * stage.bodyScale
         Group {
+            if let art = species.artAssetName {
+                CompanionArtImage(assetName: art, size: scaled)
+            } else {
             switch species {
             case .babyDragon:
                 DragonCreature(size: scaled, stage: stage, palette: palette)
@@ -24,6 +27,9 @@ struct CompanionCreatureLayer: View {
                 PhoenixCreature(size: scaled, stage: stage, palette: palette)
             case .cyberCat:
                 CyberCatCreature(size: scaled, stage: stage, palette: palette)
+            case .golem:
+                CompanionArtImage(assetName: "CompanionGolem", size: scaled)
+            }
             }
         }
     }
@@ -132,7 +138,17 @@ struct CompanionRobotImage: View {
     var size: CGFloat
 
     var body: some View {
-        Image("CompanionRobot")
+        CompanionArtImage(assetName: "CompanionRobot", size: size)
+    }
+}
+
+/// Transparent PNG companion art, aspect-fit inside a square frame.
+struct CompanionArtImage: View {
+    var assetName: String
+    var size: CGFloat
+
+    var body: some View {
+        Image(assetName)
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)
