@@ -18,6 +18,7 @@ struct HomeView: View {
     @State private var showingGoalSettings = false
     @State private var showingGoals = false
     @State private var showingCharacterSheet = false
+    @State private var showingHeroPicker = false
     @State private var showingAvatarPicker = false
     @State private var showingWaterGoal = false
     @State private var showingWeightSettings = false
@@ -112,6 +113,10 @@ struct HomeView: View {
                     .environmentObject(healthKitManager)
                     .environmentObject(foodDataManager)
                     .environmentObject(workoutGoalManager)
+                    .environmentObject(characterManager)
+            }
+            .sheet(isPresented: $showingHeroPicker) {
+                BuildChoiceSheet(isPresented: $showingHeroPicker, allowsSkip: false)
                     .environmentObject(characterManager)
             }
             .sheet(isPresented: $showingCharacterSheet) {
@@ -353,6 +358,13 @@ struct HomeView: View {
                 .animation(.spring(response: 0.6, dampingFraction: 0.7), value: levelManager.level)
                 .onTapGesture {
                     showingAvatarPicker = true
+                }
+                .contextMenu {
+                    Button {
+                        showingHeroPicker = true
+                    } label: {
+                        Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
+                    }
                 }
                 .frame(maxWidth: .infinity)
             

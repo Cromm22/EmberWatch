@@ -81,11 +81,33 @@ private struct CharacterSheetIdentityCard: View {
     @EnvironmentObject var companionManager: CompanionManager
     @State private var nameDraft = ""
     @State private var isEditingName = false
+    @State private var showingBuildPicker = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
-                identityPortrait
+                VStack(spacing: 6) {
+                    Button {
+                        showingBuildPicker = true
+                    } label: {
+                        identityPortrait
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Change hero")
+
+                    Button {
+                        showingBuildPicker = true
+                    } label: {
+                        Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(EmberColors.ember)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .sheet(isPresented: $showingBuildPicker) {
+                    BuildChoiceSheet(isPresented: $showingBuildPicker, allowsSkip: false)
+                        .environmentObject(characterManager)
+                }
 
                 VStack(alignment: .leading, spacing: 6) {
                     if isEditingName {
