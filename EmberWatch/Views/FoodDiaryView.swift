@@ -268,16 +268,17 @@ struct FoodDiaryView: View {
         Button(action: { showingBarcodeScanner = true }) {
             HStack {
                 Image(systemName: "barcode.viewfinder")
-                    .font(.title2)
+                    .font(.body)
                 
                 Text("Scan barcode")
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(EmberColors.cream)
             .frame(maxWidth: .infinity)
-            .padding()
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
             .background(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: 12)
                     .fill(EmberColors.ember)
             )
         }
