@@ -276,6 +276,10 @@ private struct FoodScanCaptureView: View {
     let onImage: (UIImage) -> Void
     let onTakePhoto: () -> Void
     let onCancel: () -> Void
+    var title: String = "Scan Food"
+    var message: String = "Take a photo of your meal or choose one from Photos. We’ll estimate the items and macros."
+    var footnote: String = "Estimates may be inaccurate"
+    var iconName: String = "camera.viewfinder"
 
     @State private var photoItem: PhotosPickerItem?
     @State private var loadFailed = false
@@ -289,14 +293,14 @@ private struct FoodScanCaptureView: View {
             ZStack {
                 EmberColors.dusk.ignoresSafeArea()
                 VStack(spacing: 20) {
-                    Image(systemName: "camera.viewfinder")
+                    Image(systemName: iconName)
                         .font(.system(size: 48))
                         .foregroundColor(EmberColors.ember)
-                    Text("Scan Food")
+                    Text(title)
                         .font(.title2)
                         .fontWeight(.semibold)
                         .foregroundColor(EmberColors.cream)
-                    Text("Take a photo of your meal or choose one from Photos. We’ll estimate the items and macros.")
+                    Text(message)
                         .font(.subheadline)
                         .foregroundColor(EmberColors.cream.opacity(0.7))
                         .multilineTextAlignment(.center)
@@ -316,13 +320,13 @@ private struct FoodScanCaptureView: View {
                         )
                     }
 
-                    Text("Estimates may be inaccurate")
+                    Text(footnote)
                         .font(.caption)
                         .foregroundColor(EmberColors.cream.opacity(0.45))
                 }
                 .padding()
             }
-            .navigationTitle("Scan Food")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)
@@ -786,5 +790,327 @@ private struct FoodScanItemRow: View {
             return String(Int(value.rounded()))
         }
         return String(format: "%.1f", value)
+    }
+}
+
+
+// MARK: - Scan Label (Nutrition / Supplement Facts)
+
+struct ScanLabelSheet: View {
+    @Binding var isPresented: Bool
+    var initialMealType: MealType = MealType.suggested()
+
+    @EnvironmentObject private var foodDataManager: FoodDataManager
+    @EnvironmentObject private var emberTalkManager: EmberTalkManager
+
+    @State private var phase: Phase = .capture
+    @State private var capturedImage: UIImage?
+    @State private var showCamera = false
+    @State private var didAutoOpenCamera = false
+    @State private var pendingError: FoodScanError?
+    @State private var showError = false
+    @State private var task: Task<Void, Never>?
+    @State private var usedAI = false
+
+    @State private var name = ""
+    @State private var servingText = ""
+    @State private var servingGrams = ""
+    @State private var servingsPerContainer = ""
+    @State private var calories = ""
+    @State private var protein = ""
+    @State private var carbs = ""
+    @State private var sugars = ""
+    @State private var fiber = ""
+    @State private var fat = ""
+    @State private var satFat = ""
+    @State private var sodium = ""
+    @State private var servingsEaten = "1"
+    @State private var mealType: MealType = MealType.suggested()
+    @State private var didApplyMeal = false
+
+    private enum Phase { case capture, analyzing, review }
+
+    var body: some View {
+        Group {
+            switch phase {
+            case .capture:
+                FoodScanCaptureView(
+                    onImage: { begin($0) },
+                    onTakePhoto: { showCamera = true },
+                    onCancel: { isPresented = false },
+                    title: "Scan Label",
+                    message: "Photograph a Nutrition Facts or Supplement Facts label, or choose one from Photos. We’ll read it and save it as your own food.",
+                    footnote: "Check the values before saving",
+                    iconName: "text.viewfinder"
+                )
+            case .analyzing:
+                FoodScanAnalyzingView(image: capturedImage, onCancel: {
+                    task?.cancel()
+                    isPresented = false
+                })
+            case .review:
+                reviewForm
+            }
+        }
+        .alert(
+            pendingError?.alertTitle ?? "Scan failed",
+            isPresented: $showError,
+            presenting: pendingError
+        ) { _ in
+            Button("Enter manually") {
+                fill(NutritionLabelResult())
+                phase = .review
+            }
+            Button("OK", role: .cancel) { phase = .capture }
+        } message: { error in
+            Text(error.alertMessage)
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraImagePicker(
+                onImage: { image in
+                    showCamera = false
+                    begin(image)
+                },
+                onCancel: { showCamera = false }
+            )
+            .ignoresSafeArea()
+        }
+        .onAppear {
+            if !didApplyMeal {
+                mealType = initialMealType
+                didApplyMeal = true
+            }
+            guard !didAutoOpenCamera, UIImagePickerController.isSourceTypeAvailable(.camera) else { return }
+            didAutoOpenCamera = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showCamera = true }
+        }
+        .interactiveDismissDisabled(phase == .analyzing)
+        .onDisappear { task?.cancel() }
+    }
+
+    private func begin(_ image: UIImage) {
+        task?.cancel()
+        capturedImage = image
+        phase = .analyzing
+        task = Task { @MainActor in
+            let lines = await NutritionLabelReader.recognizeLines(in: image)
+            guard !Task.isCancelled else { return }
+            let local = NutritionLabelReader.parse(lines: lines)
+            if local.isConfident {
+                usedAI = false
+                fill(local)
+                phase = .review
+                return
+            }
+            guard FoodScanService.isConfigured else {
+                if local.calories != nil || !local.servingSizeText.isEmpty {
+                    fill(local)
+                    phase = .review
+                } else {
+                    pendingError = .missingAPIKey
+                    showError = true
+                }
+                return
+            }
+            guard let jpeg = FoodScanJPEG.prepare(image) else {
+                pendingError = .imageEncodingFailed
+                showError = true
+                return
+            }
+            do {
+                let label = try await FoodScanService.analyzeLabel(jpegData: jpeg)
+                guard !Task.isCancelled else { return }
+                usedAI = true
+                fill(label)
+                phase = .review
+            } catch is CancellationError {
+                return
+            } catch {
+                guard !Task.isCancelled else { return }
+                pendingError = FoodScanError.from(error)
+                showError = true
+            }
+        }
+    }
+
+    private func fill(_ r: NutritionLabelResult) {
+        name = r.name
+        servingText = r.servingSizeText
+        servingGrams = Self.fmt(r.servingGrams)
+        servingsPerContainer = Self.fmt(r.servingsPerContainer)
+        calories = r.calories.map { Self.fmt($0, keepZero: true) } ?? ""
+        protein = Self.fmt(r.proteinG)
+        carbs = Self.fmt(r.carbsG)
+        sugars = Self.fmt(r.sugarsG)
+        fiber = Self.fmt(r.fiberG)
+        fat = Self.fmt(r.fatG)
+        satFat = Self.fmt(r.saturatedFatG)
+        sodium = Self.fmt(r.sodiumMg)
+    }
+
+    private static func fmt(_ v: Double, keepZero: Bool = false) -> String {
+        if v == 0 && !keepZero { return "" }
+        return v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v)
+    }
+
+    private static func num(_ s: String) -> Double {
+        Double(s.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)) ?? 0
+    }
+
+    private var isValid: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !calories.trimmingCharacters(in: .whitespaces).isEmpty
+            && Self.num(servingsEaten) > 0
+    }
+
+    private var currentLabel: NutritionLabelResult {
+        NutritionLabelResult(
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            servingSizeText: servingText.trimmingCharacters(in: .whitespacesAndNewlines),
+            servingGrams: Self.num(servingGrams),
+            servingsPerContainer: Self.num(servingsPerContainer),
+            calories: Self.num(calories),
+            proteinG: Self.num(protein),
+            carbsG: Self.num(carbs),
+            sugarsG: Self.num(sugars),
+            fiberG: Self.num(fiber),
+            fatG: Self.num(fat),
+            saturatedFatG: Self.num(satFat),
+            sodiumMg: Self.num(sodium)
+        )
+    }
+
+    private var reviewForm: some View {
+        NavigationView {
+            ZStack {
+                EmberColors.dusk.ignoresSafeArea()
+                Form {
+                    Section {
+                        row("Name", $name, keyboard: .default, placeholder: "e.g. Whey Protein")
+                    } header: {
+                        Text(usedAI ? "Read with AI, check values" : "Read on device, check values")
+                    }
+                    .listRowBackground(EmberColors.lightPlum)
+
+                    Section("Serving") {
+                        row("Serving size", $servingText, keyboard: .default, placeholder: "1 scoop (31g)")
+                        row("Serving grams", $servingGrams, unit: "g")
+                        row("Servings per container", $servingsPerContainer)
+                    }
+                    .listRowBackground(EmberColors.lightPlum)
+
+                    Section("Per serving") {
+                        row("Calories", $calories, unit: "kcal")
+                        row("Protein", $protein, unit: "g")
+                        row("Total carbs", $carbs, unit: "g")
+                        row("Sugars", $sugars, unit: "g")
+                        row("Fiber", $fiber, unit: "g")
+                        row("Total fat", $fat, unit: "g")
+                        row("Saturated fat", $satFat, unit: "g")
+                        row("Sodium", $sodium, unit: "mg")
+                    }
+                    .listRowBackground(EmberColors.lightPlum)
+
+                    Section("Log now") {
+                        row("Servings eaten", $servingsEaten)
+                        Picker("Meal", selection: $mealType) {
+                            ForEach(MealType.allCases, id: \.self) { meal in
+                                Text(meal.rawValue).tag(meal)
+                            }
+                        }
+                        .foregroundColor(EmberColors.cream)
+                    }
+                    .listRowBackground(EmberColors.lightPlum)
+
+                    Section {
+                        Button {
+                            save(log: true)
+                        } label: {
+                            FoodScanActionLabel(title: "Save & Log", systemImage: "checkmark.circle.fill", filled: true)
+                        }
+                        .disabled(!isValid)
+                        Button {
+                            save(log: false)
+                        } label: {
+                            FoodScanActionLabel(title: "Save to My Foods", systemImage: "tray.and.arrow.down", filled: false)
+                        }
+                        .disabled(!isValid)
+                    }
+                    .listRowBackground(Color.clear)
+                }
+                .scrollContentBackground(.hidden)
+            }
+            .navigationTitle("Review Label")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.light, for: .navigationBar)
+            .toolbarBackground(EmberColors.dusk, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Cancel") { isPresented = false }
+                        .foregroundColor(EmberColors.cream)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Rescan") { phase = .capture }
+                        .foregroundColor(EmberColors.ember)
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+
+    private func row(
+        _ title: String,
+        _ text: Binding<String>,
+        keyboard: UIKeyboardType = .decimalPad,
+        unit: String? = nil,
+        placeholder: String = "0"
+    ) -> some View {
+        HStack {
+            Text(title).foregroundColor(EmberColors.cream)
+            Spacer()
+            TextField(placeholder, text: text)
+                .keyboardType(keyboard)
+                .multilineTextAlignment(.trailing)
+                .foregroundColor(EmberColors.cream)
+                .frame(maxWidth: keyboard == .default ? 200 : 90)
+            if let unit {
+                Text(unit).foregroundColor(EmberColors.cream.opacity(0.6))
+            }
+        }
+    }
+
+    private func save(log: Bool) {
+        let label = currentLabel
+        let food = CustomFood(name: label.name.foodDisplayName, label: label)
+        CustomFoodStore.shared.save(food)
+        if log {
+            let servings = Self.num(servingsEaten)
+            let cal = label.calories ?? 0
+            let cupWeight = FoodCupWeight.resolve(foodName: food.name)
+            let entry = FoodEntry(
+                name: food.name,
+                calories: cal * servings,
+                protein: label.proteinG * servings,
+                carbs: label.carbsG * servings,
+                fat: label.fatG * servings,
+                sodium: label.sodiumMg * servings,
+                mealType: mealType.rawValue,
+                servings: servings,
+                caloriesPerServing: cal,
+                proteinPerServing: label.proteinG,
+                carbsPerServing: label.carbsG,
+                fatPerServing: label.fatG,
+                sodiumPerServing: label.sodiumMg,
+                servingSizeGrams: label.servingGrams,
+                amountUnit: FoodAmountUnit.servings.rawValue,
+                amountQuantity: servings,
+                gramsPerCup: cupWeight.grams,
+                gramsPerCupIsEstimated: cupWeight.isEstimated
+            )
+            foodDataManager.addFoodEntry(entry)
+            emberTalkManager.showFoodPhrase()
+        }
+        isPresented = false
     }
 }
