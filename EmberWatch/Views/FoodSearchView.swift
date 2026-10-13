@@ -79,6 +79,16 @@ struct FoodSearchView: View {
                     applyVoiceTranscript(spoken)
                 }
             }
+            .onChange(of: speechRecognizer.isListening) { _, listening in
+                // Safety net: dictated partial text was written while listening
+                // (debounce is paused then), so make sure a search fires once
+                // listening ends even if no final transcript was published.
+                guard !listening else { return }
+                let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty && trimmed != lastSearchedQuery {
+                    performSearchNow()
+                }
+            }
             .onDisappear {
                 debounceTask?.cancel()
                 lookupService.cancelSearch()
