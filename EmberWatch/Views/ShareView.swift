@@ -262,7 +262,8 @@ struct ShareCard: View {
             BuildHeroPortrait(
                 imageName: heroImageName,
                 width: 160,
-                accessibilityName: heroAccessibilityName
+                accessibilityName: heroAccessibilityName,
+                animated: false
             )
         } else if let companionSpecies {
             CompanionAvatarView(
