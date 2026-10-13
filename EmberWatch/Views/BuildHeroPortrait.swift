@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Spine
 
 /// Rounded build portrait. Uses aspect-fit in a frame that matches the
 /// image's ratio so the full figure and companion stay in view.
@@ -8,11 +9,22 @@ struct BuildHeroPortrait: View {
     var width: CGFloat
     var cornerRadius: CGFloat = 16
     var accessibilityName: String
+    /// Plays the Spine rig when one exists for this hero. Off for snapshots
+    /// (Share card), which can't capture a Metal view.
+    var animated: Bool = true
+
+    @State private var spineReady = false
 
     var body: some View {
         Image(imageName)
             .resizable()
             .scaledToFit()
+            .opacity(spineReady ? 0 : 1)
+            .overlay {
+                if animated, let rig = HeroSpineRig.rig(for: imageName) {
+                    HeroSpineView(rig: rig, onReady: { spineReady = true })
+                }
+            }
             .frame(width: width, height: portraitHeight)
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .accessibilityLabel(accessibilityName)
@@ -28,6 +40,69 @@ struct BuildHeroPortrait: View {
         let size = image.size
         guard size.height > 0 else { return fallback }
         return size.width / size.height
+    }
+}
+
+/// Spine runtime export for a hero. Static image stays as the fallback
+/// until the skeleton loads (or forever, if the files are missing).
+struct HeroSpineRig: Equatable {
+    let atlas: String
+    let skeleton: String
+    let animation: String
+
+    static func rig(for heroImageName: String) -> HeroSpineRig? {
+        let rig: HeroSpineRig
+        switch heroImageName {
+        case "WarriorHero":
+            rig = HeroSpineRig(atlas: "azure_guardian.atlas", skeleton: "azure_guardian.json", animation: "idle")
+        default:
+            return nil
+        }
+        guard Bundle.main.url(forResource: rig.atlas, withExtension: nil) != nil,
+              Bundle.main.url(forResource: rig.skeleton, withExtension: nil) != nil else {
+            return nil
+        }
+        return rig
+    }
+}
+
+struct HeroSpineView: View {
+    let rig: HeroSpineRig
+    var onReady: () -> Void
+
+    @State private var controller: SpineController?
+
+    var body: some View {
+        Group {
+            if let controller {
+                SpineView(
+                    from: .bundle(atlasFileName: rig.atlas, skeletonFileName: rig.skeleton),
+                    controller: controller,
+                    mode: .fit,
+                    alignment: .center,
+                    backgroundColor: .clear
+                )
+            } else {
+                Color.clear
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard controller == nil else { return }
+            let animation = rig.animation
+            let ready = onReady
+            controller = SpineController(onInitialized: { controller in
+                let data = controller.skeletonData
+                let name: String? = data.findAnimation(name: animation) != nil
+                    ? animation
+                    : data.animations.first?.name
+                if let name {
+                    _ = controller.animationState.setAnimationByName(trackIndex: 0, animationName: name, loop: true)
+                }
+                DispatchQueue.main.async { ready() }
+            })
+        }
     }
 }
 

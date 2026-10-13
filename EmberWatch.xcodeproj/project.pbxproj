@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		SPINEBF00000000000000001 /* azure_guardian.json in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000001 /* azure_guardian.json */; };
+		SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000002 /* azure_guardian.atlas */; };
+		SPINEBF00000000000000003 /* azure_guardian.png in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000003 /* azure_guardian.png */; };
+		SPINEBF00000000000000009 /* Spine in Frameworks */ = {isa = PBXBuildFile; productRef = SPINEPD00000000000000001 /* Spine */; };
 		SHMGR0000000000000000002 /* SearchHistoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHMGR0000000000000000001 /* SearchHistoryManager.swift */; };
 		S1P2A3R4K5S6M7A8N9A0B1 /* SparksManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = S1P2A3R4K5S6M7A8N9A0F1 /* SparksManager.swift */; };
 		F60718293A4B5C6D7E8F901A /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F60718293A4B5C6D7E8F90 /* OnboardingView.swift */; };
@@ -83,6 +87,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		SPINEFR00000000000000001 /* azure_guardian.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = azure_guardian.json; sourceTree = "<group>"; };
+		SPINEFR00000000000000002 /* azure_guardian.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = azure_guardian.atlas; sourceTree = "<group>"; };
+		SPINEFR00000000000000003 /* azure_guardian.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = azure_guardian.png; sourceTree = "<group>"; };
 		SHMGR0000000000000000001 /* SearchHistoryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHistoryManager.swift; sourceTree = "<group>"; };
 		S1P2A3R4K5S6M7A8N9A0F1 /* SparksManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparksManager.swift; sourceTree = "<group>"; };
 		E5F60718293A4B5C6D7E8F90 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -167,12 +174,23 @@
 			buildActionMask = 2147483647;
 			files = (
 				3A0000220000000000000001 /* HealthKit.framework in Frameworks */,
+				SPINEBF00000000000000009 /* Spine in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		SPINEGR00000000000000001 /* Spine */ = {
+			isa = PBXGroup;
+			children = (
+				SPINEFR00000000000000001 /* azure_guardian.json */,
+				SPINEFR00000000000000002 /* azure_guardian.atlas */,
+				SPINEFR00000000000000003 /* azure_guardian.png */,
+			);
+			path = Spine;
+			sourceTree = "<group>";
+		};
 		3A0000120000000000000001 = {
 			isa = PBXGroup;
 			children = (
@@ -194,6 +212,7 @@
 				3A0000170000000000000001 /* Managers */,
 				39F89D34EA4C4730ADA30CBC /* Services */,
 				3A00000E0000000000000001 /* Assets.xcassets */,
+				SPINEGR00000000000000001 /* Spine */,
 			);
 			path = EmberWatch;
 			sourceTree = "<group>";
@@ -328,6 +347,9 @@
 			);
 			name = EmberWatch;
 			productName = EmberWatch;
+			packageProductDependencies = (
+				SPINEPD00000000000000001 /* Spine */,
+			);
 			productReference = 3A0000000000000000000001 /* EmberWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -355,6 +377,9 @@
 				Base,
 			);
 			mainGroup = 3A0000120000000000000001;
+			packageReferences = (
+				SPINEPR00000000000000001 /* XCRemoteSwiftPackageReference "spine-runtimes" */,
+			);
 			productRefGroup = 3A0000140000000000000001 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -370,6 +395,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				3A00000D0000000000000001 /* Assets.xcassets in Resources */,
+				SPINEBF00000000000000001 /* azure_guardian.json in Resources */,
+				SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */,
+				SPINEBF00000000000000003 /* azure_guardian.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -664,6 +692,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		SPINEPR00000000000000001 /* XCRemoteSwiftPackageReference "spine-runtimes" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/EsotericSoftware/spine-runtimes";
+			requirement = {
+				branch = "4.2";
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		SPINEPD00000000000000001 /* Spine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = SPINEPR00000000000000001 /* XCRemoteSwiftPackageReference "spine-runtimes" */;
+			productName = Spine;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 3A00001C0000000000000001 /* Project object */;
 }
