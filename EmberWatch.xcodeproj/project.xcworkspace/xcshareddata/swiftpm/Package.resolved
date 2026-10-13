@@ -1,0 +1,15 @@
+{
+  "originHash" : "b2ab4668377863fe79a47571c8fb33224976efe990528b8429ade9a6ea113825",
+  "pins" : [
+    {
+      "identity" : "spine-runtimes",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/EsotericSoftware/spine-runtimes",
+      "state" : {
+        "branch" : "4.2",
+        "revision" : "e7dc1435fa4a0083ab431f1b28e083c14a1f5c68"
+      }
+    }
+  ],
+  "version" : 3
+}
