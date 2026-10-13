@@ -9,6 +9,7 @@ struct FoodDiaryView: View {
     @EnvironmentObject var emberTalkManager: EmberTalkManager
     @State private var showingAddFood = false
     @State private var showingFoodScan = false
+    @State private var showingLabelScan = false
     @State private var showingBarcodeScanner = false
     @State private var scannedProduct: FoodProduct?
     @State private var showingFoodSearch = false
@@ -41,6 +42,7 @@ struct FoodDiaryView: View {
                         scanBarcodeButton
                         searchFoodButton
                         scanFoodButton
+                        scanLabelButton
                     }
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .listRowSeparator(.hidden)
@@ -106,6 +108,11 @@ struct FoodDiaryView: View {
             }
             .sheet(isPresented: $showingFoodScan) {
                 FoodScanSheet(isPresented: $showingFoodScan)
+                    .environmentObject(foodDataManager)
+                    .environmentObject(emberTalkManager)
+            }
+            .sheet(isPresented: $showingLabelScan) {
+                ScanLabelSheet(isPresented: $showingLabelScan)
                     .environmentObject(foodDataManager)
                     .environmentObject(emberTalkManager)
             }
@@ -227,6 +234,26 @@ struct FoodDiaryView: View {
         .accessibilityHint("Take a photo of a meal to estimate nutrition")
     }
     
+    private var scanLabelButton: some View {
+        Button(action: { showingLabelScan = true }) {
+            HStack {
+                Image(systemName: "text.viewfinder")
+                    .font(.title2)
+
+                Text("Scan Label")
+                    .font(.headline)
+            }
+            .foregroundColor(EmberColors.cream)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(EmberColors.ember)
+            )
+        }
+        .accessibilityHint("Photograph a Nutrition or Supplement Facts label to save it as a custom food")
+    }
+
     private func presentFoodScan() {
         if FoodScanService.isConfigured {
             showingFoodScan = true

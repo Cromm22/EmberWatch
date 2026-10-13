@@ -352,7 +352,7 @@ struct FoodSearchView: View {
         // Ignore stale completions after cancel / newer keystroke.
         guard !Task.isCancelled else { return }
         guard lastSearchedQuery == trimmed else { return }
-        results = found
+        results = CustomFoodStore.shared.matches(trimmed) + found
     }
 }
 
