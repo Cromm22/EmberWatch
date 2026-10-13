@@ -218,16 +218,17 @@ struct FoodDiaryView: View {
         Button(action: presentFoodScan) {
             HStack {
                 Image(systemName: "camera.fill")
-                    .font(.title2)
+                    .font(.body)
                 
                 Text("Scan Food")
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(EmberColors.cream)
             .frame(maxWidth: .infinity)
-            .padding()
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
             .background(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: 12)
                     .fill(EmberColors.ember)
             )
         }
@@ -238,16 +239,17 @@ struct FoodDiaryView: View {
         Button(action: { showingLabelScan = true }) {
             HStack {
                 Image(systemName: "text.viewfinder")
-                    .font(.title2)
+                    .font(.body)
 
                 Text("Scan Label")
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(EmberColors.cream)
             .frame(maxWidth: .infinity)
-            .padding()
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
             .background(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: 12)
                     .fill(EmberColors.ember)
             )
         }
@@ -285,19 +287,20 @@ struct FoodDiaryView: View {
         Button(action: { showingFoodSearch = true }) {
             HStack {
                 Image(systemName: "magnifyingglass")
-                    .font(.title2)
+                    .font(.body)
                 
                 Text("Search foods")
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(EmberColors.cream)
             .frame(maxWidth: .infinity)
-            .padding()
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
             .background(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: 12)
                     .strokeBorder(EmberColors.ember, lineWidth: 2)
                     .background(
-                        RoundedRectangle(cornerRadius: 16)
+                        RoundedRectangle(cornerRadius: 12)
                             .fill(EmberColors.lightPlum)
                     )
             )

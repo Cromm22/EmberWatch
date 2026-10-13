@@ -140,9 +140,9 @@ final class SpeechRecognizer: ObservableObject {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
         request.taskHint = .dictation
-        if recognizer.supportsOnDeviceRecognition {
-            request.requiresOnDeviceRecognition = true
-        }
+        // Don't force on-device: when the local speech model isn't downloaded
+        // (common), a required on-device request fails with no text at all.
+        request.requiresOnDeviceRecognition = false
         recognitionRequest = request
         let requestBox = AudioRequestBox(request: request)
 
@@ -182,8 +182,15 @@ final class SpeechRecognizer: ObservableObject {
     fileprivate func handleRecognition(spoken: String, isFinal: Bool, failed: Bool) {
         guard isListening else { return }
         if failed {
-            errorMessage = "Could not understand that. Try again."
-            resetSession()
+            // Recognition often ends with an error (e.g. "no speech detected"
+            // after a pause). Keep whatever was already heard instead of
+            // discarding it.
+            if !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                stopListening()
+            } else {
+                errorMessage = "Could not understand that. Try again."
+                resetSession()
+            }
             return
         }
         if !spoken.isEmpty {
