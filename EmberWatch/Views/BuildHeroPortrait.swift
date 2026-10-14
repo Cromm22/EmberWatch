@@ -68,11 +68,32 @@ struct HeroSpineRig: Equatable {
     }
 }
 
+/// One-shot hero reactions. Posted by observers of app events; the animated
+/// hero plays the clip once, then returns to its idle loop.
+enum HeroAnimationCenter {
+    static let notification = Notification.Name("HeroAnimationRequested")
+    static let eat = "eat"
+    static let workout = "workout"
+    static let celebrate = "celebrate"
+    static let levelUp = "level-up"
+    static let flex = "flex"
+
+    /// Latest request, so a hero that was off screen can play it on return.
+    @MainActor static var pending: (name: String, at: Date)?
+
+    @MainActor
+    static func play(_ name: String) {
+        pending = (name, Date())
+        NotificationCenter.default.post(name: notification, object: nil, userInfo: ["name": name])
+    }
+}
+
 struct HeroSpineView: View {
     let rig: HeroSpineRig
     var onReady: () -> Void
 
     @State private var controller: SpineController?
+    @State private var isVisible = false
 
     var body: some View {
         Group {
@@ -90,7 +111,18 @@ struct HeroSpineView: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onReceive(NotificationCenter.default.publisher(for: HeroAnimationCenter.notification)) { note in
+            guard isVisible, let name = note.userInfo?["name"] as? String else { return }
+            HeroAnimationCenter.pending = nil
+            playOnce(name)
+        }
+        .onDisappear { isVisible = false }
         .onAppear {
+            isVisible = true
+            if let pending = HeroAnimationCenter.pending, Date().timeIntervalSince(pending.at) < 120 {
+                HeroAnimationCenter.pending = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { playOnce(pending.name) }
+            }
             guard controller == nil else { return }
             let animation = rig.animation
             let ready = onReady
@@ -108,6 +140,16 @@ struct HeroSpineView: View {
                 didPaint = true
                 DispatchQueue.main.async { ready() }
             })
+        }
+    }
+
+    private func playOnce(_ name: String) {
+        guard let controller, controller.drawable != nil else { return }
+        guard controller.skeletonData.findAnimation(name: name) != nil else { return }
+        let idle = controller.skeletonData.findAnimation(name: rig.animation) != nil ? rig.animation : nil
+        _ = controller.animationState.setAnimationByName(trackIndex: 0, animationName: name, loop: false)
+        if let idle {
+            _ = controller.animationState.addAnimationByName(trackIndex: 0, animationName: idle, loop: true, delay: 0)
         }
     }
 }
