@@ -79,6 +79,8 @@ struct FoodAmountPickerView: View {
             )
         case .cup, .halfCup:
             CupQuantityEditor(quantity: $quantity)
+        case .tbsp:
+            TbspQuantityEditor(quantity: $quantity)
         }
     }
 
@@ -98,6 +100,9 @@ struct FoodAmountPickerView: View {
             return "Uses this food’s default serving"
         case .grams:
             return "Nutrition scales with gram weight"
+        case .tbsp:
+            let perTbsp = (gramsPerCup > 0 ? gramsPerCup : FoodCupWeight.fallbackGramsPerCup) / FoodCupWeight.tablespoonsPerCup
+            return "1 tbsp ≈ \(FoodAmountMath.formatQuantity((perTbsp * 10).rounded() / 10)) g (1 cup = 16 tbsp)"
         case .cup, .halfCup:
             return FoodCupWeight.pickerCaption(
                 gramsPerCup: gramsPerCup,
@@ -207,23 +212,15 @@ private struct GramsQuantityEditor: View {
             Text("Adjust")
                 .foregroundColor(EmberColors.cream.opacity(0.7))
             Spacer()
-            Button {
-                quantity = max(1, quantity - 10)
-            } label: {
-                Image(systemName: "minus.circle.fill")
-                    .font(.title2)
-                    .foregroundColor(EmberColors.ember)
+            RepeatingStepButton(systemName: "minus.circle.fill") {
+                quantity = GramStep.decrement(quantity)
             }
             Text("\(Int(quantity.rounded()))g")
                 .font(.headline)
                 .foregroundColor(EmberColors.cream)
                 .frame(minWidth: 60)
-            Button {
-                quantity = min(5000, quantity + 10)
-            } label: {
-                Image(systemName: "plus.circle.fill")
-                    .font(.title2)
-                    .foregroundColor(EmberColors.ember)
+            RepeatingStepButton(systemName: "plus.circle.fill") {
+                quantity = GramStep.increment(quantity)
             }
         }
     }
@@ -297,5 +294,125 @@ private struct CupQuantityEditor: View {
 
     private func roundedQuarter(_ value: Double) -> Double {
         (value * 4).rounded() / 4
+    }
+}
+
+/// Exactly 1 g per step. Snaps fractional preset values (e.g. 0.5 × 37 g)
+/// to the next whole gram in the tapped direction so nothing is skipped.
+enum GramStep {
+    static let minGrams: Double = 1
+    static let maxGrams: Double = 5000
+
+    static func increment(_ value: Double) -> Double {
+        min(maxGrams, (value + 0.0001).rounded(.down) + 1)
+    }
+
+    static func decrement(_ value: Double) -> Double {
+        max(minGrams, (value - 0.0001).rounded(.up) - 1)
+    }
+}
+
+/// Tap = one step. Press and hold = auto-repeat, still one step per tick.
+private struct RepeatingStepButton: View {
+    let systemName: String
+    let action: () -> Void
+    @State private var timer: Timer?
+    @State private var didRepeat = false
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.title2)
+            .foregroundColor(EmberColors.ember)
+            .contentShape(Rectangle())
+            .onTapGesture { action() }
+            .onLongPressGesture(minimumDuration: 0.35, perform: {}, onPressingChanged: { pressing in
+                if pressing {
+                    startTimer()
+                } else {
+                    stopTimer()
+                }
+            })
+            .onDisappear { stopTimer() }
+            .accessibilityAddTraits(.isButton)
+    }
+
+    private func startTimer() {
+        stopTimer()
+        // Delay before repeating so a plain tap only fires once via onTapGesture.
+        let t = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { _ in
+            Task { @MainActor in
+                timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { _ in
+                    Task { @MainActor in action() }
+                }
+            }
+        }
+        timer = t
+    }
+
+    private func stopTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+}
+
+private struct TbspQuantityEditor: View {
+    @Binding var quantity: Double
+
+    private let presets: [Double] = [1, 2, 3, 4, 8]
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                ForEach(presets, id: \.self) { preset in
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            quantity = preset
+                        }
+                    } label: {
+                        Text(FoodAmountMath.formatQuantity(preset))
+                            .font(.headline)
+                            .foregroundColor(isSelected(preset) ? EmberColors.cream : EmberColors.cream.opacity(0.7))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(isSelected(preset) ? EmberColors.ember : EmberColors.dusk)
+                            )
+                    }
+                }
+            }
+
+            HStack {
+                Text("Tbsp")
+                    .foregroundColor(EmberColors.cream.opacity(0.7))
+                Spacer()
+                Button {
+                    quantity = max(0.5, roundedHalf(quantity) - 0.5)
+                } label: {
+                    Image(systemName: "minus.circle.fill")
+                        .font(.title2)
+                        .foregroundColor(EmberColors.ember)
+                }
+                Text(FoodAmountMath.displayLabel(unit: .tbsp, quantity: quantity))
+                    .font(.headline)
+                    .foregroundColor(EmberColors.cream)
+                    .frame(minWidth: 72)
+                Button {
+                    quantity = min(64, roundedHalf(quantity) + 0.5)
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title2)
+                        .foregroundColor(EmberColors.ember)
+                }
+            }
+        }
+    }
+
+    private func isSelected(_ preset: Double) -> Bool {
+        abs(quantity - preset) < 0.001
+    }
+
+    private func roundedHalf(_ value: Double) -> Double {
+        (value * 2).rounded() / 2
     }
 }

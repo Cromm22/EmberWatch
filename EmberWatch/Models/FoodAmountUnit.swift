@@ -7,6 +7,8 @@ enum FoodAmountUnit: String, CaseIterable, Identifiable, Hashable, Sendable {
     case grams
     case cup
     case halfCup
+    /// US tablespoon: 1 cup = 16 tbsp, so grams = gramsPerCup / 16 per tbsp.
+    case tbsp
 
     var id: String { rawValue }
 
@@ -17,13 +19,14 @@ enum FoodAmountUnit: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .grams: return "Grams"
         case .cup: return "Cups"
         case .halfCup: return "½ cup"
+        case .tbsp: return "Tbsp"
         }
     }
 
     /// Units shown in the amount segmented control. `halfCup` stays in the
     /// enum so old SwiftData rows still decode; half a cup is 1 cup × 0.5.
     static var pickerCases: [FoodAmountUnit] {
-        [.servings, .grams, .cup]
+        [.servings, .grams, .cup, .tbsp]
     }
 }
 
@@ -59,6 +62,8 @@ enum FoodCupWeight: Sendable {
     static let fallbackGramsPerCup: Double = 240
     /// US customary cup in milliliters.
     static let millilitersPerUSCup: Double = 236.6
+    /// US customary: 1 cup = 16 tablespoons.
+    static let tablespoonsPerCup: Double = 16
 
     struct ServingInput: Equatable, Sendable {
         var description: String?
@@ -659,6 +664,8 @@ enum FoodAmountMath {
             return cupGrams * qty
         case .halfCup:
             return cupGrams * 0.5 * qty
+        case .tbsp:
+            return cupGrams / FoodCupWeight.tablespoonsPerCup * qty
         }
     }
 
@@ -734,6 +741,8 @@ enum FoodAmountMath {
                 return "1 cup"
             }
             return "\(formatQuantity(qty)) × 1/2 cup"
+        case .tbsp:
+            return "\(formatQuantity(qty)) tbsp"
         }
     }
 
@@ -746,7 +755,7 @@ enum FoodAmountMath {
                 return servingSizeGrams
             }
             return 100
-        case .cup, .halfCup:
+        case .cup, .halfCup, .tbsp:
             return 1
         }
     }
