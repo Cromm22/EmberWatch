@@ -51,14 +51,16 @@ struct HeroSpineRig: Equatable {
     let atlas: String
     let skeleton: String
     let animation: String
+    /// One-shot clip played when the hero first loads so motion is obvious.
+    var greeting: String? = nil
 
     static func rig(for heroImageName: String) -> HeroSpineRig? {
         let rig: HeroSpineRig
         switch heroImageName {
         case "TankHero":
-            rig = HeroSpineRig(atlas: "azure_guardian.atlas", skeleton: "azure_guardian.json", animation: "idle")
+            rig = HeroSpineRig(atlas: "azure_guardian.atlas", skeleton: "azure_guardian.json", animation: "idle", greeting: "flex")
         case "EngineerHero":
-            rig = HeroSpineRig(atlas: "robot_companion.atlas", skeleton: "robot_companion.json", animation: "idle")
+            rig = HeroSpineRig(atlas: "robot_companion.atlas", skeleton: "robot_companion.json", animation: "idle", greeting: "celebrate")
         default:
             return nil
         }
@@ -127,6 +129,7 @@ struct HeroSpineView: View {
             }
             guard controller == nil else { return }
             let animation = rig.animation
+            let greeting = rig.greeting
             let ready = onReady
             var didPaint = false
             controller = SpineController(onInitialized: { controller in
@@ -134,7 +137,12 @@ struct HeroSpineView: View {
                 let name: String? = data.findAnimation(name: animation) != nil
                     ? animation
                     : data.animations.first?.name
-                if let name {
+                if let greeting, data.findAnimation(name: greeting) != nil {
+                    _ = controller.animationState.setAnimationByName(trackIndex: 0, animationName: greeting, loop: false)
+                    if let name {
+                        _ = controller.animationState.addAnimationByName(trackIndex: 0, animationName: name, loop: true, delay: 0)
+                    }
+                } else if let name {
                     _ = controller.animationState.setAnimationByName(trackIndex: 0, animationName: name, loop: true)
                 }
             }, onAfterPaint: { _ in
