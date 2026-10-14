@@ -39,10 +39,7 @@ struct FoodDiaryView: View {
                     .listRowBackground(Color.clear)
                     
                     Section {
-                        scanBarcodeButton
-                        searchFoodButton
-                        scanFoodButton
-                        scanLabelButton
+                        addFoodPanel
                     }
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .listRowSeparator(.hidden)
@@ -214,45 +211,36 @@ struct FoodDiaryView: View {
         )
     }
     
+    /// Add Food entry panel, matched to docs/mocks/add-food-v1.png.
+    private var addFoodPanel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Add Food")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundColor(AddFoodPalette.heading)
+                .accessibilityAddTraits(.isHeader)
+            searchFoodButton
+            HStack(spacing: 12) {
+                scanBarcodeButton
+                scanFoodButton
+                scanLabelButton
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
     private var scanFoodButton: some View {
         Button(action: presentFoodScan) {
-            HStack {
-                Image(systemName: "camera.fill")
-                    .font(.body)
-                
-                Text("Scan Food")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .foregroundColor(EmberColors.cream)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(EmberColors.ember)
-            )
+            AddFoodTile(icon: "camera.fill", title: "Scan Food")
         }
+        .buttonStyle(.plain)
         .accessibilityHint("Take a photo of a meal to estimate nutrition")
     }
-    
+
     private var scanLabelButton: some View {
         Button(action: { showingLabelScan = true }) {
-            HStack {
-                Image(systemName: "text.viewfinder")
-                    .font(.body)
-
-                Text("Scan Label")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .foregroundColor(EmberColors.cream)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(EmberColors.ember)
-            )
+            AddFoodTile(icon: "list.bullet.rectangle.portrait", title: "Scan Label")
         }
+        .buttonStyle(.plain)
         .accessibilityHint("Photograph a Nutrition or Supplement Facts label to save it as a custom food")
     }
 
@@ -266,48 +254,32 @@ struct FoodDiaryView: View {
     
     private var scanBarcodeButton: some View {
         Button(action: { showingBarcodeScanner = true }) {
-            HStack {
-                Image(systemName: "barcode.viewfinder")
-                    .font(.body)
-                
-                Text("Scan Barcode")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .foregroundColor(EmberColors.cream)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(EmberColors.ember)
-            )
+            AddFoodTile(icon: "barcode.viewfinder", title: "Scan Barcode")
         }
+        .buttonStyle(.plain)
     }
-    
+
     private var searchFoodButton: some View {
         Button(action: { showingFoodSearch = true }) {
-            HStack {
+            HStack(spacing: 14) {
                 Image(systemName: "magnifyingglass")
-                    .font(.body)
-                
+                    .font(.system(size: 26, weight: .semibold))
                 Text("Search Foods")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: 22, weight: .semibold))
             }
-            .foregroundColor(EmberColors.cream)
+            .foregroundColor(.white)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 12)
+            .frame(height: 70)
             .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(EmberColors.ember, lineWidth: 2)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(EmberColors.lightPlum)
-                    )
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(AddFoodPalette.orange)
+                    .shadow(color: AddFoodPalette.orange.opacity(0.25), radius: 6, y: 3)
             )
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
+        .buttonStyle(.plain)
     }
-    
+
     private var macrosSummaryCard: some View {
         MacrosCard(
             protein: foodDataManager.totalProtein,
@@ -1156,5 +1128,45 @@ struct AddFoodView: View {
         foodDataManager.addFoodEntry(entry)
         emberTalkManager.showFoodPhrase()
         isPresented = false
+    }
+}
+
+/// Colors sampled from docs/mocks/add-food-v1.png.
+enum AddFoodPalette {
+    static let orange = Color(hex: "#FF6F2C")
+    static let tileFill = Color(hex: "#F4F4F6")
+    static let tileBorder = Color(hex: "#E9E9EC")
+    static let label = Color(hex: "#1C1C1E")
+    static let heading = Color(hex: "#111111")
+}
+
+/// Light-gray square tile: orange icon centered above a dark label.
+struct AddFoodTile: View {
+    let icon: String
+    let title: String
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 36, weight: .regular))
+                .foregroundStyle(AddFoodPalette.orange)
+                .frame(height: 44)
+            Text(title)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundColor(AddFoodPalette.label)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 124)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(AddFoodPalette.tileFill)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(AddFoodPalette.tileBorder, lineWidth: 1)
+                )
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
