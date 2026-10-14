@@ -74,6 +74,7 @@
 		STATENG00000000000000002 /* StatEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = STATENG00000000000000001 /* StatEngine.swift */; };
 		CHARMGR00000000000000002 /* CharacterManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHARMGR00000000000000001 /* CharacterManager.swift */; };
 		BLDPKR000000000000000002 /* BuildPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BLDPKR000000000000000001 /* BuildPickerView.swift */; };
+		HERODT000000000000000002 /* HeroDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = HERODT000000000000000001 /* HeroDetailView.swift */; };
 		CHARSHT00000000000000002 /* CharacterSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHARSHT00000000000000001 /* CharacterSheetView.swift */; };
 		COMPSPEC0000000000000002 /* CompanionSpecies.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPSPEC0000000000000001 /* CompanionSpecies.swift */; };
 		EQCAT0000000000000000002 /* EquipmentCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQCAT0000000000000000001 /* EquipmentCatalog.swift */; };
@@ -162,6 +163,7 @@
 		STATENG00000000000000001 /* StatEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatEngine.swift; sourceTree = "<group>"; };
 		CHARMGR00000000000000001 /* CharacterManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterManager.swift; sourceTree = "<group>"; };
 		BLDPKR000000000000000001 /* BuildPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildPickerView.swift; sourceTree = "<group>"; };
+		HERODT000000000000000001 /* HeroDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroDetailView.swift; sourceTree = "<group>"; };
 		CHARSHT00000000000000001 /* CharacterSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSheetView.swift; sourceTree = "<group>"; };
 		COMPSPEC0000000000000001 /* CompanionSpecies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSpecies.swift; sourceTree = "<group>"; };
 		EQCAT0000000000000000001 /* EquipmentCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentCatalog.swift; sourceTree = "<group>"; };
@@ -274,6 +276,7 @@
 				WPC0000000000000000000001 /* WeightProjectionChart.swift */,
 				G0AL5V13W000000000000001 /* GoalsView.swift */,
 				BLDPKR000000000000000001 /* BuildPickerView.swift */,
+				HERODT000000000000000001 /* HeroDetailView.swift */,
 				CHARSHT00000000000000001 /* CharacterSheetView.swift */,
 				COMPAV000000000000000001 /* CompanionAvatarView.swift */,
 				HEROPORTRAIT000000000001 /* BuildHeroPortrait.swift */,
@@ -461,6 +464,7 @@
 				STATENG00000000000000002 /* StatEngine.swift in Sources */,
 				CHARMGR00000000000000002 /* CharacterManager.swift in Sources */,
 				BLDPKR000000000000000002 /* BuildPickerView.swift in Sources */,
+				HERODT000000000000000002 /* HeroDetailView.swift in Sources */,
 				CHARSHT00000000000000002 /* CharacterSheetView.swift in Sources */,
 				COMPSPEC0000000000000002 /* CompanionSpecies.swift in Sources */,
 				EQCAT0000000000000000002 /* EquipmentCatalog.swift in Sources */,

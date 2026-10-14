@@ -19,7 +19,7 @@ final class SparksManager: ObservableObject {
     /// Premium cosmetics priced in Crystals.
     static let cosmetics: [SparkCosmetic] = [
         SparkCosmetic(id: "glow", name: "Ember Glow", detail: "Extra aura bloom on Home", price: 75, currency: .crystals, icon: "sparkles"),
-        SparkCosmetic(id: "nameplate_gold", name: "Gold Nameplate", detail: "Gold companion name tint", price: 50, currency: .crystals, icon: "tag.fill"),
+        SparkCosmetic(id: "nameplate_gold", name: "Gold Nameplate", detail: "Gold hero name tint", price: 50, currency: .crystals, icon: "tag.fill"),
         SparkCosmetic(id: "nameplate_aurora", name: "Aurora Nameplate", detail: "Aurora gradient name tint", price: 150, currency: .crystals, icon: "paintpalette.fill")
     ]
 

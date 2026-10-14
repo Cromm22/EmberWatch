@@ -136,7 +136,7 @@ struct EmberFlameAvatar: View {
                 sparkle = true
             }
         }
-        .accessibilityLabel("Ember companion")
+        .accessibilityLabel("Ember")
     }
 }
 
