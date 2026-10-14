@@ -373,7 +373,7 @@ struct HomeView: View {
                     Button {
                         showingHeroPicker = true
                     } label: {
-                        Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Change Companion", systemImage: "arrow.triangle.2.circlepath")
                     }
                 }
                 .frame(maxWidth: .infinity)

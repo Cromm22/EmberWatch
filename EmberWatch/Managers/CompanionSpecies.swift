@@ -112,7 +112,7 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// Default companion for each hero build.
+    /// Companion species for each companion build (Ember = Dragon, etc.).
     static func defaultPairing(for build: BuildKind) -> CompanionSpecies {
         switch build {
         case .warrior: return .babyDragon

@@ -90,18 +90,10 @@ enum StatRules: Sendable {
             recovery: secondaryMid
         )
         if let build {
-            if build == .mage {
-                stats = CharacterStats(
-                    strength: mid,
-                    endurance: mid,
-                    vitality: mid,
-                    agility: mid,
-                    recovery: mid
-                )
-            } else {
-                for stat in CharacterStat.allCases where build.isPrimary(stat) {
-                    stats.setValue(primaryMid, for: stat)
-                }
+            // Star-weighted: 1★ = secondary, 5★ = primary, linear between.
+            for stat in CharacterStat.allCases {
+                let t = Double(build.stars(for: stat) - 1) / 4.0
+                stats.setValue(secondaryMid + (primaryMid - secondaryMid) * t, for: stat)
             }
         }
         return stats.clamped()
