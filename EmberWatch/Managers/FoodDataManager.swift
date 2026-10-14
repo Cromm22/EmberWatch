@@ -80,6 +80,7 @@ class FoodDataManager: ObservableObject {
         
         modelContext.insert(entry)
         try? modelContext.save()
+        HeroAnimationCenter.play(HeroAnimationCenter.eat)
         fetchTodayEntries()
         fetchRecentEntries()
     }

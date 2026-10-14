@@ -228,6 +228,7 @@ class HealthKitManager: ObservableObject {
     func addLocalWorkout(_ workout: WorkoutData) {
         pruneLocalWorkoutsToToday()
         localWorkouts.insert(workout, at: 0)
+        Task { @MainActor in HeroAnimationCenter.play(HeroAnimationCenter.workout) }
         var merged = localWorkouts
         let localIDs = Set(localWorkouts.map(\.id))
         merged.append(contentsOf: workouts.filter { !localIDs.contains($0.id) && !$0.isLocal })

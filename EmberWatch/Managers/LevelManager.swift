@@ -296,6 +296,9 @@ final class LevelManager: ObservableObject {
             applyXPDelta(result.xpDelta, gains: result.gains)
         }
 
+        if result.questJustCompleted {
+            HeroAnimationCenter.play(HeroAnimationCenter.celebrate)
+        }
         if result.questJustCompleted, !questCoinDays.contains(snapshot.dayKey) {
             questCoinDays.insert(snapshot.dayKey)
             _ = sparksManager?.earnCoins(XPRules.dailyQuestCoins, reason: "dailyQuest")
@@ -347,6 +350,7 @@ final class LevelManager: ObservableObject {
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         levelUpEvent = newLevel
+        HeroAnimationCenter.play(HeroAnimationCenter.levelUp)
 
         var parts = ["Level up! → \(newLevel)"]
         if coinsGained > 0 {

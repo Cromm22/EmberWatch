@@ -357,7 +357,13 @@ struct HomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .animation(.spring(response: 0.6, dampingFraction: 0.7), value: levelManager.level)
                 .onTapGesture {
-                    showingAvatarPicker = true
+                    // Animated heroes flex on tap; others open the shop as before.
+                    if let hero = characterManager.selectedBuild?.heroImageName,
+                       HeroSpineRig.rig(for: hero) != nil {
+                        HeroAnimationCenter.play(HeroAnimationCenter.flex)
+                    } else {
+                        showingAvatarPicker = true
+                    }
                 }
                 .contextMenu {
                     Button {

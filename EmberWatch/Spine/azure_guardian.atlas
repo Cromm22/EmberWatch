@@ -1,68 +1,89 @@
 
 azure_guardian.png
-size: 1024,1479
+size: 1536,1863
 filter: Linear,Linear
 repeat: none
-head
+cape
   rotate: false
-  xy: 458, 860
-  size: 318, 366
-  orig: 318, 366
-  offset: 0, 0
-  index: -1
-torso
-  rotate: false
-  xy: 2, 440
-  size: 436, 418
-  orig: 436, 418
-  offset: 0, 0
-  index: -1
-shield
-  rotate: false
-  xy: 412, 2
-  size: 333, 419
-  orig: 333, 419
-  offset: 0, 0
-  index: -1
-arm_left
-  rotate: false
-  xy: 2, 1257
-  size: 243, 220
-  orig: 243, 220
-  offset: 0, 0
-  index: -1
-arm_right
-  rotate: false
-  xy: 778, 860
-  size: 244, 233
-  orig: 244, 233
-  offset: 0, 0
-  index: -1
-leg_left
-  rotate: false
-  xy: 231, 860
-  size: 225, 376
-  orig: 225, 376
+  xy: 470, 620
+  size: 408, 436
+  orig: 408, 436
   offset: 0, 0
   index: -1
 leg_right
   rotate: false
-  xy: 2, 860
+  xy: 864, 1073
   size: 227, 395
   orig: 227, 395
   offset: 0, 0
   index: -1
+leg_left
+  rotate: false
+  xy: 1094, 1073
+  size: 225, 376
+  orig: 225, 376
+  offset: 0, 0
+  index: -1
+arm_right
+  rotate: false
+  xy: 324, 1494
+  size: 244, 233
+  orig: 244, 233
+  offset: 0, 0
+  index: -1
+arm_left
+  rotate: false
+  xy: 571, 1494
+  size: 243, 220
+  orig: 243, 220
+  offset: 0, 0
+  index: -1
+arm_left_flex
+  rotate: false
+  xy: 3, 3
+  size: 705, 614
+  orig: 705, 614
+  offset: 0, 0
+  index: -1
 tabard
   rotate: false
-  xy: 440, 440
+  xy: 442, 1073
   size: 419, 404
   orig: 419, 404
   offset: 0, 0
   index: -1
-cape
+torso
   rotate: false
-  xy: 2, 2
-  size: 408, 436
-  orig: 408, 436
+  xy: 3, 1073
+  size: 436, 418
+  orig: 436, 418
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 3, 1494
+  size: 318, 366
+  orig: 318, 366
+  offset: 0, 0
+  index: -1
+shield
+  rotate: false
+  xy: 881, 620
+  size: 333, 419
+  orig: 333, 419
+  offset: 0, 0
+  index: -1
+food
+  rotate: false
+  xy: 3, 620
+  size: 464, 450
+  orig: 464, 450
+  offset: 0, 0
+  index: -1
+level_fx
+  rotate: false
+  xy: 711, 3
+  size: 534, 584
+  orig: 534, 584
   offset: 0, 0
   index: -1
