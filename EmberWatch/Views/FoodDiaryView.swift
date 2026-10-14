@@ -270,7 +270,7 @@ struct FoodDiaryView: View {
                 Image(systemName: "barcode.viewfinder")
                     .font(.body)
                 
-                Text("Scan barcode")
+                Text("Scan Barcode")
                     .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(EmberColors.cream)
@@ -290,7 +290,7 @@ struct FoodDiaryView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.body)
                 
-                Text("Search foods")
+                Text("Search Foods")
                     .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(EmberColors.cream)
