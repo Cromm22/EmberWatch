@@ -339,8 +339,6 @@ private struct CharacterSheetBuildCard: View {
                     .foregroundColor(EmberColors.muted)
                     .fixedSize(horizontal: false, vertical: true)
 
-                CompanionStarGrid(build: build)
-
                 Button { showingDetail = true } label: {
                     Label("View \(build.displayName)", systemImage: "info.circle")
                         .font(.subheadline.weight(.semibold))
