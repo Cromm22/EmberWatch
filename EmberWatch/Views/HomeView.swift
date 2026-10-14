@@ -392,6 +392,8 @@ struct HomeView: View {
                     HomeXPProgressBar(
                         level: levelManager.level,
                         progressFraction: levelManager.progressFraction,
+                        xpIntoLevel: levelManager.xpIntoLevel,
+                        xpForNextLevel: levelManager.xpForNextLevel,
                         barScale: xpBarScale,
                         wavePhase: wavePhase,
                         showXPGain: showXPGain,
@@ -467,8 +469,22 @@ struct HomeView: View {
                 isComplete: complete
             ),
             buttonTitle: HomeDailyQuestCopy.buttonTitle(for: kind),
-            onAction: homeDailyQuestAction(for: kind)
+            onAction: homeDailyQuestAction(for: kind),
+            progress: homeDailyQuestProgress(for: kind)
         )
+    }
+
+    private func homeDailyQuestProgress(for kind: DailyQuestKind) -> Double? {
+        switch kind {
+        case .proteinRange:
+            let goal = calorieGoalManager.dailyProteinGoal
+            return goal > 0 ? foodDataManager.totalProtein / goal : 0
+        case .calorieRange:
+            let goal = calorieGoalManager.dailyCalorieGoal
+            return goal > 0 ? foodDataManager.totalCaloriesConsumed / goal : 0
+        default:
+            return nil
+        }
     }
 
     private func mealLogged(_ meal: MealType) -> Bool {
@@ -494,48 +510,17 @@ struct HomeView: View {
     
     private var remainingCaloriesCard: some View {
         Button(action: { showingGoalSettings = true }) {
-            VStack(spacing: 12) {
-                HStack {
-                    Image(systemName: remainingCalories >= 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .foregroundColor(remainingCalories >= 0 ? Color.green : Color.orange)
-                    
-                    Text("Calories")
-                        .font(.headline)
-                        .foregroundColor(EmberColors.cream)
-                    
-                    Spacer()
-                }
-                
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(Int(remainingCalories))")
-                        .font(.system(size: 48, weight: .bold, design: .rounded))
-                        .foregroundColor(remainingCalories >= 0 ? EmberColors.ember : Color.orange)
-                    
-                    Text("cal")
-                        .font(.title3)
-                        .foregroundColor(EmberColors.cream.opacity(0.7))
-                    
-                    Spacer()
-                }
-                
-                Text("remaining")
-                    .font(.subheadline)
-                    .foregroundColor(EmberColors.cream.opacity(0.7))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(EmberColors.lightPlum)
+            HomeCaloriesCard(
+                remaining: Int(remainingCalories),
+                eaten: Int(foodDataManager.totalCaloriesConsumed),
+                goal: Int(calorieGoalManager.dailyCalorieGoal)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 16))
+            .contentShape(RoundedRectangle(cornerRadius: 22))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Edit calorie goal")
+        .accessibilityLabel("Calories, \(Int(remainingCalories)) remaining")
         .accessibilityHint("Opens daily calorie goal and food settings")
     }
-    
 
     private var weightCard: some View {
         VStack(alignment: .leading, spacing: 16) {

@@ -9,24 +9,24 @@ enum HomeStatBadgePalette {
 
     static let valueInk = Color(hex: "#1A1A1A")
     static let labelInk = Color(hex: "#6B6B70")
-    static let chevron = Color(hex: "#6B6B70")
+    static let chevron = Color(hex: "#55555C")
 }
 
 /// Layout tokens for the two Home currency cards. File-level so these are not
 /// MainActor-isolated with the SwiftUI views.
 enum HomeStatBadgeMetrics {
     static let rowSpacing: CGFloat = 12
-    static let cardHeight: CGFloat = 76
-    static let cardCornerRadius: CGFloat = 16
+    static let cardHeight: CGFloat = 92
+    static let cardCornerRadius: CGFloat = 20
     static let cardPadding: CGFloat = 14
     static let iconLeading: CGFloat = 14
-    static let iconSize: CGFloat = 44
+    static let iconSize: CGFloat = 60
     static let iconTextSpacing: CGFloat = 10
     static let textStackSpacing: CGFloat = 1
     static let valueChevronSpacing: CGFloat = 6
-    static let valueSize: CGFloat = 24
-    static let labelSize: CGFloat = 15
-    static let chevronSize: CGFloat = 13
+    static let valueSize: CGFloat = 30
+    static let labelSize: CGFloat = 17
+    static let chevronSize: CGFloat = 17
     static let textMinimumScale: CGFloat = 0.5
 }
 
@@ -39,13 +39,13 @@ struct HomeStatBadgeStyle {
     /// Light periwinkle, flat — no gradient or rim.
     static let crystals = HomeStatBadgeStyle(
         assetName: "BadgeCrystalV4",
-        fill: Color(hex: "#D6E2FB")
+        fill: Color(hex: "#D3E0FB")
     )
 
     /// Light butter yellow, flat — no gradient or rim.
     static let coins = HomeStatBadgeStyle(
         assetName: "BadgeCoinsV4",
-        fill: Color(hex: "#FBEBC0")
+        fill: Color(hex: "#FCE6B4")
     )
 }
 
@@ -168,7 +168,7 @@ private struct HomeStatBadgeChrome: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: HomeStatBadgeMetrics.cardCornerRadius, style: .continuous)
-            .fill(fill)
+            .fill(LinearGradient(colors: [fill.opacity(0.75), fill], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 }
 
@@ -195,11 +195,6 @@ private struct HomeStatBadgeTexts: View {
                 .minimumScaleFactor(HomeStatBadgeMetrics.textMinimumScale)
                 .monospacedDigit()
                 .frame(minWidth: 0.0, alignment: .leading)
-
-            Image(systemName: "chevron.right")
-                .font(.system(size: HomeStatBadgeMetrics.chevronSize, weight: .medium))
-                .foregroundStyle(HomeStatBadgePalette.chevron)
-                .fixedSize()
         }
     }
 
@@ -253,6 +248,10 @@ struct HomeStatBadgeCard: View {
         HStack(spacing: HomeStatBadgeMetrics.iconTextSpacing) {
             HomeStatBadgeIcon(assetName: style.assetName)
             HomeStatBadgeTexts(value: value, label: label)
+            Image(systemName: "chevron.right")
+                .font(.system(size: HomeStatBadgeMetrics.chevronSize, weight: .semibold))
+                .foregroundStyle(HomeStatBadgePalette.chevron)
+                .fixedSize()
         }
         .padding(.leading, HomeStatBadgeMetrics.iconLeading)
         .padding(.trailing, HomeStatBadgeMetrics.cardPadding)
@@ -324,16 +323,16 @@ struct HomeStatBadgeRow: View {
 // MARK: - Daily quest card
 
 enum HomeDailyQuestPalette {
-    static let fill = Color(hex: "#FFF1E8")
-    static let border = Color(hex: "#F3C2A0")
+    static let fill = Color(hex: "#FFF1E6")
+    static let border = Color(hex: "#FAD5B8")
     static let title = Color(hex: "#1A1A1A")
-    static let subtitle = Color(hex: "#8A8580")
-    static let ribbonTop = Color(hex: "#F28A3C")
-    static let ribbonBottom = Color(hex: "#E8641E")
-    static let xp = Color(hex: "#F07820")
+    static let subtitle = Color(hex: "#6E6A66")
+    static let ribbonTop = Color(hex: "#FF7A22")
+    static let ribbonBottom = Color(hex: "#F2560F")
+    static let xp = Color(hex: "#FF5A14")
     static let stepTrack = Color(hex: "#E8E4DF")
     static let stepIdle = Color(hex: "#F4F1ED")
-    static let stepDone = Color(hex: "#F28A3C")
+    static let stepDone = Color(hex: "#FF6A1A")
     static let sun = Color(hex: "#F5A623")
     static let burgerTop = Color(hex: "#E0A36A")
     static let burgerPatty = Color(hex: "#8B5A32")
@@ -344,9 +343,9 @@ enum HomeDailyQuestPalette {
 
 enum HomeDailyQuestMetrics {
     static let cardCorner: CGFloat = 22
-    static let ribbonWidth: CGFloat = 62
-    static let ribbonHeight: CGFloat = 96
-    static let stepSize: CGFloat = 28
+    static let ribbonWidth: CGFloat = 84
+    static let ribbonHeight: CGFloat = 118
+    static let stepSize: CGFloat = 30
 }
 
 enum HomeDailyQuestGlyph: Equatable {
@@ -448,14 +447,14 @@ private struct HomeDailyQuestRibbon: View {
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: "flag.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 24, weight: .semibold))
                 .foregroundStyle(Color.white)
-                .padding(.top, 12)
+                .padding(.top, 14)
             Text("DAILY\nQUEST")
-                .font(.system(size: 9, weight: .bold))
+                .font(.system(size: 15, weight: .heavy))
                 .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
-                .tracking(0.65)
+                .tracking(0.3)
                 .lineSpacing(1)
             Spacer(minLength: 0)
         }
@@ -552,8 +551,46 @@ private struct HomeDailyQuestStepConnector: View {
     }
 }
 
+/// Icon chip + label + segmented orange pills (mock home-v5).
+private struct HomeDailyQuestProgressRow: View {
+    let step: HomeDailyQuestStep
+    let progress: Double
+    static let segments = 6
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(Color.white)
+                    .overlay(Circle().strokeBorder(HomeDailyQuestPalette.stepTrack, lineWidth: 1))
+                    .frame(width: HomeDailyQuestMetrics.stepSize, height: HomeDailyQuestMetrics.stepSize)
+                HomeDailyQuestStepGlyph(glyph: step.glyph, isComplete: step.isComplete)
+            }
+            Text(step.label)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(HomeDailyQuestPalette.title.opacity(0.8))
+                .lineLimit(1)
+                .fixedSize()
+            HStack(spacing: 2) {
+                ForEach(0..<Self.segments, id: \.self) { i in
+                    Capsule()
+                        .fill(segmentLit(i) ? AnyShapeStyle(HomeDailyQuestActionGradient.paint) : AnyShapeStyle(HomeDailyQuestPalette.stepTrack))
+                        .frame(height: 10)
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(segmentLit(i) ? 0.7 : 0), lineWidth: 1))
+                }
+            }
+            .frame(maxWidth: 140)
+        }
+    }
+
+    private func segmentLit(_ i: Int) -> Bool {
+        Double(i) < (min(1, max(0, progress)) * Double(Self.segments)).rounded()
+    }
+}
+
 private struct HomeDailyQuestStepTrack: View {
     let steps: [HomeDailyQuestStep]
+    var progress: Double? = nil
 
     var body: some View {
         if steps.count <= 1 {
@@ -566,7 +603,7 @@ private struct HomeDailyQuestStepTrack: View {
     @ViewBuilder
     private var single: some View {
         if let step = steps.first {
-            HomeDailyQuestStepDot(step: step)
+            HomeDailyQuestProgressRow(step: step, progress: step.isComplete ? 1 : (progress ?? 0))
         }
     }
 
@@ -587,11 +624,12 @@ private struct HomeDailyQuestMain: View {
     let title: String
     let subtitle: String
     let steps: [HomeDailyQuestStep]
+    var progress: Double? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             texts
-            HomeDailyQuestStepTrack(steps: steps)
+            HomeDailyQuestStepTrack(steps: steps, progress: progress)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 12)
@@ -600,12 +638,12 @@ private struct HomeDailyQuestMain: View {
     private var texts: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: 21, weight: .bold))
                 .foregroundStyle(HomeDailyQuestPalette.title)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
             Text(subtitle)
-                .font(.system(size: 12, weight: .regular))
+                .font(.system(size: 15, weight: .regular))
                 .foregroundStyle(HomeDailyQuestPalette.subtitle)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
@@ -616,7 +654,7 @@ private struct HomeDailyQuestMain: View {
 enum HomeDailyQuestActionGradient {
     static var paint: LinearGradient {
         LinearGradient(
-            colors: [Color(hex: "#F28A3C"), Color(hex: "#E8641E")],
+            colors: [Color(hex: "#FF7A22"), Color(hex: "#FF5414")],
             startPoint: .leading,
             endPoint: .trailing
         )
@@ -627,10 +665,10 @@ private struct HomeDailyQuestXPBadge: View {
     var body: some View {
         ZStack {
             Image(systemName: "hexagon.fill")
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(HomeDailyQuestPalette.xp)
-            Text("XP")
-                .font(.system(size: 6, weight: .heavy))
+            Image(systemName: "star.fill")
+                .font(.system(size: 10, weight: .heavy))
                 .foregroundStyle(Color.white)
         }
         .accessibilityHidden(true)
@@ -641,7 +679,7 @@ private struct HomeDailyQuestXPLabel: View {
     var body: some View {
         HStack(spacing: 4) {
             Text("+\(XPRules.dailyQuestXP)")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.system(size: 21, weight: .bold, design: .rounded))
                 .foregroundStyle(HomeDailyQuestPalette.xp)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -675,16 +713,17 @@ private struct HomeDailyQuestActionButton: View {
     private var label: some View {
         HStack(spacing: 3) {
             Text(title)
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(size: 17, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
             Image(systemName: "chevron.right")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: 14, weight: .bold))
         }
         .foregroundStyle(Color.white)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
         .background(HomeDailyQuestActionFill())
+        .shadow(color: Color(hex: "#FF5414").opacity(0.35), radius: 6, y: 3)
     }
 }
 
@@ -755,7 +794,7 @@ private struct HomeDailyQuestReward: View {
 private struct HomeDailyQuestChrome: View {
     var body: some View {
         RoundedRectangle(cornerRadius: HomeDailyQuestMetrics.cardCorner, style: .continuous)
-            .fill(HomeDailyQuestPalette.fill)
+            .fill(LinearGradient(colors: [Color(hex: "#FFF7F0"), HomeDailyQuestPalette.fill], startPoint: .leading, endPoint: .trailing))
             .overlay(border)
     }
 
@@ -797,22 +836,25 @@ struct HomeDailyQuestCard: View {
     let steps: [HomeDailyQuestStep]
     let buttonTitle: String
     var onAction: (() -> Void)? = nil
+    /// 0...1 progress for single-step quests (e.g. protein eaten / goal).
+    var progress: Double? = nil
 
     var body: some View {
         let interactive = !isComplete && onAction != nil
         let track = displayedSteps
         return HStack(alignment: .top, spacing: 8) {
             HomeDailyQuestRibbon()
-            HomeDailyQuestMain(title: title, subtitle: subtitle, steps: track)
+            HomeDailyQuestMain(title: title, subtitle: subtitle, steps: track, progress: progress)
             HomeDailyQuestReward(
                 isComplete: isComplete,
                 buttonTitle: buttonTitle,
                 onAction: interactive ? onAction : nil
             )
         }
-        .padding(.bottom, 12)
-        .padding(.leading, 12)
+        .padding(.bottom, 14)
+        .padding(.leading, 10)
         .background(HomeDailyQuestChrome())
+        .shadow(color: Color(hex: "#FF7A22").opacity(0.12), radius: 10, y: 3)
         .clipShape(
             RoundedRectangle(cornerRadius: HomeDailyQuestMetrics.cardCorner, style: .continuous)
         )
@@ -901,75 +943,96 @@ private struct HomeXPGainToast: View {
     }
 }
 
+enum HomeXPBarPalette {
+    static let pillTop = Color(hex: "#FF7A22")
+    static let pillBottom = Color(hex: "#FF4E10")
+    static let track = Color(hex: "#ECECF1")
+    static let fillStart = Color(hex: "#FF6A1A")
+    static let fillEnd = Color(hex: "#FFC93A")
+    static let label = Color(hex: "#3E3E48")
+}
+
+/// White rounded card: orange "Lv N" pill, orange→yellow progress, "x / y XP".
 private struct HomeXPProgressTrack: View {
-    let width: CGFloat
     let fraction: Double
     let level: Int
+    let xpInto: Int
+    let xpNeeded: Int
     let barScale: CGFloat
     let wavePhase: CGFloat
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 10)
-                .fill(EmberColors.darkPlum)
-                .frame(height: 36)
-            fillLayer
-            levelLabel
+        HStack(spacing: 10) {
+            levelPill
+            GeometryReader { geo in
+                bar(width: geo.size.width)
+                    .frame(maxHeight: .infinity)
+            }
+            .frame(height: 18)
+            Text(xpText)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(HomeXPBarPalette.label)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: true, vertical: false)
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color(hex: "#E8641E").opacity(0.7), lineWidth: 2)
-                .frame(height: 36)
+        .padding(.leading, 6)
+        .padding(.trailing, 14)
+        .frame(height: 56)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color.white)
+                .shadow(color: Color(hex: "#FF7A22").opacity(0.18), radius: 10, y: 2)
         )
     }
 
-    private var fillWidth: CGFloat {
-        width * CGFloat(min(1, max(0, fraction)))
+    private var xpText: String {
+        if level >= LevelManager.maxLevel { return "Max" }
+        return "\(XPRules.groupedNumber(max(0, xpInto))) / \(XPRules.groupedNumber(max(0, xpNeeded))) XP"
     }
 
-    private var fillLayer: some View {
-        ZStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 10)
-                .fill(HomeXPBarGradient.fill)
-                .frame(width: fillWidth, height: 36)
-                .scaleEffect(x: barScale, y: barScale, anchor: .leading)
-            if fraction > 0 {
-                wave
-            }
-        }
-    }
-
-    private var wave: some View {
-        RoundedRectangle(cornerRadius: 10)
-            .fill(HomeXPBarGradient.wave)
-            .frame(width: 60, height: 36)
-            .offset(x: wavePhase * fillWidth - 30)
-            .mask(
-                RoundedRectangle(cornerRadius: 10)
-                    .frame(width: fillWidth, height: 36)
+    private var levelPill: some View {
+        Text(level >= LevelManager.maxLevel ? "Max Lv" : "Lv \(level)")
+            .font(.system(size: 22, weight: .bold, design: .rounded))
+            .foregroundStyle(Color.white)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 18)
+            .frame(height: 44)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(LinearGradient(colors: [HomeXPBarPalette.pillTop, HomeXPBarPalette.pillBottom], startPoint: .top, endPoint: .bottom))
+                    .shadow(color: HomeXPBarPalette.pillBottom.opacity(0.35), radius: 4, y: 2)
             )
     }
 
-    private var levelLabel: some View {
-        HStack {
-            Spacer()
-            Text(level >= LevelManager.maxLevel ? "Max Lv" : "Lv \(level)")
-                .font(.subheadline.weight(.bold))
-                .foregroundColor(.black)
-                .shadow(color: Color.black.opacity(0.3), radius: 2, x: 0, y: 1)
-                .shadow(color: EmberColors.cream.opacity(0.2), radius: 1, x: 0, y: 0)
-            Spacer()
+    private func bar(width: CGFloat) -> some View {
+        let fillWidth = width * CGFloat(min(1, max(0, fraction)))
+        return ZStack(alignment: .leading) {
+            Capsule().fill(HomeXPBarPalette.track).frame(height: 18)
+            Capsule()
+                .fill(LinearGradient(colors: [HomeXPBarPalette.fillStart, HomeXPBarPalette.fillEnd], startPoint: .leading, endPoint: .trailing))
+                .frame(width: fillWidth, height: 18)
+                .scaleEffect(x: barScale, y: barScale, anchor: .leading)
+            if fraction > 0 {
+                Capsule()
+                    .fill(HomeXPBarGradient.wave)
+                    .frame(width: 50, height: 18)
+                    .offset(x: wavePhase * fillWidth - 25)
+                    .mask(Capsule().frame(width: fillWidth, height: 18).frame(maxWidth: .infinity, alignment: .leading))
+            }
         }
-        .frame(height: 36)
-        .allowsHitTesting(false)
     }
 }
 
-/// Existing Home XP bar (level + progress to next). Extracted so HomeView can
+/// Home XP bar (level + progress to next). Extracted so HomeView can
 /// place it under the hero and wrap it in a Character-sheet button.
 struct HomeXPProgressBar: View {
     let level: Int
     let progressFraction: Double
+    var xpIntoLevel: Int = 0
+    var xpForNextLevel: Int = 0
     var barScale: CGFloat = 1
     var wavePhase: CGFloat = 0
     var showXPGain: Bool = false
@@ -979,16 +1042,14 @@ struct HomeXPProgressBar: View {
 
     var body: some View {
         ZStack {
-            GeometryReader { geometry in
-                HomeXPProgressTrack(
-                    width: geometry.size.width,
-                    fraction: progressFraction,
-                    level: level,
-                    barScale: barScale,
-                    wavePhase: wavePhase
-                )
-            }
-            .frame(height: 36)
+            HomeXPProgressTrack(
+                fraction: progressFraction,
+                level: level,
+                xpInto: xpIntoLevel,
+                xpNeeded: xpForNextLevel,
+                barScale: barScale,
+                wavePhase: wavePhase
+            )
 
             if showXPGain {
                 HomeXPGainToast(amount: xpGainAmount, offset: xpGainOffset, opacity: xpGainOpacity)
@@ -1003,7 +1064,105 @@ struct HomeXPProgressBar: View {
         if level >= LevelManager.maxLevel {
             return "Max level"
         }
-        return "Level \(level), experience progress"
+        return "Level \(level), \(xpIntoLevel) of \(xpForNextLevel) experience"
+    }
+}
+
+/// Calories ring card (mock home-v5): flame + "Calories", big orange remaining
+/// number, and an orange gradient ring showing eaten / goal.
+struct HomeCaloriesCard: View {
+    let remaining: Int
+    let eaten: Int
+    let goal: Int
+
+    private var fraction: Double {
+        goal > 0 ? min(1, max(0, Double(eaten) / Double(goal))) : 0
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 10) {
+                    HomeCaloriesFlame()
+                    Text("Calories")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(Color(hex: "#1A1A1A"))
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(XPRules.groupedNumber(remaining))
+                        .font(.system(size: 52, weight: .bold, design: .rounded))
+                        .foregroundStyle(remaining >= 0 ? Color(hex: "#FF5A14") : Color(hex: "#E23B2E"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .monospacedDigit()
+                    Text("cal")
+                        .font(.system(size: 26, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color(hex: "#55555C"))
+                }
+                Text(remaining >= 0 ? "remaining" : "over")
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundStyle(Color(hex: "#6B6B70"))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            ring
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(Color.white)
+                .shadow(color: Color.black.opacity(0.06), radius: 10, y: 2)
+        )
+    }
+
+    private var ring: some View {
+        ZStack {
+            Circle().stroke(Color(hex: "#EFEFF3"), lineWidth: 14)
+            Circle()
+                .trim(from: 0, to: fraction)
+                .stroke(
+                    AngularGradient(colors: [Color(hex: "#FFB020"), Color(hex: "#FF7A22"), Color(hex: "#FF4E10")], center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * max(fraction, 0.01))),
+                    style: StrokeStyle(lineWidth: 14, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 2) {
+                ringValue(eaten, "eaten")
+                Rectangle().fill(Color(hex: "#E2E2E8")).frame(width: 52, height: 1).padding(.vertical, 3)
+                ringValue(goal, "goal")
+            }
+        }
+        .frame(width: 118, height: 118)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(eaten) eaten of \(goal) goal")
+    }
+
+    private func ringValue(_ value: Int, _ label: String) -> some View {
+        VStack(spacing: 0) {
+            Text(XPRules.groupedNumber(value))
+                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .foregroundStyle(Color(hex: "#2A2A33"))
+                .monospacedDigit()
+            Text(label)
+                .font(.system(size: 12))
+                .foregroundStyle(Color(hex: "#6B6B70"))
+        }
+    }
+}
+
+/// Two-tone flame: orange-red outer with a yellow inner flame.
+private struct HomeCaloriesFlame: View {
+    var body: some View {
+        ZStack {
+            Image(systemName: "flame.fill")
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(LinearGradient(colors: [Color(hex: "#FF7A1A"), Color(hex: "#F23A12")], startPoint: .top, endPoint: .bottom))
+            Image(systemName: "flame.fill")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Color(hex: "#FFD23A"))
+                .offset(y: 6)
+        }
+        .frame(width: 34, height: 36)
+        .accessibilityHidden(true)
     }
 }
 
