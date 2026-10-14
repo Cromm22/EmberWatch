@@ -19,7 +19,10 @@ struct BuildHeroPortrait: View {
         Image(imageName)
             .resizable()
             .scaledToFit()
-            .opacity(spineReady ? 0 : 1)
+            // 0.001, not 0: SwiftUI drops hit-testing on fully transparent
+            // views, and the Spine overlay ignores hits, so at 0 the hero
+            // stopped receiving taps once the rig was ready.
+            .opacity(spineReady ? 0.001 : 1)
             .overlay {
                 if animated, let rig = HeroSpineRig.rig(for: imageName) {
                     HeroSpineView(rig: rig, onReady: { spineReady = true })
@@ -29,6 +32,7 @@ struct BuildHeroPortrait: View {
             .id(imageName)
             .onChange(of: imageName) { _, _ in spineReady = false }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .accessibilityLabel(accessibilityName)
     }
 

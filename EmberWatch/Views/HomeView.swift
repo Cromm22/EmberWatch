@@ -356,6 +356,7 @@ struct HomeView: View {
                 .frame(width: emberSize)
                 .fixedSize(horizontal: false, vertical: true)
                 .animation(.spring(response: 0.6, dampingFraction: 0.7), value: levelManager.level)
+                .contentShape(Rectangle())
                 .onTapGesture {
                     // Animated heroes flex on tap; others open the shop as before.
                     if let hero = characterManager.selectedBuild?.heroImageName,

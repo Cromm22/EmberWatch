@@ -218,6 +218,13 @@ class FoodEntry {
                 return grams / half
             }
             return 1
+        case .tbsp:
+            let grams = effectiveGrams
+            let tbsp = resolvedGramsPerCup / FoodCupWeight.tablespoonsPerCup
+            if tbsp > 0 && grams > 0 {
+                return grams / tbsp
+            }
+            return 1
         }
     }
     
