@@ -26,6 +26,8 @@ struct BuildHeroPortrait: View {
                 }
             }
             .frame(width: width, height: portraitHeight)
+            .id(imageName)
+            .onChange(of: imageName) { _, _ in spineReady = false }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .accessibilityLabel(accessibilityName)
     }
@@ -53,7 +55,7 @@ struct HeroSpineRig: Equatable {
     static func rig(for heroImageName: String) -> HeroSpineRig? {
         let rig: HeroSpineRig
         switch heroImageName {
-        case "WarriorHero":
+        case "TankHero":
             rig = HeroSpineRig(atlas: "azure_guardian.atlas", skeleton: "azure_guardian.json", animation: "idle")
         default:
             return nil
@@ -92,6 +94,7 @@ struct HeroSpineView: View {
             guard controller == nil else { return }
             let animation = rig.animation
             let ready = onReady
+            var didPaint = false
             controller = SpineController(onInitialized: { controller in
                 let data = controller.skeletonData
                 let name: String? = data.findAnimation(name: animation) != nil
@@ -100,6 +103,9 @@ struct HeroSpineView: View {
                 if let name {
                     _ = controller.animationState.setAnimationByName(trackIndex: 0, animationName: name, loop: true)
                 }
+            }, onAfterPaint: { _ in
+                guard !didPaint else { return }
+                didPaint = true
                 DispatchQueue.main.async { ready() }
             })
         }
