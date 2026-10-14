@@ -1,6 +1,6 @@
 import Foundation
 
-/// The five playable builds. File-level / Sendable so Swift 6 does not isolate
+/// The six playable builds. File-level / Sendable so Swift 6 does not isolate
 /// this catalog on MainActor.
 enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
     case warrior
@@ -8,6 +8,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
     case tank
     case ranger
     case mage
+    /// Appended last so saved raw values stay stable.
+    case engineer
 
     var id: String { rawValue }
 
@@ -18,6 +20,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "Tank"
         case .ranger: return "Ranger"
         case .mage: return "Mage"
+        case .engineer: return "Engineer"
         }
     }
 
@@ -33,6 +36,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "Gain strength"
         case .ranger: return "Endurance"
         case .mage: return "General health"
+        case .engineer: return "Consistency + recovery"
         }
     }
 
@@ -48,6 +52,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
             return "Cardio-forward training with steps, recovery, and steady nutrition."
         case .mage:
             return "Mobility, sleep and recovery, plus moderate training. All stats grow evenly."
+        case .engineer:
+            return "Steady daily habits: consistent logging, sleep and recovery, hydration, and moderate training."
         }
     }
 
@@ -58,6 +64,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "dumbbell.fill"
         case .ranger: return "figure.run"
         case .mage: return "sparkles"
+        case .engineer: return "gearshape.fill"
         }
     }
 
@@ -70,6 +77,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "TankHero"
         case .ranger: return "RangerHero"
         case .mage: return "MageHero"
+        case .engineer: return "EngineerHero"
         }
     }
 
@@ -81,6 +89,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return [.strength, .vitality]
         case .ranger: return [.endurance, .agility]
         case .mage: return []
+        case .engineer: return [.recovery, .vitality]
         }
     }
 
@@ -96,6 +105,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
             return ["Cardio", "Steps", "Recovery", "Nutrition"]
         case .mage:
             return ["Mobility", "Sleep / recovery", "Moderate training"]
+        case .engineer:
+            return ["Daily logging", "Sleep / recovery", "Hydration", "Moderate training"]
         }
     }
 
