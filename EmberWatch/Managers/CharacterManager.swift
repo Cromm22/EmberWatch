@@ -44,7 +44,14 @@ final class CharacterManager: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
-        self.selectedBuild = BuildKind.parse(defaults.string(forKey: Keys.build))
+        let storedBuild = defaults.string(forKey: Keys.build)
+        let parsedBuild = BuildKind.parse(storedBuild)
+        self.selectedBuild = parsedBuild
+        // Retired builds (engineer, dragon) migrate to their companion. XP,
+        // level, and stats are untouched.
+        if let migrated = parsedBuild, migrated.rawValue != storedBuild {
+            defaults.set(migrated.rawValue, forKey: Keys.build)
+        }
 
         if let data = defaults.data(forKey: Keys.stats),
            let decoded = try? JSONDecoder().decode(CharacterStats.self, from: data) {

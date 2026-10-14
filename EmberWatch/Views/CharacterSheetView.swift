@@ -93,12 +93,12 @@ private struct CharacterSheetIdentityCard: View {
                         identityPortrait
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Change hero")
+                    .accessibilityLabel("Change companion")
 
                     Button {
                         showingBuildPicker = true
                     } label: {
-                        Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Change Companion", systemImage: "arrow.triangle.2.circlepath")
                             .font(.caption.weight(.semibold))
                             .foregroundColor(EmberColors.ember)
                     }
@@ -246,7 +246,8 @@ private struct CharacterSheetStatsCard: View {
                     stat: stat,
                     value: characterManager.displayedValue(for: stat),
                     fraction: characterManager.barFraction(for: stat),
-                    isPrimary: characterManager.isPrimary(stat)
+                    isPrimary: characterManager.isPrimary(stat),
+                    stars: characterManager.selectedBuild?.stars(for: stat)
                 )
             }
         }
@@ -264,6 +265,7 @@ private struct CharacterSheetStatRow: View {
     let value: Int
     let fraction: Double
     let isPrimary: Bool
+    var stars: Int? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -274,9 +276,9 @@ private struct CharacterSheetStatRow: View {
                 Text(stat.fullName)
                     .font(.caption)
                     .foregroundColor(EmberColors.muted)
-                if isPrimary {
-                    Text("PRIMARY")
-                        .font(.caption2.weight(.bold))
+                if let stars {
+                    Text(stars.starString)
+                        .font(.caption2)
                         .foregroundColor(EmberColors.ember)
                 }
                 Spacer()
@@ -307,7 +309,7 @@ private struct CharacterSheetBuildCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Build")
+            Text("Companion")
                 .font(.headline)
                 .foregroundColor(EmberColors.cream)
 
@@ -326,12 +328,17 @@ private struct CharacterSheetBuildCard: View {
                     }
                 }
 
-                Text(build.summary)
+                Text(build.backstory)
                     .font(.subheadline)
-                    .foregroundColor(EmberColors.cream.opacity(0.75))
+                    .foregroundColor(EmberColors.cream.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
 
-                BuildPrimaryStatChips(stats: build.primaryStats, isMage: build == .mage)
+                Text(build.summary)
+                    .font(.footnote)
+                    .foregroundColor(EmberColors.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                CompanionStarGrid(build: build)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Recommended")
@@ -344,7 +351,7 @@ private struct CharacterSheetBuildCard: View {
                     }
                 }
             } else {
-                Text("Choose a build from Goals or Profile. Stats still grow from your habits.")
+                Text("Choose a companion from Goals or Profile. Stats still grow from your habits.")
                     .font(.subheadline)
                     .foregroundColor(EmberColors.muted)
                     .fixedSize(horizontal: false, vertical: true)

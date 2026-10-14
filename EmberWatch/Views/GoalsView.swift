@@ -95,7 +95,7 @@ struct GoalsView: View {
             detail: detail,
             caption: caption,
             progress: build == nil ? 0 : 1,
-            progressLabel: primary.isEmpty ? (build == .mage ? "ALL" : "—") : primary.map(\.shortLabel).joined(separator: " "),
+            progressLabel: primary.isEmpty ? "—" : primary.map(\.shortLabel).joined(separator: " "),
             onEdit: { editingBuild = true }
         )
         .accessibilityLabel("Build. \(value). \(detail). Changing build does not reset XP or stats.")

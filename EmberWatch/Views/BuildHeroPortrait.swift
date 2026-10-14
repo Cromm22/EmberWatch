@@ -54,7 +54,9 @@ struct BuildHeroPortrait: View {
 struct HeroSpineRig: Equatable {
     /// Heroes that are themselves the creature: no companion overlay, and a
     /// tap randomly flexes or celebrates.
-    static let standaloneHeroes: Set<String> = ["EngineerHero", "DrakebornHero"]
+    static let standaloneHeroes: Set<String> = [
+        "EngineerHero", "DrakebornHero", "CompanionShadowcat", "CompanionGolem", "CompanionSpiritWolf"
+    ]
 
     let atlas: String
     let skeleton: String

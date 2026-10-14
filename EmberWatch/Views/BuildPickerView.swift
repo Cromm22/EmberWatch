@@ -7,11 +7,11 @@ struct BuildPickerView: View {
     let onSelect: (BuildKind) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(BuildKind.allCases) { build in
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(BuildKind.pickable) { build in
                 BuildPickerCard(
                     build: build,
-                    isSelected: selected == build,
+                    isSelected: selected?.canonical == build,
                     onSelect: { onSelect(build) }
                 )
             }
@@ -19,6 +19,7 @@ struct BuildPickerView: View {
     }
 }
 
+/// Companion card: art, NAME, headline, "Best for", and star ratings.
 struct BuildPickerCard: View {
     let build: BuildKind
     let isSelected: Bool
@@ -26,61 +27,85 @@ struct BuildPickerCard: View {
 
     var body: some View {
         Button(action: onSelect) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .center, spacing: 12) {
-                    BuildPickerIcon(iconName: build.iconName, isSelected: isSelected)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(build.displayName)
-                            .font(.headline)
+            HStack(alignment: .top, spacing: 14) {
+                art
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text(build.uppercaseName)
+                            .font(.system(size: 20, weight: .heavy, design: .rounded))
                             .foregroundColor(EmberColors.cream)
-                        Text(build.goalLine)
-                            .font(.subheadline)
-                            .foregroundColor(EmberColors.cream.opacity(0.7))
+                        Spacer(minLength: 4)
+                        if isSelected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.title3)
+                                .foregroundColor(EmberColors.ember)
+                        }
                     }
-
-                    Spacer(minLength: 8)
-
-                    if isSelected {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.title3)
-                            .foregroundColor(EmberColors.ember)
-                    }
+                    Text(build.cardHeadline)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(EmberColors.ember)
+                    Text("Best for: " + build.bestFor.joined(separator: " • "))
+                        .font(.caption)
+                        .foregroundColor(EmberColors.cream.opacity(0.75))
+                        .fixedSize(horizontal: false, vertical: true)
+                    CompanionStarGrid(build: build)
+                        .padding(.top, 2)
                 }
-
-                BuildPrimaryStatChips(stats: build.primaryStats, isMage: build == .mage)
-
-                Text(build.recommendedBehaviors.joined(separator: " · "))
-                    .font(.caption)
-                    .foregroundColor(EmberColors.muted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(EmberColors.lightPlum)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(
-                        isSelected ? EmberColors.ember : Color.clear,
-                        lineWidth: 2
-                    )
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(isSelected ? EmberColors.ember : Color.clear, lineWidth: 2)
             )
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
     }
 
-    private var accessibilityLabel: String {
-        let stats: String
-        if build == .mage {
-            stats = "all stats even"
-        } else {
-            stats = build.primaryStats.map(\.shortLabel).joined(separator: " ")
+    @ViewBuilder
+    private var art: some View {
+        if let name = build.heroImageName {
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 84, height: 104)
+                .accessibilityHidden(true)
         }
-        return "\(build.displayName). \(build.goalLine). Primary \(stats)."
+    }
+
+    private var accessibilityLabel: String {
+        let stats = CharacterStat.allCases
+            .map { "\($0.shortLabel) \(build.stars(for: $0)) stars" }
+            .joined(separator: ", ")
+        return "\(build.displayName), \(build.creatureTitle). \(build.cardHeadline). Best for \(build.bestFor.joined(separator: ", ")). \(stats)."
+    }
+}
+
+/// STR ★★★★★ style rows, ordered STR VIT END AGI REC as in the spec.
+struct CompanionStarGrid: View {
+    let build: BuildKind
+    static let order: [CharacterStat] = [.strength, .vitality, .endurance, .agility, .recovery]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            ForEach(Self.order) { stat in
+                HStack(spacing: 6) {
+                    Text(stat.shortLabel)
+                        .font(.caption2.weight(.bold).monospaced())
+                        .foregroundColor(EmberColors.cream.opacity(0.8))
+                        .frame(width: 30, alignment: .leading)
+                    Text(build.stars(for: stat).starString)
+                        .font(.caption)
+                        .foregroundColor(EmberColors.ember)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -135,7 +160,7 @@ private struct BuildStatChip: View {
     }
 }
 
-/// Non-blocking sheet for existing users who have not chosen a build yet.
+/// Companion chooser sheet (onboarding fallback, Change Companion, Goals, Profile).
 struct BuildChoiceSheet: View {
     @EnvironmentObject var characterManager: CharacterManager
     @Binding var isPresented: Bool
@@ -150,7 +175,7 @@ struct BuildChoiceSheet: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Pick a playstyle. You can change it later — XP, level, and stats stay.")
+                        Text("Pick the companion who'll grow alongside you. You can switch anytime — XP, level, and stats stay.")
                             .font(.subheadline)
                             .foregroundColor(EmberColors.muted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -164,7 +189,7 @@ struct BuildChoiceSheet: View {
                     .padding(.bottom, 24)
                 }
             }
-            .navigationTitle("Choose your build")
+            .navigationTitle("Choose your companion")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)

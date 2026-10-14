@@ -13,7 +13,7 @@ struct OnboardingView: View {
     @State private var selectedBuild: BuildKind?
     @State private var selectedSpecies: CompanionSpecies?
     
-    private let totalSteps = 8 // avatar, name, build, companion, xp1, xp2, xp3, health
+    private let totalSteps = 9 // avatar, name, premise, companion, intro, xp1, xp2, xp3, health
     
     var body: some View {
         ZStack {
@@ -35,8 +35,9 @@ struct OnboardingView: View {
                 TabView(selection: $step) {
                     avatarStep.tag(0)
                     nameStep.tag(1)
-                    buildStep.tag(2)
-                    companionStep.tag(3)
+                    premiseStep.tag(2)
+                    buildStep.tag(3)
+                    introStep.tag(4)
                     xpStep(
                         title: "Earn XP every day",
                         bodyText: "Log meals, hit nutrition ranges, complete workouts, and keep a streak. XP comes from real-life habits — never from a shop."
@@ -46,14 +47,14 @@ struct OnboardingView: View {
                             .foregroundColor(EmberColors.ember)
                             .shadow(color: EmberColors.ember.opacity(0.4), radius: 16)
                     }
-                    .tag(4)
+                    .tag(5)
                     xpStep(
                         title: "Level 1 → 100",
                         bodyText: "Complete daily goals to power your Ember."
                     ) {
                         EmberGrowthOutlineIcon()
                     }
-                    .tag(5)
+                    .tag(6)
                     xpStep(
                         title: "XP is never sold",
                         bodyText: "No boosters, no XP packs. Coins and Crystals are for cosmetics only — they never buy levels or health progress."
@@ -63,8 +64,8 @@ struct OnboardingView: View {
                             .foregroundColor(EmberColors.ember)
                             .shadow(color: EmberColors.ember.opacity(0.4), radius: 16)
                     }
-                    .tag(6)
-                    healthStep.tag(7)
+                    .tag(7)
+                    healthStep.tag(8)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .animation(.easeInOut(duration: 0.25), value: step)
@@ -86,10 +87,8 @@ struct OnboardingView: View {
             return !avatarManager.selectedAvatarId.isEmpty
         case 1:
             return !nameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        case 2:
-            return selectedBuild != nil
         case 3:
-            return selectedSpecies != nil
+            return selectedBuild != nil
         default:
             return true
         }
@@ -116,14 +115,12 @@ struct OnboardingView: View {
         if step == 1 {
             avatarManager.emberName = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        if step == 2, let selectedBuild {
+        if step == 3, let selectedBuild {
             characterManager.selectBuild(selectedBuild)
-            if selectedSpecies == nil {
-                selectedSpecies = CompanionSpecies.defaultPairing(for: selectedBuild)
-            }
-        }
-        if step == 3, let selectedSpecies {
-            companionManager.selectSpecies(selectedSpecies, level: max(1, levelManager.level))
+            // The companion is the hero: its species follows the choice.
+            let species = CompanionSpecies.defaultPairing(for: selectedBuild)
+            selectedSpecies = species
+            companionManager.selectSpecies(species, level: max(1, levelManager.level))
         }
         if step >= totalSteps - 1 {
             healthKitManager.ensureAuthorization()
@@ -230,22 +227,55 @@ struct OnboardingView: View {
         }
     }
     
+    private var premiseStep: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Image(systemName: "map.fill")
+                    .font(.system(size: 56))
+                    .foregroundColor(EmberColors.ember)
+                    .shadow(color: EmberColors.ember.opacity(0.4), radius: 16)
+                    .padding(.top, 40)
+                Text("Every great hero begins with a quest…")
+                    .font(.title.bold())
+                    .foregroundColor(EmberColors.cream)
+                    .multilineTextAlignment(.center)
+                Text("But no hero walks it alone. Choose a companion who will train beside you, grow with every habit you build, and celebrate every win along the way.")
+                    .font(.body)
+                    .foregroundColor(EmberColors.cream.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 4) {
+                    Text("QuestFit")
+                        .font(.system(size: 28, weight: .heavy, design: .rounded))
+                        .foregroundColor(EmberColors.ember)
+                    Text("Your journey. Your companion. Your legend.")
+                        .font(.headline)
+                        .foregroundColor(EmberColors.cream)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.top, 8)
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
     private var buildStep: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Choose your build")
+                Text("Choose your companion")
                     .font(.title.bold())
                     .foregroundColor(EmberColors.cream)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, 8)
-                
-                Text("This is your playstyle. You can change it later — XP and stats stay.")
+
+                Text("Your companion is your hero. Their strengths shape how your stats grow. You can switch anytime — XP and stats stay.")
                     .font(.subheadline)
                     .foregroundColor(EmberColors.cream.opacity(0.7))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 8)
-                
+
                 BuildPickerView(selected: selectedBuild) { build in
                     selectedBuild = build
                 }
@@ -254,7 +284,38 @@ struct OnboardingView: View {
             .padding(.bottom, 12)
         }
     }
-    
+
+    private var introStep: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                if let build = selectedBuild {
+                    if let art = build.heroImageName {
+                        BuildHeroPortrait(imageName: art, width: 170, cornerRadius: 0, accessibilityName: build.displayName)
+                            .padding(.top, 16)
+                    }
+                    Text(build.displayName)
+                        .font(.system(size: 30, weight: .heavy, design: .rounded))
+                        .foregroundColor(EmberColors.ember)
+                    Text(build.creatureTitle)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(EmberColors.muted)
+                    Text(build.introText)
+                        .font(.body)
+                        .foregroundColor(EmberColors.cream)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(EmberColors.lightPlum)
+                        )
+                }
+            }
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
     private var companionStep: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {

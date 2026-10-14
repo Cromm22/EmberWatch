@@ -101,6 +101,7 @@ struct ContentView: View {
             }
         }
         .onChange(of: characterManager.selectedBuild) { _, _ in
+            syncCompanionSpeciesToBuild()
             publishProfile()
         }
         .onChange(of: companionManager.selectedSpecies) { _, _ in
@@ -120,6 +121,7 @@ struct ContentView: View {
             syncRPGProgress()
             companionManager.grantFreeUnlocks(level: levelManager.level)
             companionManager.noteCurrentStageWithoutCelebrating(level: levelManager.level)
+            syncCompanionSpeciesToBuild()
             offerBuildChoiceIfNeeded()
             offerCompanionChoiceIfNeeded()
         }
@@ -275,6 +277,16 @@ struct ContentView: View {
             workoutGoal: workoutGoalManager,
             level: levelManager.level
         )
+    }
+
+    /// The chosen companion is the hero, so keep the companion species in
+    /// step with it (Ember → Dragon, Nyx → Shadowcat, ...).
+    private func syncCompanionSpeciesToBuild() {
+        guard let build = characterManager.selectedBuild else { return }
+        let species = CompanionSpecies.defaultPairing(for: build)
+        if companionManager.selectedSpecies != species {
+            companionManager.selectSpecies(species, level: max(1, levelManager.level))
+        }
     }
 
     private func offerBuildChoiceIfNeeded() {
