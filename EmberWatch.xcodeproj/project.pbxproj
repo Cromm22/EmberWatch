@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ROBOTBF00000000000000001 /* robot_companion.json in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000001 /* robot_companion.json */; };
+		ROBOTBF00000000000000002 /* robot_companion.atlas in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000002 /* robot_companion.atlas */; };
+		ROBOTBF00000000000000003 /* robot_companion.png in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000003 /* robot_companion.png */; };
 		SPINEBF00000000000000001 /* azure_guardian.json in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000001 /* azure_guardian.json */; };
 		SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000002 /* azure_guardian.atlas */; };
 		SPINEBF00000000000000003 /* azure_guardian.png in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000003 /* azure_guardian.png */; };
@@ -87,6 +90,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		ROBOTFR00000000000000001 /* robot_companion.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = robot_companion.json; sourceTree = "<group>"; };
+		ROBOTFR00000000000000002 /* robot_companion.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = robot_companion.atlas; sourceTree = "<group>"; };
+		ROBOTFR00000000000000003 /* robot_companion.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = robot_companion.png; sourceTree = "<group>"; };
 		SPINEFR00000000000000001 /* azure_guardian.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = azure_guardian.json; sourceTree = "<group>"; };
 		SPINEFR00000000000000002 /* azure_guardian.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = azure_guardian.atlas; sourceTree = "<group>"; };
 		SPINEFR00000000000000003 /* azure_guardian.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = azure_guardian.png; sourceTree = "<group>"; };
@@ -187,6 +193,9 @@
 				SPINEFR00000000000000001 /* azure_guardian.json */,
 				SPINEFR00000000000000002 /* azure_guardian.atlas */,
 				SPINEFR00000000000000003 /* azure_guardian.png */,
+				ROBOTFR00000000000000001 /* robot_companion.json */,
+				ROBOTFR00000000000000002 /* robot_companion.atlas */,
+				ROBOTFR00000000000000003 /* robot_companion.png */,
 			);
 			path = Spine;
 			sourceTree = "<group>";
@@ -398,6 +407,9 @@
 				SPINEBF00000000000000001 /* azure_guardian.json in Resources */,
 				SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */,
 				SPINEBF00000000000000003 /* azure_guardian.png in Resources */,
+				ROBOTBF00000000000000001 /* robot_companion.json in Resources */,
+				ROBOTBF00000000000000002 /* robot_companion.atlas in Resources */,
+				ROBOTBF00000000000000003 /* robot_companion.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -120,6 +120,7 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return .golem
         case .ranger: return .wolf
         case .mage: return .robot
+        case .engineer: return .robot
         }
     }
 
