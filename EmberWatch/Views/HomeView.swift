@@ -360,7 +360,7 @@ struct HomeView: View {
                     // Animated heroes flex on tap; others open the shop as before.
                     if let hero = characterManager.selectedBuild?.heroImageName,
                        HeroSpineRig.rig(for: hero) != nil {
-                        let tapClip = hero == "EngineerHero"
+                        let tapClip = HeroSpineRig.standaloneHeroes.contains(hero)
                             ? (Bool.random() ? HeroAnimationCenter.flex : HeroAnimationCenter.celebrate)
                             : HeroAnimationCenter.flex
                         HeroAnimationCenter.play(tapClip)
