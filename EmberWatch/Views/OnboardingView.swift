@@ -239,7 +239,7 @@ struct OnboardingView: View {
                     .font(.title.bold())
                     .foregroundColor(EmberColors.cream)
                     .multilineTextAlignment(.center)
-                Text("But no hero walks it alone. Choose a companion who will train beside you, grow with every habit you build, and celebrate every win along the way.")
+                Text("But no hero walks it alone. Choose a hero who will train beside you, grow with every habit you build, and celebrate every win along the way.")
                     .font(.body)
                     .foregroundColor(EmberColors.cream.opacity(0.75))
                     .multilineTextAlignment(.center)
@@ -248,7 +248,7 @@ struct OnboardingView: View {
                     Text("QuestFit")
                         .font(.system(size: 28, weight: .heavy, design: .rounded))
                         .foregroundColor(EmberColors.ember)
-                    Text("Your journey. Your companion. Your legend.")
+                    Text("Your journey. Your hero. Your legend.")
                         .font(.headline)
                         .foregroundColor(EmberColors.cream)
                         .multilineTextAlignment(.center)
@@ -263,13 +263,13 @@ struct OnboardingView: View {
     private var buildStep: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Choose your companion")
+                Text("Choose your hero")
                     .font(.title.bold())
                     .foregroundColor(EmberColors.cream)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, 8)
 
-                Text("Your companion is your hero. Their strengths shape how your stats grow. You can switch anytime — XP and stats stay.")
+                Text("Your hero grows with you. Their strengths shape how your stats grow. You can switch anytime — XP and stats stay.")
                     .font(.subheadline)
                     .foregroundColor(EmberColors.cream.opacity(0.7))
                     .multilineTextAlignment(.center)
@@ -325,7 +325,7 @@ struct OnboardingView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, 8)
                 
-                Text("This companion evolves as you level. You can rename it on Home.")
+                Text("Your Ember evolves as you level. You can rename it on Home.")
                     .font(.subheadline)
                     .foregroundColor(EmberColors.cream.opacity(0.7))
                     .multilineTextAlignment(.center)

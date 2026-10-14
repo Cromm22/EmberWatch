@@ -5,6 +5,7 @@ import SwiftUI
 struct BuildPickerView: View {
     let selected: BuildKind?
     let onSelect: (BuildKind) -> Void
+    @State private var infoBuild: BuildKind?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -14,7 +15,20 @@ struct BuildPickerView: View {
                     isSelected: selected?.canonical == build,
                     onSelect: { onSelect(build) }
                 )
+                .overlay(alignment: .bottomTrailing) {
+                    Button { infoBuild = build } label: {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(EmberColors.ember)
+                            .padding(12)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("About \(build.displayName)")
+                }
             }
+        }
+        .sheet(item: $infoBuild) { build in
+            HeroDetailSheet(build: build)
         }
     }
 }
@@ -175,7 +189,7 @@ struct BuildChoiceSheet: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Pick the companion who'll grow alongside you. You can switch anytime — XP, level, and stats stay.")
+                        Text("Pick the hero who'll grow alongside you. You can switch anytime — XP, level, and stats stay.")
                             .font(.subheadline)
                             .foregroundColor(EmberColors.muted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -189,7 +203,7 @@ struct BuildChoiceSheet: View {
                     .padding(.bottom, 24)
                 }
             }
-            .navigationTitle("Choose your companion")
+            .navigationTitle("Choose your hero")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)

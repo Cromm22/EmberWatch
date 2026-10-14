@@ -93,12 +93,12 @@ private struct CharacterSheetIdentityCard: View {
                         identityPortrait
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Change companion")
+                    .accessibilityLabel("Change hero")
 
                     Button {
                         showingBuildPicker = true
                     } label: {
-                        Label("Change Companion", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
                             .font(.caption.weight(.semibold))
                             .foregroundColor(EmberColors.ember)
                     }
@@ -306,10 +306,11 @@ private struct CharacterSheetStatRow: View {
 
 private struct CharacterSheetBuildCard: View {
     @EnvironmentObject var characterManager: CharacterManager
+    @State private var showingDetail = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Companion")
+            Text("Hero")
                 .font(.headline)
                 .foregroundColor(EmberColors.cream)
 
@@ -340,6 +341,16 @@ private struct CharacterSheetBuildCard: View {
 
                 CompanionStarGrid(build: build)
 
+                Button { showingDetail = true } label: {
+                    Label("View \(build.displayName)", systemImage: "info.circle")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(EmberColors.ember)
+                }
+                .buttonStyle(.plain)
+                .sheet(isPresented: $showingDetail) {
+                    HeroDetailSheet(build: build)
+                }
+
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Recommended")
                         .font(.caption.weight(.semibold))
@@ -351,7 +362,7 @@ private struct CharacterSheetBuildCard: View {
                     }
                 }
             } else {
-                Text("Choose a companion from Goals or Profile. Stats still grow from your habits.")
+                Text("Choose a hero from Goals or Profile. Stats still grow from your habits.")
                     .font(.subheadline)
                     .foregroundColor(EmberColors.muted)
                     .fixedSize(horizontal: false, vertical: true)

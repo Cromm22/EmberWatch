@@ -56,7 +56,7 @@ struct ProfileSettingsView: View {
                                     Text("Build")
                                         .font(.headline)
                                         .foregroundColor(EmberColors.cream)
-                                    Text(characterManager.selectedBuild?.displayName ?? "Choose your companion")
+                                    Text(characterManager.selectedBuild?.displayName ?? "Choose your hero")
                                         .font(.subheadline)
                                         .foregroundColor(EmberColors.cream.opacity(0.7))
                                 }

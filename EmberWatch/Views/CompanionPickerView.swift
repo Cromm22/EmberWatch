@@ -113,7 +113,7 @@ struct CompanionChoiceSheet: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Your Ember is a companion that evolves as you level. You can rename it any time. Pick one now, or later — XP stays.")
+                        Text("Your Ember evolves as you level. You can rename it any time. Pick one now, or later — XP stays.")
                             .font(.subheadline)
                             .foregroundColor(EmberColors.muted)
                             .fixedSize(horizontal: false, vertical: true)

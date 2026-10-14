@@ -15,7 +15,7 @@ enum ShopCategory: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .equipment: return "Equipment"
         case .backgrounds: return "Backgrounds"
-        case .skins: return "Companion skins"
+        case .skins: return "Hero skins"
         case .emotes: return "Emotes"
         case .themes: return "Themes"
         case .effects: return "Character effects"
@@ -97,7 +97,7 @@ enum ShopCatalog: Sendable {
 
     static let premium: [CosmeticShopItem] = [
         CosmeticShopItem(id: "glow", name: "Ember Glow", detail: "Extra aura bloom on Home", category: .premium, price: 75, currency: .crystals, iconName: "sparkles"),
-        CosmeticShopItem(id: "nameplate_gold", name: "Gold Nameplate", detail: "Gold companion name tint", category: .premium, price: 50, currency: .crystals, iconName: "tag.fill"),
+        CosmeticShopItem(id: "nameplate_gold", name: "Gold Nameplate", detail: "Gold hero name tint", category: .premium, price: 50, currency: .crystals, iconName: "tag.fill"),
         CosmeticShopItem(id: "nameplate_aurora", name: "Aurora Nameplate", detail: "Aurora gradient name tint", category: .premium, price: 150, currency: .crystals, iconName: "paintpalette.fill"),
         CosmeticShopItem(id: "skin.golden", name: "Golden Ember", detail: "Prestige gold skin", category: .premium, price: 120, currency: .crystals, iconName: "star.fill"),
         CosmeticShopItem(id: "skin.void", name: "Void Flame", detail: "Deep ink prestige skin", category: .premium, price: 140, currency: .crystals, iconName: "circle.lefthalf.filled"),

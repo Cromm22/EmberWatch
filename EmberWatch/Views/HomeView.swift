@@ -18,6 +18,7 @@ struct HomeView: View {
     @State private var showingGoalSettings = false
     @State private var showingGoals = false
     @State private var showingCharacterSheet = false
+    @State private var showingHeroDetail = false
     @State private var showingHeroPicker = false
     @State private var showingAvatarPicker = false
     @State private var showingWaterGoal = false
@@ -114,6 +115,13 @@ struct HomeView: View {
                     .environmentObject(foodDataManager)
                     .environmentObject(workoutGoalManager)
                     .environmentObject(characterManager)
+            }
+            .sheet(isPresented: $showingHeroDetail) {
+                if let build = characterManager.selectedBuild {
+                    HeroDetailSheet(build: build)
+                        .environmentObject(characterManager)
+                        .environmentObject(levelManager)
+                }
             }
             .sheet(isPresented: $showingHeroPicker) {
                 BuildChoiceSheet(isPresented: $showingHeroPicker, allowsSkip: false)
@@ -373,7 +381,14 @@ struct HomeView: View {
                     Button {
                         showingHeroPicker = true
                     } label: {
-                        Label("Change Companion", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    if characterManager.selectedBuild != nil {
+                        Button {
+                            showingHeroDetail = true
+                        } label: {
+                            Label("Hero Details", systemImage: "info.circle")
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity)

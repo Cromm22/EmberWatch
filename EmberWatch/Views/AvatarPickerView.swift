@@ -408,7 +408,7 @@ struct AvatarPickerView: View {
                         equipmentCTA
                             .padding(.horizontal, 16)
 
-                        shopSectionTitle("Basic companion skins")
+                        shopSectionTitle("Basic hero skins")
 
                         LazyVGrid(columns: columns, spacing: 16) {
                             ForEach(AvatarStyle.presets) { style in
@@ -554,12 +554,12 @@ struct AvatarPickerView: View {
                 Text(companionManager.resolvedSpecies.displayName)
                     .font(.subheadline)
                     .foregroundColor(GalleryPalette.subtitle)
-                Button("Change Companion") {
+                Button("Change Look") {
                     showingCompanionPicker = true
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundColor(GalleryPalette.accent)
-                .accessibilityLabel("Change Companion")
+                .accessibilityLabel("Change Look")
             }
             Spacer(minLength: 0)
         }
@@ -822,7 +822,7 @@ struct AvatarPickerView: View {
                 Text("Get More Crystals")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(GalleryPalette.title)
-                Text("Unlock rare companions and more!")
+                Text("Unlock rare heroes and more!")
                     .font(.caption)
                     .foregroundColor(GalleryPalette.subtitle)
                     .lineLimit(2)

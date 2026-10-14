@@ -183,7 +183,7 @@ struct ShopPreviewDetails: Equatable {
                 rarity: ShopLookTokens.rarity(forAvatarId: id),
                 price: free ? 0 : SparksManager.avatarUnlockPrice,
                 currency: SparksManager.avatarUnlockCurrency,
-                detail: "Basic companion colorway"
+                detail: "Basic hero colorway"
             )
         case .equipment(let id):
             guard let item = EquipmentCatalog.item(id: id) else { return nil }

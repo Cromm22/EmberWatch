@@ -55,6 +55,40 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
+    /// Element shown on the detail pill (Fire, Shadow, Stone, Spirit, Tech).
+    var elementName: String {
+        switch canonical {
+        case .assassin: return "Shadow"
+        case .tank: return "Stone"
+        case .ranger: return "Spirit"
+        case .mage: return "Tech"
+        default: return "Fire"
+        }
+    }
+
+    var elementIcon: String {
+        switch canonical {
+        case .assassin: return "moon.fill"
+        case .tank: return "mountain.2.fill"
+        case .ranger: return "leaf.fill"
+        case .mage: return "cpu.fill"
+        default: return "flame.fill"
+        }
+    }
+
+    /// Detail-screen subtitle: "The Fire Dragon", "The Shadow Cat", ...
+    var elementTitle: String {
+        switch canonical {
+        case .assassin: return "The Shadow Cat"
+        case .tank: return "The Stone Golem"
+        case .ranger: return "The Spirit Wolf"
+        case .mage: return "The Tech Robot"
+        default: return "The Fire Dragon"
+        }
+    }
+
+    var rarityName: String { "Rare" }
+
     /// Legacy build role, shown as a subtitle.
     var roleName: String {
         switch canonical {
