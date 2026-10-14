@@ -187,13 +187,13 @@ struct PlayerPortraitView: View {
                 accessibilityName: heroAccessibilityName
             )
             .overlay(alignment: .bottomTrailing) {
-                if hasChosenCompanion {
+                if showsHeroCompanion {
                     heroCompanion
                         .offset(x: size * 0.22, y: -size * 0.04)
                         .allowsHitTesting(false)
                 }
             }
-            .padding(.trailing, hasChosenCompanion ? size * 0.22 : 0)
+            .padding(.trailing, showsHeroCompanion ? size * 0.22 : 0)
         } else if hasChosenCompanion {
             CompanionAvatarView(
                 species: species,
@@ -213,6 +213,11 @@ struct PlayerPortraitView: View {
                 extraGlow: extraGlow
             )
         }
+    }
+
+    /// The Engineer hero is itself the robot, so it stands alone.
+    private var showsHeroCompanion: Bool {
+        hasChosenCompanion && heroImageName != "EngineerHero"
     }
 
     @ViewBuilder
