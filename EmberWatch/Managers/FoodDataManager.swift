@@ -6,6 +6,8 @@ import SwiftUI
 class FoodDataManager: ObservableObject {
     @Published var todayFoodEntries: [FoodEntry] = []
     @Published var recentFoodEntries: [FoodEntry] = []
+    /// Unique recent foods kept for the Food tab Recents list.
+    static let maxRecentFoods = 15
     @Published var totalCaloriesConsumed: Double = 0
     @Published var totalProtein: Double = 0
     @Published var totalCarbs: Double = 0
@@ -133,7 +135,7 @@ class FoodDataManager: ObservableObject {
                 if !seen.contains(key) {
                     seen.insert(key)
                     unique.append(entry)
-                    if unique.count >= 5 {
+                    if unique.count >= Self.maxRecentFoods {
                         break
                     }
                 }
