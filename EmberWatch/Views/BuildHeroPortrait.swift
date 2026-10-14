@@ -48,6 +48,10 @@ struct BuildHeroPortrait: View {
 /// Spine runtime export for a hero. Static image stays as the fallback
 /// until the skeleton loads (or forever, if the files are missing).
 struct HeroSpineRig: Equatable {
+    /// Heroes that are themselves the creature: no companion overlay, and a
+    /// tap randomly flexes or celebrates.
+    static let standaloneHeroes: Set<String> = ["EngineerHero", "DrakebornHero"]
+
     let atlas: String
     let skeleton: String
     let animation: String
@@ -59,6 +63,8 @@ struct HeroSpineRig: Equatable {
         switch heroImageName {
         case "TankHero":
             rig = HeroSpineRig(atlas: "azure_guardian.atlas", skeleton: "azure_guardian.json", animation: "idle", greeting: "flex")
+        case "DrakebornHero":
+            rig = HeroSpineRig(atlas: "fire_dragon.atlas", skeleton: "fire_dragon.json", animation: "idle", greeting: "flex")
         case "EngineerHero":
             rig = HeroSpineRig(atlas: "robot_companion.atlas", skeleton: "robot_companion.json", animation: "idle", greeting: "celebrate")
         default:
@@ -225,7 +231,7 @@ struct PlayerPortraitView: View {
 
     /// The Engineer hero is itself the robot, so it stands alone.
     private var showsHeroCompanion: Bool {
-        hasChosenCompanion && heroImageName != "EngineerHero"
+        hasChosenCompanion && !HeroSpineRig.standaloneHeroes.contains(heroImageName ?? "")
     }
 
     @ViewBuilder

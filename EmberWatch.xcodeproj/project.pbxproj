@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DRAGONBF0000000000000001 /* fire_dragon.json in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000001 /* fire_dragon.json */; };
+		DRAGONBF0000000000000002 /* fire_dragon.atlas in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000002 /* fire_dragon.atlas */; };
+		DRAGONBF0000000000000003 /* fire_dragon.png in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000003 /* fire_dragon.png */; };
 		ROBOTBF00000000000000001 /* robot_companion.json in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000001 /* robot_companion.json */; };
 		ROBOTBF00000000000000002 /* robot_companion.atlas in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000002 /* robot_companion.atlas */; };
 		ROBOTBF00000000000000003 /* robot_companion.png in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000003 /* robot_companion.png */; };
@@ -90,6 +93,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		DRAGONFR0000000000000001 /* fire_dragon.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fire_dragon.json; sourceTree = "<group>"; };
+		DRAGONFR0000000000000002 /* fire_dragon.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = fire_dragon.atlas; sourceTree = "<group>"; };
+		DRAGONFR0000000000000003 /* fire_dragon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = fire_dragon.png; sourceTree = "<group>"; };
 		ROBOTFR00000000000000001 /* robot_companion.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = robot_companion.json; sourceTree = "<group>"; };
 		ROBOTFR00000000000000002 /* robot_companion.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = robot_companion.atlas; sourceTree = "<group>"; };
 		ROBOTFR00000000000000003 /* robot_companion.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = robot_companion.png; sourceTree = "<group>"; };
@@ -193,6 +199,9 @@
 				SPINEFR00000000000000001 /* azure_guardian.json */,
 				SPINEFR00000000000000002 /* azure_guardian.atlas */,
 				SPINEFR00000000000000003 /* azure_guardian.png */,
+				DRAGONFR0000000000000001 /* fire_dragon.json */,
+				DRAGONFR0000000000000002 /* fire_dragon.atlas */,
+				DRAGONFR0000000000000003 /* fire_dragon.png */,
 				ROBOTFR00000000000000001 /* robot_companion.json */,
 				ROBOTFR00000000000000002 /* robot_companion.atlas */,
 				ROBOTFR00000000000000003 /* robot_companion.png */,
@@ -407,6 +416,9 @@
 				SPINEBF00000000000000001 /* azure_guardian.json in Resources */,
 				SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */,
 				SPINEBF00000000000000003 /* azure_guardian.png in Resources */,
+				DRAGONBF0000000000000001 /* fire_dragon.json in Resources */,
+				DRAGONBF0000000000000002 /* fire_dragon.atlas in Resources */,
+				DRAGONBF0000000000000003 /* fire_dragon.png in Resources */,
 				ROBOTBF00000000000000001 /* robot_companion.json in Resources */,
 				ROBOTBF00000000000000002 /* robot_companion.atlas in Resources */,
 				ROBOTBF00000000000000003 /* robot_companion.png in Resources */,
