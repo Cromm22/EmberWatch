@@ -16,19 +16,20 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
     case engineer
     /// Retired: migrates to `.warrior` (Ember). Kept so saved raw values decode.
     case dragon
-    /// Vesper, the Violet Assassin (human hero with a Spine rig).
+    /// Retired: migrates to `.assassin` (Nyx). Kept so saved raw values decode.
     case vesper
 
     var id: String { rawValue }
 
     /// The five selectable companions, in picker order.
-    static let pickable: [BuildKind] = [.warrior, .assassin, .vesper, .tank, .ranger, .mage]
+    static let pickable: [BuildKind] = [.warrior, .assassin, .tank, .ranger, .mage]
 
     /// Retired builds map onto their companion; everything else is itself.
     var canonical: BuildKind {
         switch self {
         case .engineer: return .mage
         case .dragon: return .warrior
+        case .vesper: return .assassin
         default: return self
         }
     }

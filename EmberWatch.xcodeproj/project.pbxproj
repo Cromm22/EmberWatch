@@ -16,9 +16,6 @@
 		NYXCATBF0000000000000001 /* violet_cat.json in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000001 /* violet_cat.json */; };
 		NYXCATBF0000000000000002 /* violet_cat.atlas in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000002 /* violet_cat.atlas */; };
 		NYXCATBF0000000000000003 /* violet_cat.png in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000003 /* violet_cat.png */; };
-		VESPERBF0000000000000001 /* violet_assassin.json in Resources */ = {isa = PBXBuildFile; fileRef = VESPERFR0000000000000001 /* violet_assassin.json */; };
-		VESPERBF0000000000000002 /* violet_assassin.atlas in Resources */ = {isa = PBXBuildFile; fileRef = VESPERFR0000000000000002 /* violet_assassin.atlas */; };
-		VESPERBF0000000000000003 /* violet_assassin.png in Resources */ = {isa = PBXBuildFile; fileRef = VESPERFR0000000000000003 /* violet_assassin.png */; };
 		DRAGONBF0000000000000001 /* fire_dragon.json in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000001 /* fire_dragon.json */; };
 		DRAGONBF0000000000000002 /* fire_dragon.atlas in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000002 /* fire_dragon.atlas */; };
 		DRAGONBF0000000000000003 /* fire_dragon.png in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000003 /* fire_dragon.png */; };
@@ -115,9 +112,6 @@
 		NYXCATFR0000000000000001 /* violet_cat.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = violet_cat.json; sourceTree = "<group>"; };
 		NYXCATFR0000000000000002 /* violet_cat.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = violet_cat.atlas; sourceTree = "<group>"; };
 		NYXCATFR0000000000000003 /* violet_cat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = violet_cat.png; sourceTree = "<group>"; };
-		VESPERFR0000000000000001 /* violet_assassin.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = violet_assassin.json; sourceTree = "<group>"; };
-		VESPERFR0000000000000002 /* violet_assassin.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = violet_assassin.atlas; sourceTree = "<group>"; };
-		VESPERFR0000000000000003 /* violet_assassin.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = violet_assassin.png; sourceTree = "<group>"; };
 		DRAGONFR0000000000000001 /* fire_dragon.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fire_dragon.json; sourceTree = "<group>"; };
 		DRAGONFR0000000000000002 /* fire_dragon.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = fire_dragon.atlas; sourceTree = "<group>"; };
 		DRAGONFR0000000000000003 /* fire_dragon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = fire_dragon.png; sourceTree = "<group>"; };
@@ -234,9 +228,6 @@
 				NYXCATFR0000000000000001 /* violet_cat.json */,
 				NYXCATFR0000000000000002 /* violet_cat.atlas */,
 				NYXCATFR0000000000000003 /* violet_cat.png */,
-				VESPERFR0000000000000001 /* violet_assassin.json */,
-				VESPERFR0000000000000002 /* violet_assassin.atlas */,
-				VESPERFR0000000000000003 /* violet_assassin.png */,
 				DRAGONFR0000000000000001 /* fire_dragon.json */,
 				DRAGONFR0000000000000002 /* fire_dragon.atlas */,
 				DRAGONFR0000000000000003 /* fire_dragon.png */,
@@ -464,9 +455,6 @@
 				NYXCATBF0000000000000001 /* violet_cat.json in Resources */,
 				NYXCATBF0000000000000002 /* violet_cat.atlas in Resources */,
 				NYXCATBF0000000000000003 /* violet_cat.png in Resources */,
-				VESPERBF0000000000000001 /* violet_assassin.json in Resources */,
-				VESPERBF0000000000000002 /* violet_assassin.atlas in Resources */,
-				VESPERBF0000000000000003 /* violet_assassin.png in Resources */,
 				DRAGONBF0000000000000001 /* fire_dragon.json in Resources */,
 				DRAGONBF0000000000000002 /* fire_dragon.atlas in Resources */,
 				DRAGONBF0000000000000003 /* fire_dragon.png in Resources */,
