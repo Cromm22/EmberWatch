@@ -82,6 +82,8 @@ private struct CharacterSheetIdentityCard: View {
     @State private var nameDraft = ""
     @State private var isEditingName = false
     @State private var showingBuildPicker = false
+    @State private var showingRename = false
+    @ObservedObject private var heroNames = HeroNameStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -117,6 +119,15 @@ private struct CharacterSheetIdentityCard: View {
                             .onSubmit {
                                 saveName()
                             }
+                    } else if let build = characterManager.selectedBuild {
+                        Text(heroNames.name(for: build))
+                            .font(.title2.bold())
+                            .foregroundColor(EmberColors.cream)
+                            .contentShape(Rectangle())
+                            .onTapGesture { showingRename = true }
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityHint("Rename")
+                            .modifier(HeroRenameAlert(isPresented: $showingRename, build: build))
                     } else {
                         Text(avatarManager.displayName)
                             .font(.title2.bold())

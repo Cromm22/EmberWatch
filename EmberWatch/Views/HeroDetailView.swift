@@ -11,12 +11,12 @@ struct HeroDetailView: View {
     @State private var tab: HeroDetailTab = .overview
     @State private var renaming = false
     @State private var nameDraft = ""
-    @State private var nickname: String = ""
+    @ObservedObject private var names = HeroNameStore.shared
     @State private var confirmSwitch = false
 
     private var hero: BuildKind { build.canonical }
     private var isActive: Bool { characterManager.selectedBuild?.canonical == hero }
-    private var shownName: String { nickname.isEmpty ? hero.displayName : nickname }
+    private var shownName: String { names.name(for: hero) }
 
     var body: some View {
         ScrollView {
@@ -69,9 +69,7 @@ struct HeroDetailView: View {
         .alert("Rename \(hero.displayName)", isPresented: $renaming) {
             TextField(hero.displayName, text: $nameDraft)
             Button("Save") {
-                let trimmed = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                nickname = trimmed
-                HeroNickname.set(trimmed, for: hero)
+                names.setName(nameDraft, for: hero)
             }
             Button("Cancel", role: .cancel) {}
         }
@@ -81,7 +79,6 @@ struct HeroDetailView: View {
         } message: {
             Text("Your XP, level, and stats stay. You can switch back anytime.")
         }
-        .onAppear { nickname = HeroNickname.get(for: hero) }
     }
 
     // MARK: Sections
@@ -108,6 +105,13 @@ struct HeroDetailView: View {
                     .foregroundColor(HeroDetailPalette.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        nameDraft = shownName
+                        renaming = true
+                    }
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Rename")
                 Button {
                     nameDraft = shownName
                     renaming = true
@@ -425,7 +429,67 @@ struct HeroEvolutionStage {
     }
 }
 
-/// Per-hero display nickname (rename on the detail screen).
+/// One name per hero, used on the Character sheet, detail screen, and shop.
+/// Stored per hero (`heroNickname.<build>`); empty means the default name.
+/// The active hero's name is mirrored to `AvatarManager.emberName` by
+/// ContentView so the leaderboard / friends profile stay in sync.
+@MainActor
+final class HeroNameStore: ObservableObject {
+    static let shared = HeroNameStore()
+    @Published private(set) var revision = 0
+
+    static let migratedKey = "heroNameStore.migrated.v1"
+
+    var hasMigrated: Bool { UserDefaults.standard.bool(forKey: Self.migratedKey) }
+
+    func name(for build: BuildKind) -> String {
+        let custom = HeroNickname.get(for: build).trimmingCharacters(in: .whitespacesAndNewlines)
+        return custom.isEmpty ? build.canonical.displayName : custom
+    }
+
+    func setName(_ raw: String, for build: BuildKind) {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        HeroNickname.set(trimmed == build.canonical.displayName ? "" : trimmed, for: build)
+        revision += 1
+    }
+
+    /// One-time: carry the old Character-sheet name (emberName) onto the
+    /// active hero unless that hero already has a custom detail-screen name.
+    func migrateIfNeeded(activeBuild: BuildKind?, legacyName: String) {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: Self.migratedKey) else { return }
+        guard let activeBuild else { return }
+        let legacy = legacyName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let existing = HeroNickname.get(for: activeBuild).trimmingCharacters(in: .whitespacesAndNewlines)
+        if existing.isEmpty, !legacy.isEmpty, legacy != "Your Ember" {
+            HeroNickname.set(legacy, for: activeBuild)
+        }
+        defaults.set(true, forKey: Self.migratedKey)
+        revision += 1
+    }
+}
+
+/// Rename alert shared by the Character sheet and shop header.
+struct HeroRenameAlert: ViewModifier {
+    @Binding var isPresented: Bool
+    let build: BuildKind
+    @State private var draft = ""
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Rename \(HeroNameStore.shared.name(for: build))", isPresented: $isPresented) {
+                TextField(build.canonical.displayName, text: $draft)
+                Button("Save") { HeroNameStore.shared.setName(draft, for: build) }
+                Button("Cancel", role: .cancel) {}
+            }
+            .onChange(of: isPresented) { _, shown in
+                if shown { draft = HeroNameStore.shared.name(for: build) }
+            }
+    }
+}
+
+/// Per-hero display nickname storage.
 enum HeroNickname {
     static func key(_ build: BuildKind) -> String { "heroNickname.\(build.canonical.rawValue)" }
     static func get(for build: BuildKind) -> String {
