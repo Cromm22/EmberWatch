@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BLDRGMBF0000000000000001 /* crystal_golem.json in Resources */ = {isa = PBXBuildFile; fileRef = BLDRGMFR0000000000000001 /* crystal_golem.json */; };
+		BLDRGMBF0000000000000002 /* crystal_golem.atlas in Resources */ = {isa = PBXBuildFile; fileRef = BLDRGMFR0000000000000002 /* crystal_golem.atlas */; };
+		BLDRGMBF0000000000000003 /* crystal_golem.png in Resources */ = {isa = PBXBuildFile; fileRef = BLDRGMFR0000000000000003 /* crystal_golem.png */; };
 		WLWFOXBF0000000000000001 /* forest_fox.json in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000001 /* forest_fox.json */; };
 		WLWFOXBF0000000000000002 /* forest_fox.atlas in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000002 /* forest_fox.atlas */; };
 		WLWFOXBF0000000000000003 /* forest_fox.png in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000003 /* forest_fox.png */; };
@@ -103,6 +106,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		BLDRGMFR0000000000000001 /* crystal_golem.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = crystal_golem.json; sourceTree = "<group>"; };
+		BLDRGMFR0000000000000002 /* crystal_golem.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = crystal_golem.atlas; sourceTree = "<group>"; };
+		BLDRGMFR0000000000000003 /* crystal_golem.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = crystal_golem.png; sourceTree = "<group>"; };
 		WLWFOXFR0000000000000001 /* forest_fox.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = forest_fox.json; sourceTree = "<group>"; };
 		WLWFOXFR0000000000000002 /* forest_fox.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = forest_fox.atlas; sourceTree = "<group>"; };
 		WLWFOXFR0000000000000003 /* forest_fox.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = forest_fox.png; sourceTree = "<group>"; };
@@ -219,6 +225,9 @@
 				SPINEFR00000000000000001 /* azure_guardian.json */,
 				SPINEFR00000000000000002 /* azure_guardian.atlas */,
 				SPINEFR00000000000000003 /* azure_guardian.png */,
+				BLDRGMFR0000000000000001 /* crystal_golem.json */,
+				BLDRGMFR0000000000000002 /* crystal_golem.atlas */,
+				BLDRGMFR0000000000000003 /* crystal_golem.png */,
 				WLWFOXFR0000000000000001 /* forest_fox.json */,
 				WLWFOXFR0000000000000002 /* forest_fox.atlas */,
 				WLWFOXFR0000000000000003 /* forest_fox.png */,
@@ -446,6 +455,9 @@
 				SPINEBF00000000000000001 /* azure_guardian.json in Resources */,
 				SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */,
 				SPINEBF00000000000000003 /* azure_guardian.png in Resources */,
+				BLDRGMBF0000000000000001 /* crystal_golem.json in Resources */,
+				BLDRGMBF0000000000000002 /* crystal_golem.atlas in Resources */,
+				BLDRGMBF0000000000000003 /* crystal_golem.png in Resources */,
 				WLWFOXBF0000000000000001 /* forest_fox.json in Resources */,
 				WLWFOXBF0000000000000002 /* forest_fox.atlas in Resources */,
 				WLWFOXBF0000000000000003 /* forest_fox.png in Resources */,

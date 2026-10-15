@@ -69,6 +69,8 @@ struct HeroSpineRig: Equatable {
         switch heroImageName {
         case "TankHero":
             rig = HeroSpineRig(atlas: "azure_guardian.atlas", skeleton: "azure_guardian.json", animation: "idle", greeting: "flex")
+        case "CompanionGolem":
+            rig = HeroSpineRig(atlas: "crystal_golem.atlas", skeleton: "crystal_golem.json", animation: "idle", greeting: "flex")
         case "CompanionSpiritWolf":
             rig = HeroSpineRig(atlas: "forest_fox.atlas", skeleton: "forest_fox.json", animation: "idle", greeting: "flex")
         case "CompanionShadowcat":
