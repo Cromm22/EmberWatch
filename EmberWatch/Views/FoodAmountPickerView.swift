@@ -358,7 +358,7 @@ private struct RepeatingStepButton: View {
 private struct TbspQuantityEditor: View {
     @Binding var quantity: Double
 
-    private let presets: [Double] = [1, 2, 3, 4, 8]
+    private let presets: [Double] = [0.25, 0.5, 0.75, 1, 2]
 
     var body: some View {
         VStack(spacing: 12) {
@@ -369,7 +369,7 @@ private struct TbspQuantityEditor: View {
                             quantity = preset
                         }
                     } label: {
-                        Text(FoodAmountMath.formatQuantity(preset))
+                        Text(FoodAmountMath.fractionText(preset))
                             .font(.headline)
                             .foregroundColor(isSelected(preset) ? EmberColors.cream : EmberColors.cream.opacity(0.7))
                             .frame(maxWidth: .infinity)
