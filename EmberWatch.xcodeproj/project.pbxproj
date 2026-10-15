@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		WLWFOXBF0000000000000001 /* forest_fox.json in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000001 /* forest_fox.json */; };
+		WLWFOXBF0000000000000002 /* forest_fox.atlas in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000002 /* forest_fox.atlas */; };
+		WLWFOXBF0000000000000003 /* forest_fox.png in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000003 /* forest_fox.png */; };
 		NYXCATBF0000000000000001 /* violet_cat.json in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000001 /* violet_cat.json */; };
 		NYXCATBF0000000000000002 /* violet_cat.atlas in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000002 /* violet_cat.atlas */; };
 		NYXCATBF0000000000000003 /* violet_cat.png in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000003 /* violet_cat.png */; };
@@ -100,6 +103,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		WLWFOXFR0000000000000001 /* forest_fox.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = forest_fox.json; sourceTree = "<group>"; };
+		WLWFOXFR0000000000000002 /* forest_fox.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = forest_fox.atlas; sourceTree = "<group>"; };
+		WLWFOXFR0000000000000003 /* forest_fox.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = forest_fox.png; sourceTree = "<group>"; };
 		NYXCATFR0000000000000001 /* violet_cat.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = violet_cat.json; sourceTree = "<group>"; };
 		NYXCATFR0000000000000002 /* violet_cat.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = violet_cat.atlas; sourceTree = "<group>"; };
 		NYXCATFR0000000000000003 /* violet_cat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = violet_cat.png; sourceTree = "<group>"; };
@@ -213,6 +219,9 @@
 				SPINEFR00000000000000001 /* azure_guardian.json */,
 				SPINEFR00000000000000002 /* azure_guardian.atlas */,
 				SPINEFR00000000000000003 /* azure_guardian.png */,
+				WLWFOXFR0000000000000001 /* forest_fox.json */,
+				WLWFOXFR0000000000000002 /* forest_fox.atlas */,
+				WLWFOXFR0000000000000003 /* forest_fox.png */,
 				NYXCATFR0000000000000001 /* violet_cat.json */,
 				NYXCATFR0000000000000002 /* violet_cat.atlas */,
 				NYXCATFR0000000000000003 /* violet_cat.png */,
@@ -437,6 +446,9 @@
 				SPINEBF00000000000000001 /* azure_guardian.json in Resources */,
 				SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */,
 				SPINEBF00000000000000003 /* azure_guardian.png in Resources */,
+				WLWFOXBF0000000000000001 /* forest_fox.json in Resources */,
+				WLWFOXBF0000000000000002 /* forest_fox.atlas in Resources */,
+				WLWFOXBF0000000000000003 /* forest_fox.png in Resources */,
 				NYXCATBF0000000000000001 /* violet_cat.json in Resources */,
 				NYXCATBF0000000000000002 /* violet_cat.atlas in Resources */,
 				NYXCATBF0000000000000003 /* violet_cat.png in Resources */,
