@@ -100,7 +100,11 @@ struct ContentView: View {
                 healthKitManager.ensureAuthorization()
             }
         }
+        .onReceive(HeroNameStore.shared.$revision) { _ in
+            mirrorActiveHeroName()
+        }
         .onChange(of: characterManager.selectedBuild) { _, _ in
+            mirrorActiveHeroName()
             syncCompanionSpeciesToBuild()
             publishProfile()
         }
@@ -121,6 +125,10 @@ struct ContentView: View {
             syncRPGProgress()
             companionManager.grantFreeUnlocks(level: levelManager.level)
             companionManager.noteCurrentStageWithoutCelebrating(level: levelManager.level)
+            HeroNameStore.shared.migrateIfNeeded(
+                activeBuild: characterManager.selectedBuild,
+                legacyName: avatarManager.emberName
+            )
             syncCompanionSpeciesToBuild()
             offerBuildChoiceIfNeeded()
             offerCompanionChoiceIfNeeded()
@@ -277,6 +285,18 @@ struct ContentView: View {
             workoutGoal: workoutGoalManager,
             level: levelManager.level
         )
+    }
+
+    /// Leaderboard / friends profile use emberName; keep it equal to the
+    /// active hero's name.
+    private func mirrorActiveHeroName() {
+        // Wait for the one-time migration so the old name isn't overwritten.
+        guard HeroNameStore.shared.hasMigrated,
+              let build = characterManager.selectedBuild else { return }
+        let name = HeroNameStore.shared.name(for: build)
+        if avatarManager.emberName != name {
+            avatarManager.emberName = name
+        }
     }
 
     /// The chosen companion is the hero, so keep the companion species in

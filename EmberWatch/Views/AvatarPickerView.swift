@@ -537,11 +537,11 @@ struct AvatarPickerView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    Text(avatarManager.displayName)
+                    Text(characterManager.selectedBuild.map { HeroNameStore.shared.name(for: $0) } ?? avatarManager.displayName)
                         .font(.headline)
                         .foregroundColor(GalleryPalette.title)
                     Button {
-                        nameDraft = avatarManager.emberName
+                        nameDraft = characterManager.selectedBuild.map { HeroNameStore.shared.name(for: $0) } ?? avatarManager.emberName
                         showingRename = true
                     } label: {
                         Image(systemName: "square.and.pencil")
@@ -780,7 +780,10 @@ struct AvatarPickerView: View {
 
     private func saveCompanionName() {
         let trimmed = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty {
+        guard !trimmed.isEmpty else { return }
+        if let build = characterManager.selectedBuild {
+            HeroNameStore.shared.setName(trimmed, for: build)
+        } else {
             avatarManager.emberName = trimmed
         }
     }
