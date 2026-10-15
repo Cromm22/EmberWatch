@@ -228,6 +228,8 @@ struct HeroDetailView: View {
                         Spacer()
                         Text(hero.stars(for: stat).starString)
                             .font(.system(size: 15))
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
                             .foregroundColor(HeroDetailPalette.orange)
                     }
                     HeroStatBar(stat: stat, fraction: fraction(stat))
