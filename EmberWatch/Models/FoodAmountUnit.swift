@@ -709,6 +709,18 @@ enum FoodAmountMath {
         return String(format: "%g", rounded)
     }
 
+    /// Quarter-step fractions like cups: "1/4", "1/2", "3/4", "1", "1 1/4".
+    static func fractionText(_ value: Double) -> String {
+        let quarters = Int((value * 4).rounded())
+        guard abs(Double(quarters) / 4 - value) < 0.001, quarters > 0 else {
+            return formatQuantity(value)
+        }
+        let whole = quarters / 4
+        let part = ["", "1/4", "1/2", "3/4"][quarters % 4]
+        if whole == 0 { return part }
+        return part.isEmpty ? "\(whole)" : "\(whole) \(part)"
+    }
+
     static func displayLabel(unit: FoodAmountUnit, quantity: Double) -> String {
         let qty = quantity > 0 ? quantity : 1
         switch unit {
@@ -742,7 +754,7 @@ enum FoodAmountMath {
             }
             return "\(formatQuantity(qty)) × 1/2 cup"
         case .tbsp:
-            return "\(formatQuantity(qty)) tbsp"
+            return "\(fractionText(qty)) tbsp"
         }
     }
 
