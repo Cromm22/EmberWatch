@@ -1,6 +1,6 @@
 
 violet_cat.png
-size: 2048,2692
+size: 2048,2921
 filter: Linear,Linear
 repeat: none
 spark
@@ -19,56 +19,77 @@ tail
   index: -1
 rear_far
   rotate: false
-  xy: 1402, 2048
+  xy: 1644, 2048
   size: 240, 335
   orig: 240, 335
   offset: 0, 0
   index: -1
 rear_far_lower
   rotate: false
-  xy: 996, 2048
-  size: 193, 348
-  orig: 193, 348
+  xy: 329, 2048
+  size: 278, 522
+  orig: 278, 522
+  offset: 0, 0
+  index: -1
+rear_far_paw
+  rotate: false
+  xy: 1713, 2600
+  size: 291, 224
+  orig: 291, 224
   offset: 0, 0
   index: -1
 front_far
   rotate: false
-  xy: 762, 2048
+  xy: 1410, 2048
   size: 231, 357
   orig: 231, 357
   offset: 0, 0
   index: -1
 front_far_lower
   rotate: false
-  xy: 326, 2048
-  size: 211, 376
-  orig: 211, 376
+  xy: 610, 2048
+  size: 252, 516
+  orig: 252, 516
+  offset: 0, 0
+  index: -1
+front_far_paw
+  rotate: false
+  xy: 1405, 2600
+  size: 305, 236
+  orig: 305, 236
   offset: 0, 0
   index: -1
 body
   rotate: false
-  xy: 1645, 2048
+  xy: 3, 2600
   size: 330, 318
   orig: 330, 318
   offset: 0, 0
   index: -1
 rear_near
   rotate: false
-  xy: 3, 2048
+  xy: 865, 2048
   size: 320, 385
   orig: 320, 385
   offset: 0, 0
   index: -1
 rear_near_lower
   rotate: false
-  xy: 1192, 2048
-  size: 207, 348
-  orig: 207, 348
+  xy: 3, 2048
+  size: 323, 549
+  orig: 323, 549
+  offset: 0, 0
+  index: -1
+rear_near_paw
+  rotate: false
+  xy: 1039, 2600
+  size: 363, 250
+  orig: 363, 250
   offset: 0, 0
   index: -1
 front_near
   rotate: false
-  xy: 540, 2048
+  xy: 1188, 2048
   size: 219, 365
   orig: 219, 365
   offset: 0, 0
@@ -76,8 +97,15 @@ front_near
 front_near_lower
   rotate: false
   xy: 1631, 1205
-  size: 199, 389
-  orig: 199, 389
+  size: 319, 551
+  orig: 319, 551
+  offset: 0, 0
+  index: -1
+front_near_paw
+  rotate: false
+  xy: 336, 2600
+  size: 375, 257
+  orig: 375, 257
   offset: 0, 0
   index: -1
 head
@@ -89,7 +117,7 @@ head
   index: -1
 food
   rotate: false
-  xy: 3, 2436
+  xy: 714, 2600
   size: 322, 253
   orig: 322, 253
   offset: 0, 0
