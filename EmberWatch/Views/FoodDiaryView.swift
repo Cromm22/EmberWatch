@@ -16,6 +16,9 @@ struct FoodDiaryView: View {
     @State private var entryToEdit: FoodEntry?
     @State private var copyToastMessage: String?
     @State private var showingScanSetupAlert = false
+    @EnvironmentObject var friendsManager: FriendsManager
+    @State private var mealToShare: MealType?
+    @State private var openSharedMeal: IncomingSharedMeal?
     
     var remainingCalories: Double {
         calorieGoalManager.calculateRemainingCalories(
@@ -38,6 +41,24 @@ struct FoodDiaryView: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     
+                    if !friendsManager.incomingMeals.isEmpty {
+                        Section {
+                            ForEach(friendsManager.incomingMeals) { shared in
+                                Button { openSharedMeal = shared } label: { SharedMealBannerRow(meal: shared) }
+                                    .buttonStyle(.plain)
+                            }
+                        } header: {
+                            Text("Shared with you")
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                .foregroundColor(EmberColors.cream.opacity(0.85))
+                                .textCase(nil)
+                        }
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
+
                     Section {
                         addFoodPanel
                     }
@@ -84,6 +105,19 @@ struct FoodDiaryView: View {
                 .scrollContentBackground(.hidden)
             }
             .navigationTitle("Food")
+            .sheet(item: $mealToShare) { meal in
+                ShareMealSheet(meal: meal, items: foodDataManager.entries(forMealType: meal))
+                    .environmentObject(friendsManager)
+            }
+            .sheet(item: $openSharedMeal) { shared in
+                SharedMealDetailSheet(meal: shared) { count in
+                    showCopyToast("Added \(count) item\(count == 1 ? "" : "s")")
+                }
+                .environmentObject(friendsManager)
+                .environmentObject(foodDataManager)
+            }
+            .task { await friendsManager.fetchIncomingMeals() }
+            .refreshable { await friendsManager.fetchIncomingMeals() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)
@@ -361,6 +395,20 @@ struct FoodDiaryView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Copy yesterday's \(meal.rawValue)")
                 }
+                if !items.isEmpty {
+                    Button {
+                        mealToShare = meal
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.caption2)
+                            .foregroundColor(EmberColors.ember)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(EmberColors.dusk))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Share \(meal.rawValue)")
+                }
             }
         }
     }
@@ -368,6 +416,10 @@ struct FoodDiaryView: View {
     private func copyMealFromYesterday(_ meal: MealType) {
         let count = foodDataManager.copyYesterdayMeal(toToday: meal)
         let message = count == 0 ? "Nothing to copy" : "Copied \(count) item\(count == 1 ? "" : "s")"
+        showCopyToast(message)
+    }
+
+    private func showCopyToast(_ message: String) {
         withAnimation(.easeInOut(duration: 0.2)) {
             copyToastMessage = message
         }

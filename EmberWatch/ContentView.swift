@@ -117,6 +117,7 @@ struct ContentView: View {
             _ = levelManager.checkDailyOpenReward()
             syncRPGProgress()
             publishProfile()
+            Task { await friendsManager.fetchIncomingMeals() }
         }
         .onAppear {
             guard avatarManager.hasCompletedOnboarding else { return }
@@ -186,6 +187,7 @@ struct ContentView: View {
                     .tabItem {
                         Label("Food", systemImage: "fork.knife")
                     }
+                    .badge(friendsManager.incomingMeals.count)
                     .tag(1)
                     .environmentObject(foodDataManager)
                     .environmentObject(healthKitManager)

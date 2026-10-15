@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import CloudKit
+import UserNotifications
 
 // SecTask entitlement APIs exist on iOS (linked via Security.framework) but are
 // omitted from the public SDK headers. Declare the subset we need so we can
@@ -100,6 +101,8 @@ final class FriendsManager: ObservableObject {
     @Published private(set) var cloudKitError: String?
     @Published var addFriendSheet: Bool = false
     @Published var toast: String?
+    /// Meals friends shared with me that I have not added or dismissed yet.
+    @Published private(set) var incomingMeals: [IncomingSharedMeal] = []
     
     // MARK: - Private State
     
@@ -235,6 +238,7 @@ final class FriendsManager: ObservableObject {
             if status == .available {
                 await publishMyProfile()
                 await fetchFriends()
+                await fetchIncomingMeals()
             }
         } catch {
             isCloudKitAvailable = false
@@ -703,6 +707,128 @@ enum FriendError: LocalizedError {
             return "Network error. Try again."
         case .icloudUnavailable:
             return "iCloud unavailable"
+        }
+    }
+}
+
+// MARK: - Meal sharing
+
+extension FriendsManager {
+    /// Shared meals ride on the `UserProfile` record type so they can use its existing
+    /// queryable `friendCode` index (no dashboard schema change needed). Real profiles
+    /// never use the `meal:` prefix, so friend lookups are unaffected. New fields are
+    /// created just-in-time in the development environment.
+    private static let mealCodePrefix = "meal:"
+    private static let handledMealsKey = "mealShare.handledIds"
+    private static let notifiedMealsKey = "mealShare.notifiedIds"
+
+    var myShareCode: String { myFriendCode }
+
+    private var handledMealIds: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: Self.handledMealsKey) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue), forKey: Self.handledMealsKey) }
+    }
+
+    /// Sends one record per recipient. Returns number delivered; throws if none were.
+    func shareMeal(_ payload: SharedMealPayload, to friendCodes: [String]) async throws -> Int {
+        guard isCloudKitAvailable, let publicDB else { throw FriendError.icloudUnavailable }
+        guard !myFriendCode.isEmpty else { throw FriendError.icloudUnavailable }
+        let data = try JSONEncoder().encode(payload)
+        guard let json = String(data: data, encoding: .utf8) else { throw FriendError.networkError }
+        var sent = 0
+        var lastError: Error?
+        for code in friendCodes {
+            let record = CKRecord(recordType: "UserProfile")
+            record["friendCode"] = (Self.mealCodePrefix + code) as CKRecordValue
+            record["displayName"] = payload.senderName as CKRecordValue
+            record["mealFromCode"] = myFriendCode as CKRecordValue
+            record["mealPayload"] = json as CKRecordValue
+            record["mealCreatedAt"] = Date() as CKRecordValue
+            do {
+                _ = try await publicDB.save(record)
+                sent += 1
+            } catch {
+                print("FriendsManager: shareMeal failed for \(code): \(error)")
+                lastError = error
+            }
+        }
+        if sent == 0 {
+            if let ck = lastError as? CKError, ck.code == .networkFailure || ck.code == .networkUnavailable {
+                throw FriendError.networkError
+            }
+            throw lastError ?? FriendError.networkError
+        }
+        return sent
+    }
+
+    /// Fetches pending shared meals addressed to me. Posts a local notification for new ones.
+    func fetchIncomingMeals(notify: Bool = true) async {
+        guard isCloudKitAvailable, let publicDB, !myFriendCode.isEmpty else { return }
+        let predicate = NSPredicate(format: "friendCode == %@", Self.mealCodePrefix + myFriendCode)
+        let query = CKQuery(recordType: "UserProfile", predicate: predicate)
+        do {
+            let (results, _) = try await publicDB.records(
+                matching: query,
+                desiredKeys: ["displayName", "mealFromCode", "mealPayload", "mealCreatedAt"],
+                resultsLimit: 50
+            )
+            let handled = handledMealIds
+            var meals: [IncomingSharedMeal] = []
+            for (recordID, result) in results {
+                guard let record = try? result.get(),
+                      !handled.contains(recordID.recordName),
+                      let json = record["mealPayload"] as? String,
+                      let data = json.data(using: .utf8),
+                      let payload = try? JSONDecoder().decode(SharedMealPayload.self, from: data) else { continue }
+                let fromCode = record["mealFromCode"] as? String ?? ""
+                var sender = payload.senderName.trimmingCharacters(in: .whitespacesAndNewlines)
+                if sender.isEmpty {
+                    sender = friends.first(where: { $0.id == fromCode })?.name ?? "A friend"
+                }
+                meals.append(IncomingSharedMeal(
+                    id: recordID.recordName,
+                    fromCode: fromCode,
+                    senderName: sender,
+                    sentAt: record["mealCreatedAt"] as? Date ?? record.creationDate ?? Date(),
+                    payload: payload
+                ))
+            }
+            meals.sort { $0.sentAt > $1.sentAt }
+            incomingMeals = meals
+            if notify { postMealNotifications(for: meals) }
+        } catch {
+            // Before the first meal is ever shared the fields may not exist yet; treat as empty.
+            print("FriendsManager: fetchIncomingMeals failed: \(error)")
+        }
+    }
+
+    /// Marks a shared meal as added or dismissed (stored on this device) and removes it from the inbox.
+    func markMealHandled(_ id: String) {
+        var handled = handledMealIds
+        handled.insert(id)
+        handledMealIds = handled
+        incomingMeals.removeAll { $0.id == id }
+    }
+
+    private func postMealNotifications(for meals: [IncomingSharedMeal]) {
+        var notified = Set(UserDefaults.standard.stringArray(forKey: Self.notifiedMealsKey) ?? [])
+        let fresh = meals.filter { !notified.contains($0.id) }
+        guard !fresh.isEmpty else { return }
+        fresh.forEach { notified.insert($0.id) }
+        UserDefaults.standard.set(Array(notified), forKey: Self.notifiedMealsKey)
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            guard granted else { return }
+            for meal in fresh {
+                let content = UNMutableNotificationContent()
+                content.title = "\(meal.senderName) shared \(meal.payload.mealName)"
+                content.body = meal.payload.note.isEmpty
+                    ? "Open Food to add it to your log."
+                    : meal.payload.note
+                content.sound = .default
+                let request = UNNotificationRequest(identifier: "sharedMeal.\(meal.id)", content: content, trigger: nil)
+                center.add(request)
+            }
         }
     }
 }
