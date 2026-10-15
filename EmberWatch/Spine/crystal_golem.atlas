@@ -1,0 +1,124 @@
+
+crystal_golem.png
+size: 2048,1398
+filter: Linear,Linear
+repeat: none
+spark
+  rotate: false
+  xy: 3, 3
+  size: 613, 655
+  orig: 613, 655
+  offset: 0, 0
+  index: -1
+thigh_r
+  rotate: false
+  xy: 1403, 661
+  size: 263, 332
+  orig: 263, 332
+  offset: 0, 0
+  index: -1
+shin_r
+  rotate: false
+  xy: 540, 1076
+  size: 193, 311
+  orig: 193, 311
+  offset: 0, 0
+  index: -1
+foot_r
+  rotate: false
+  xy: 1560, 1076
+  size: 319, 247
+  orig: 319, 247
+  offset: 0, 0
+  index: -1
+upper_r
+  rotate: false
+  xy: 1154, 661
+  size: 246, 363
+  orig: 246, 363
+  offset: 0, 0
+  index: -1
+fore_r
+  rotate: false
+  xy: 3, 661
+  size: 226, 412
+  orig: 226, 412
+  offset: 0, 0
+  index: -1
+fist_r
+  rotate: false
+  xy: 736, 1076
+  size: 276, 306
+  orig: 276, 306
+  offset: 0, 0
+  index: -1
+thigh_l
+  rotate: false
+  xy: 1669, 661
+  size: 249, 329
+  orig: 249, 329
+  offset: 0, 0
+  index: -1
+shin_l
+  rotate: false
+  xy: 321, 1076
+  size: 216, 313
+  orig: 216, 313
+  offset: 0, 0
+  index: -1
+foot_l
+  rotate: false
+  xy: 1229, 1076
+  size: 328, 258
+  orig: 328, 258
+  offset: 0, 0
+  index: -1
+pelvis
+  rotate: false
+  xy: 575, 661
+  size: 576, 385
+  orig: 576, 385
+  offset: 0, 0
+  index: -1
+chest
+  rotate: false
+  xy: 619, 3
+  size: 560, 576
+  orig: 560, 576
+  offset: 0, 0
+  index: -1
+upper_l
+  rotate: false
+  xy: 232, 661
+  size: 340, 408
+  orig: 340, 408
+  offset: 0, 0
+  index: -1
+fore_l
+  rotate: false
+  xy: 1690, 3
+  size: 254, 415
+  orig: 254, 415
+  offset: 0, 0
+  index: -1
+fist_l
+  rotate: false
+  xy: 3, 1076
+  size: 315, 319
+  orig: 315, 319
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 1182, 3
+  size: 505, 550
+  orig: 505, 550
+  offset: 0, 0
+  index: -1
+food
+  rotate: false
+  xy: 1015, 1076
+  size: 211, 267
+  orig: 211, 267
+  offset: 0, 0
+  index: -1
