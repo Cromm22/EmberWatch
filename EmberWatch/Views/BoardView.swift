@@ -106,7 +106,7 @@ struct BoardView: View {
                     receivedChallenges = await friendsManager.fetchReceivedChallenges()
                 }
             }
-            .navigationTitle("Board")
+            .navigationTitle("Quests")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)

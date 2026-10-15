@@ -195,7 +195,7 @@ struct ContentView: View {
                 
                 BoardView()
                     .tabItem {
-                        Label("Board", systemImage: "list.number")
+                        Label("Quests", systemImage: "scroll.fill")
                     }
                     .tag(3)
                     .environmentObject(levelManager)
