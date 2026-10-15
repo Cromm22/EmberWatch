@@ -98,7 +98,7 @@ struct HomeView: View {
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: levelManager.streakBanner)
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: levelManager.levelUpBanner)
-            .navigationTitle("Ember")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)
