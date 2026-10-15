@@ -136,17 +136,6 @@ private struct CharacterSheetIdentityCard: View {
                         .foregroundColor(EmberColors.muted)
                 }
             }
-
-            Button(isEditingName ? "Save name" : "Rename Ember") {
-                if isEditingName {
-                    saveName()
-                } else {
-                    nameDraft = avatarManager.emberName
-                    isEditingName = true
-                }
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundColor(EmberColors.ember)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
