@@ -16,11 +16,13 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
     case engineer
     /// Retired: migrates to `.warrior` (Ember). Kept so saved raw values decode.
     case dragon
+    /// Vesper, the Violet Assassin (human hero with a Spine rig).
+    case vesper
 
     var id: String { rawValue }
 
     /// The five selectable companions, in picker order.
-    static let pickable: [BuildKind] = [.warrior, .assassin, .tank, .ranger, .mage]
+    static let pickable: [BuildKind] = [.warrior, .assassin, .vesper, .tank, .ranger, .mage]
 
     /// Retired builds map onto their companion; everything else is itself.
     var canonical: BuildKind {
@@ -38,6 +40,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "Boulder"
         case .ranger: return "Willow"
         case .mage: return "Orbit"
+        case .vesper: return "Vesper"
         default: return "Ember"
         }
     }
@@ -51,6 +54,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "The Golem"
         case .ranger: return "The Spirit Wolf"
         case .mage: return "The Robot"
+        case .vesper: return "The Assassin"
         default: return "The Dragon"
         }
     }
@@ -62,6 +66,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "Stone"
         case .ranger: return "Spirit"
         case .mage: return "Tech"
+        case .vesper: return "Shadow"
         default: return "Fire"
         }
     }
@@ -72,6 +77,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "mountain.2.fill"
         case .ranger: return "leaf.fill"
         case .mage: return "cpu.fill"
+        case .vesper: return "moon.fill"
         default: return "flame.fill"
         }
     }
@@ -83,6 +89,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "The Stone Golem"
         case .ranger: return "The Spirit Wolf"
         case .mage: return "The Tech Robot"
+        case .vesper: return "The Violet Assassin"
         default: return "The Fire Dragon"
         }
     }
@@ -96,6 +103,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "Tank"
         case .ranger: return "Ranger"
         case .mage: return "Mage"
+        case .vesper: return "Assassin"
         default: return "Warrior"
         }
     }
@@ -107,6 +115,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "🪨 Build Unbreakable Strength"
         case .ranger: return "🍃 Go the Distance"
         case .mage: return "⚙️ Optimize Every Day"
+        case .vesper: return "🗡️ Train Fast & Sharp"
         default: return "🔥 Become Stronger"
         }
     }
@@ -118,6 +127,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return ["Heavy Lifting", "Power", "Resilience"]
         case .ranger: return ["Cardio", "Steps", "Endurance"]
         case .mage: return ["Recovery", "Sleep", "Consistency"]
+        case .vesper: return ["Speed", "Agility", "Conditioning"]
         default: return ["Strength", "Muscle", "Discipline"]
         }
     }
@@ -137,6 +147,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
             return "Cardio, steps, and conditioning, with mobility close behind."
         case .mage:
             return "Sleep, rest, and recovery habits lead, backed by steady nutrition."
+        case .vesper:
+            return "Quick, athletic training. Agility, movement variety, and conditioning grow fastest."
         default:
             return "Strength workouts, protein consistency, and progressive overload."
         }
@@ -152,6 +164,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
             return "Willow runs the trails of the Evergreen Reach, a spirit wolf who has never met a hill she didn't want to climb. She believes every journey, no matter how long, is just a lot of small steps strung together.\n\nShe's found a new trail partner in you, and she's ready to see how far you can go together."
         case .mage:
             return "Orbit was built in the Starforge Observatory to study the habits of heroes. Somewhere between the data and the late-night calculations, he discovered that rest and consistency are the real secret ingredients.\n\nNow he tracks, adjusts, and optimizes—with a surprisingly warm circuit board. He thinks you two make an excellent system."
+        case .vesper:
+            return "Vesper trained in the hidden halls of the Violet Order, where students learn that speed comes from practice, not luck. She was the quietest in her class and the hardest to catch.\n\nNow she moves through the world helping new heroes find their rhythm. She doesn't care where you start—only that you keep showing up."
         default:
             return "Ember hatched from an ancient egg found deep inside the Ashen Peaks, where dragons once trained alongside legendary warriors. Unlike the enormous dragons of old, Ember began small, impatient, and determined to prove that greatness isn't something you're born with—it's something you build.\n\nEvery challenge makes his scales tougher and his flame brighter. Ember is convinced that the user may be exactly the training partner he has been waiting for."
         }
@@ -168,6 +182,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
             return "Hi! I'm Willow!\n\nI love the open trail—every walk, every run, every step takes us somewhere new.\n\nWe don't have to be fast. We just have to keep going. Ready for our first adventure?"
         case .mage:
             return "Greetings. I'm Orbit.\n\nI've studied many heroes. The great ones weren't perfect—they were consistent. Good sleep, steady fuel, smart training.\n\nI'll help us track it all and find the next best step. Initializing our journey… now."
+        case .vesper:
+            return "You found me. Not many do. I'm Vesper.\n\nI've trained in the shadows for years, and here's the secret: there isn't one. Quick feet, steady breath, a little more each day.\n\nMiss a day? No problem. The next quest starts now. Let's move."
         default:
             return "Hey! I'm Ember.\n\nI've spent my whole life hearing stories about legendary dragons and the heroes who fought beside them. I'm not a legend yet—but no journey starts that way.\n\nEvery workout we finish, every goal we hit, and every day we show up makes us stronger.\n\nI have a feeling you and I are going to do some incredible things together."
         }
@@ -179,6 +195,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "mountain.2.fill"
         case .ranger: return "pawprint.fill"
         case .mage: return "cpu.fill"
+        case .vesper: return "sparkles"
         default: return "flame.fill"
         }
     }
@@ -192,6 +209,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tank: return "CompanionGolem"
         case .ranger: return "CompanionSpiritWolf"
         case .mage: return "EngineerHero"
+        case .vesper: return "VesperHero"
         default: return "DrakebornHero"
         }
     }
@@ -207,6 +225,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
             return [.strength: 3, .vitality: 4, .endurance: 5, .agility: 5, .recovery: 3]
         case .mage:
             return [.strength: 2, .vitality: 4, .endurance: 3, .agility: 3, .recovery: 5]
+        case .vesper:
+            return [.strength: 3, .vitality: 3, .endurance: 4, .agility: 5, .recovery: 4]
         default:
             return [.strength: 5, .vitality: 4, .endurance: 3, .agility: 2, .recovery: 3]
         }
@@ -231,6 +251,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
             return ["Cardio", "Steps", "Mobility", "Hydration"]
         case .mage:
             return ["Sleep", "Rest / recovery", "Hydration", "Steady nutrition"]
+        case .vesper:
+            return ["Agility / mobility", "Intervals", "Movement variety", "Rest days"]
         default:
             return ["Strength workouts", "Protein consistency", "Progressive overload"]
         }

@@ -55,7 +55,7 @@ struct HeroSpineRig: Equatable {
     /// Heroes that are themselves the creature: no companion overlay, and a
     /// tap randomly flexes or celebrates.
     static let standaloneHeroes: Set<String> = [
-        "EngineerHero", "DrakebornHero", "CompanionShadowcat", "CompanionGolem", "CompanionSpiritWolf"
+        "EngineerHero", "DrakebornHero", "VesperHero", "CompanionShadowcat", "CompanionGolem", "CompanionSpiritWolf"
     ]
 
     let atlas: String
@@ -71,6 +71,8 @@ struct HeroSpineRig: Equatable {
             rig = HeroSpineRig(atlas: "azure_guardian.atlas", skeleton: "azure_guardian.json", animation: "idle", greeting: "flex")
         case "DrakebornHero":
             rig = HeroSpineRig(atlas: "fire_dragon.atlas", skeleton: "fire_dragon.json", animation: "idle", greeting: "flex")
+        case "VesperHero":
+            rig = HeroSpineRig(atlas: "violet_assassin.atlas", skeleton: "violet_assassin.json", animation: "idle", greeting: "flex")
         case "EngineerHero":
             rig = HeroSpineRig(atlas: "robot_companion.atlas", skeleton: "robot_companion.json", animation: "idle", greeting: "celebrate")
         default:
