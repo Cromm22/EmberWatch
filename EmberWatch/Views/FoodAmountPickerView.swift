@@ -387,7 +387,7 @@ private struct TbspQuantityEditor: View {
                     .foregroundColor(EmberColors.cream.opacity(0.7))
                 Spacer()
                 Button {
-                    quantity = max(0.5, roundedHalf(quantity) - 0.5)
+                    quantity = max(0.25, roundedQuarterTbsp(quantity) - 0.25)
                 } label: {
                     Image(systemName: "minus.circle.fill")
                         .font(.title2)
@@ -398,7 +398,7 @@ private struct TbspQuantityEditor: View {
                     .foregroundColor(EmberColors.cream)
                     .frame(minWidth: 72)
                 Button {
-                    quantity = min(64, roundedHalf(quantity) + 0.5)
+                    quantity = min(64, roundedQuarterTbsp(quantity) + 0.25)
                 } label: {
                     Image(systemName: "plus.circle.fill")
                         .font(.title2)
@@ -412,7 +412,8 @@ private struct TbspQuantityEditor: View {
         abs(quantity - preset) < 0.001
     }
 
-    private func roundedHalf(_ value: Double) -> Double {
-        (value * 2).rounded() / 2
+    /// Tbsp steps are 1/4 tbsp.
+    private func roundedQuarterTbsp(_ value: Double) -> Double {
+        (value * 4).rounded() / 4
     }
 }
