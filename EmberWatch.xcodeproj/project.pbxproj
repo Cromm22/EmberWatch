@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		NYXCATBF0000000000000001 /* violet_cat.json in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000001 /* violet_cat.json */; };
+		NYXCATBF0000000000000002 /* violet_cat.atlas in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000002 /* violet_cat.atlas */; };
+		NYXCATBF0000000000000003 /* violet_cat.png in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000003 /* violet_cat.png */; };
 		VESPERBF0000000000000001 /* violet_assassin.json in Resources */ = {isa = PBXBuildFile; fileRef = VESPERFR0000000000000001 /* violet_assassin.json */; };
 		VESPERBF0000000000000002 /* violet_assassin.atlas in Resources */ = {isa = PBXBuildFile; fileRef = VESPERFR0000000000000002 /* violet_assassin.atlas */; };
 		VESPERBF0000000000000003 /* violet_assassin.png in Resources */ = {isa = PBXBuildFile; fileRef = VESPERFR0000000000000003 /* violet_assassin.png */; };
@@ -97,6 +100,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		NYXCATFR0000000000000001 /* violet_cat.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = violet_cat.json; sourceTree = "<group>"; };
+		NYXCATFR0000000000000002 /* violet_cat.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = violet_cat.atlas; sourceTree = "<group>"; };
+		NYXCATFR0000000000000003 /* violet_cat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = violet_cat.png; sourceTree = "<group>"; };
 		VESPERFR0000000000000001 /* violet_assassin.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = violet_assassin.json; sourceTree = "<group>"; };
 		VESPERFR0000000000000002 /* violet_assassin.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = violet_assassin.atlas; sourceTree = "<group>"; };
 		VESPERFR0000000000000003 /* violet_assassin.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = violet_assassin.png; sourceTree = "<group>"; };
@@ -207,6 +213,9 @@
 				SPINEFR00000000000000001 /* azure_guardian.json */,
 				SPINEFR00000000000000002 /* azure_guardian.atlas */,
 				SPINEFR00000000000000003 /* azure_guardian.png */,
+				NYXCATFR0000000000000001 /* violet_cat.json */,
+				NYXCATFR0000000000000002 /* violet_cat.atlas */,
+				NYXCATFR0000000000000003 /* violet_cat.png */,
 				VESPERFR0000000000000001 /* violet_assassin.json */,
 				VESPERFR0000000000000002 /* violet_assassin.atlas */,
 				VESPERFR0000000000000003 /* violet_assassin.png */,
@@ -428,6 +437,9 @@
 				SPINEBF00000000000000001 /* azure_guardian.json in Resources */,
 				SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */,
 				SPINEBF00000000000000003 /* azure_guardian.png in Resources */,
+				NYXCATBF0000000000000001 /* violet_cat.json in Resources */,
+				NYXCATBF0000000000000002 /* violet_cat.atlas in Resources */,
+				NYXCATBF0000000000000003 /* violet_cat.png in Resources */,
 				VESPERBF0000000000000001 /* violet_assassin.json in Resources */,
 				VESPERBF0000000000000002 /* violet_assassin.atlas in Resources */,
 				VESPERBF0000000000000003 /* violet_assassin.png in Resources */,
