@@ -1,0 +1,96 @@
+
+forest_fox.png
+size: 2048,2297
+filter: Linear,Linear
+repeat: none
+spark
+  rotate: false
+  xy: 3, 3
+  size: 1254, 1254
+  orig: 1254, 1254
+  offset: 0, 0
+  index: -1
+tail
+  rotate: false
+  xy: 3, 1260
+  size: 591, 544
+  orig: 591, 544
+  offset: 0, 0
+  index: -1
+rear_far
+  rotate: false
+  xy: 3, 1807
+  size: 307, 487
+  orig: 307, 487
+  offset: 0, 0
+  index: -1
+rear_far_lower
+  rotate: false
+  xy: 313, 1807
+  size: 301, 487
+  orig: 301, 487
+  offset: 0, 0
+  index: -1
+front_far
+  rotate: false
+  xy: 889, 1807
+  size: 247, 473
+  orig: 247, 473
+  offset: 0, 0
+  index: -1
+front_far_lower
+  rotate: false
+  xy: 884, 1260
+  size: 306, 490
+  orig: 306, 490
+  offset: 0, 0
+  index: -1
+body
+  rotate: false
+  xy: 1139, 1807
+  size: 618, 455
+  orig: 618, 455
+  offset: 0, 0
+  index: -1
+rear_near
+  rotate: false
+  xy: 1193, 1260
+  size: 315, 488
+  orig: 315, 488
+  offset: 0, 0
+  index: -1
+rear_near_lower
+  rotate: false
+  xy: 1511, 1260
+  size: 291, 488
+  orig: 291, 488
+  offset: 0, 0
+  index: -1
+front_near
+  rotate: false
+  xy: 617, 1807
+  size: 269, 477
+  orig: 269, 477
+  offset: 0, 0
+  index: -1
+front_near_lower
+  rotate: false
+  xy: 597, 1260
+  size: 284, 499
+  orig: 284, 499
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 1260, 3
+  size: 578, 616
+  orig: 578, 616
+  offset: 0, 0
+  index: -1
+food
+  rotate: false
+  xy: 1760, 1807
+  size: 259, 268
+  orig: 259, 268
+  offset: 0, 0
+  index: -1
