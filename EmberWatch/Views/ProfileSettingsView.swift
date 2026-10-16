@@ -12,6 +12,8 @@ struct ProfileSettingsView: View {
     @AppStorage("profile.phone") private var savedPhone: String = ""
     
     @State private var emailInput: String = ""
+    @AppStorage("profile.realName") private var savedRealName: String = ""
+    @State private var realNameInput: String = ""
     @State private var phoneInput: String = ""
     @State private var isSaving: Bool = false
     @State private var showingBuildPicker = false
@@ -109,6 +111,26 @@ struct ProfileSettingsView: View {
                         .buttonStyle(.plain)
                         .padding(.horizontal)
                         
+                        // Real name field
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Your name")
+                                .font(.headline)
+                                .foregroundColor(EmberColors.cream)
+                            TextField("Shown to friends", text: $realNameInput)
+                                .textInputAutocapitalization(.words)
+                                .font(.body)
+                                .foregroundColor(EmberColors.cream)
+                                .padding()
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .fill(EmberColors.lightPlum)
+                                )
+                            Text("Friends see this instead of your hero's name")
+                                .font(.caption)
+                                .foregroundColor(EmberColors.cream.opacity(0.55))
+                        }
+                        .padding(.horizontal)
+
                         // Email field
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Email")
@@ -204,6 +226,7 @@ struct ProfileSettingsView: View {
             }
             .onAppear {
                 emailInput = savedEmail
+                realNameInput = savedRealName
                 phoneInput = savedPhone
             }
             .sheet(isPresented: $showingBuildPicker) {
@@ -228,10 +251,12 @@ struct ProfileSettingsView: View {
         
         // Save locally
         savedEmail = email
+        let realName = realNameInput.trimmingCharacters(in: .whitespacesAndNewlines)
         savedPhone = phone
         
         // Update CloudKit
         Task {
+            await friendsManager.setMyRealName(realName)
             await friendsManager.updateMyContactInfo(
                 email: email.isEmpty ? nil : email,
                 phone: phone.isEmpty ? nil : phone
