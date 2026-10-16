@@ -56,14 +56,14 @@ struct HomeView: View {
                             healthConnectBanner
                         }
                         
+                        weightCard
+                        
                         HomeQuickActionRow(
                             onLogFood: { AnalyticsService.track("Home.quickLogFood"); selectedTab = 1 }, // Food diary tab
                             onLogWorkout: { AnalyticsService.track("Home.quickLogWorkout"); selectedTab = 2 }, // Workout tab
                             onProgress: { showingWeeklyProgress = true; AnalyticsService.track("Home.weeklyProgress", opensScreen: true) },
                             onGoals: { showingGoals = true; AnalyticsService.track("Home.goals", opensScreen: true) }
                         )
-                        
-                        weightCard
                         
                         waterCard
                         
