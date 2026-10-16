@@ -44,7 +44,7 @@ struct FoodDiaryView: View {
                     if !friendsManager.incomingMeals.isEmpty {
                         Section {
                             ForEach(friendsManager.incomingMeals) { shared in
-                                Button { openSharedMeal = shared } label: { SharedMealBannerRow(meal: shared) }
+                                Button { openSharedMeal = shared; AnalyticsService.track("FoodDiary.openSharedMeal", opensScreen: true) } label: { SharedMealBannerRow(meal: shared) }
                                     .buttonStyle(.plain)
                             }
                         } header: {
@@ -105,11 +105,11 @@ struct FoodDiaryView: View {
                 .scrollContentBackground(.hidden)
             }
             .navigationTitle("Food")
-            .sheet(item: $mealToShare) { meal in
+            .sheet(item: $mealToShare, onDismiss: { MealType.allCases.forEach { AnalyticsService.endScreen("FoodDiary.shareMeal.\($0.rawValue)") } }) { meal in
                 ShareMealSheet(meal: meal, items: foodDataManager.entries(forMealType: meal))
                     .environmentObject(friendsManager)
             }
-            .sheet(item: $openSharedMeal) { shared in
+            .sheet(item: $openSharedMeal, onDismiss: { AnalyticsService.endScreen("FoodDiary.openSharedMeal") }) { shared in
                 SharedMealDetailSheet(meal: shared) { count in
                     showCopyToast("Added \(count) item\(count == 1 ? "" : "s")")
                 }
@@ -124,7 +124,7 @@ struct FoodDiaryView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: { showingAddFood = true }) {
+                    Button(action: { showingAddFood = true; AnalyticsService.track("FoodDiary.addFood", opensScreen: true) }) {
                         Image(systemName: "plus.circle.fill")
                             .font(.title2)
                             .foregroundColor(EmberColors.ember)
@@ -132,36 +132,36 @@ struct FoodDiaryView: View {
                     .accessibilityLabel("Add food")
                 }
             }
-            .sheet(isPresented: $showingAddFood) {
+            .sheet(isPresented: $showingAddFood, onDismiss: { AnalyticsService.endScreen("FoodDiary.addFood") }) {
                 AddFoodView(isPresented: $showingAddFood)
                     .environmentObject(foodDataManager)
                     .environmentObject(emberTalkManager)
             }
-            .sheet(isPresented: $showingFoodScan) {
+            .sheet(isPresented: $showingFoodScan, onDismiss: { AnalyticsService.endScreen("FoodDiary.foodScan") }) {
                 FoodScanSheet(isPresented: $showingFoodScan)
                     .environmentObject(foodDataManager)
                     .environmentObject(emberTalkManager)
             }
-            .sheet(isPresented: $showingLabelScan) {
+            .sheet(isPresented: $showingLabelScan, onDismiss: { AnalyticsService.endScreen("FoodDiary.labelScan") }) {
                 ScanLabelSheet(isPresented: $showingLabelScan)
                     .environmentObject(foodDataManager)
                     .environmentObject(emberTalkManager)
             }
             .alert("AI scan isn't set up yet", isPresented: $showingScanSetupAlert) {
                 Button("Enter manually") {
-                    showingAddFood = true
+                    showingAddFood = true; AnalyticsService.track("FoodDiary.addFood", opensScreen: true)
                 }
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("Add an OpenAI API key on this device to estimate nutrition from photos, or enter the meal by hand.")
             }
-            .sheet(isPresented: $showingBarcodeScanner) {
+            .sheet(isPresented: $showingBarcodeScanner, onDismiss: { AnalyticsService.endScreen("FoodDiary.barcodeScanner") }) {
                 BarcodeScannerView(
                     isPresented: $showingBarcodeScanner,
                     scannedProduct: $scannedProduct
                 )
             }
-            .sheet(isPresented: $showingFoodSearch) {
+            .sheet(isPresented: $showingFoodSearch, onDismiss: { AnalyticsService.endScreen("FoodDiary.foodSearch") }) {
                 FoodSearchView(isPresented: $showingFoodSearch)
                     .environmentObject(foodDataManager)
                     .environmentObject(emberTalkManager)
@@ -271,7 +271,7 @@ struct FoodDiaryView: View {
     }
 
     private var scanLabelButton: some View {
-        Button(action: { showingLabelScan = true }) {
+        Button(action: { showingLabelScan = true; AnalyticsService.track("FoodDiary.labelScan", opensScreen: true) }) {
             AddFoodTile(icon: "list.bullet.rectangle.portrait", title: "Scan Label")
         }
         .buttonStyle(.plain)
@@ -280,21 +280,21 @@ struct FoodDiaryView: View {
 
     private func presentFoodScan() {
         if FoodScanService.isConfigured {
-            showingFoodScan = true
+            showingFoodScan = true; AnalyticsService.track("FoodDiary.foodScan", opensScreen: true)
         } else {
-            showingScanSetupAlert = true
+            showingScanSetupAlert = true; AnalyticsService.track("FoodDiary.scanSetupAlert", opensScreen: false)
         }
     }
     
     private var scanBarcodeButton: some View {
-        Button(action: { showingBarcodeScanner = true }) {
+        Button(action: { showingBarcodeScanner = true; AnalyticsService.track("FoodDiary.barcodeScanner", opensScreen: true) }) {
             AddFoodTile(icon: "barcode.viewfinder", title: "Scan Barcode")
         }
         .buttonStyle(.plain)
     }
 
     private var searchFoodButton: some View {
-        Button(action: { showingFoodSearch = true }) {
+        Button(action: { showingFoodSearch = true; AnalyticsService.track("FoodDiary.foodSearch", opensScreen: true) }) {
             HStack(spacing: 14) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 26, weight: .semibold))
@@ -401,6 +401,7 @@ struct FoodDiaryView: View {
                             showCopyToast("Add food to this meal to share it")
                         } else {
                             mealToShare = meal
+                            AnalyticsService.track("FoodDiary.shareMeal.\(meal.rawValue)", opensScreen: true)
                         }
                     } label: {
                         Image(systemName: "square.and.arrow.up")
@@ -848,7 +849,7 @@ struct AddFoodView: View {
                 }
             }
             .speechPermissionAlert(speechRecognizer)
-            .sheet(isPresented: $showingFoodScan) {
+            .sheet(isPresented: $showingFoodScan, onDismiss: { AnalyticsService.endScreen("FoodDiary.foodScan") }) {
                 FoodScanSheet(
                     isPresented: $showingFoodScan,
                     initialMealType: selectedMealType,
@@ -906,9 +907,9 @@ struct AddFoodView: View {
     private func presentFoodScan() {
         speechRecognizer.stopListening()
         if FoodScanService.isConfigured {
-            showingFoodScan = true
+            showingFoodScan = true; AnalyticsService.track("FoodDiary.foodScan", opensScreen: true)
         } else {
-            showingScanSetupAlert = true
+            showingScanSetupAlert = true; AnalyticsService.track("FoodDiary.scanSetupAlert", opensScreen: false)
         }
     }
     

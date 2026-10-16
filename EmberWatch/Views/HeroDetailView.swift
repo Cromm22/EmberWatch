@@ -108,13 +108,13 @@ struct HeroDetailView: View {
                     .contentShape(Rectangle())
                     .onTapGesture {
                         nameDraft = shownName
-                        renaming = true
+                        renaming = true; AnalyticsService.track("HeroDetail.rename")
                     }
                     .accessibilityAddTraits(.isButton)
                     .accessibilityHint("Rename")
                 Button {
                     nameDraft = shownName
-                    renaming = true
+                    renaming = true; AnalyticsService.track("HeroDetail.renameName")
                 } label: {
                     Image(systemName: "pencil")
                         .font(.system(size: 20, weight: .semibold))

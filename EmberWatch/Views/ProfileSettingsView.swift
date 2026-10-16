@@ -12,6 +12,8 @@ struct ProfileSettingsView: View {
     @AppStorage("profile.phone") private var savedPhone: String = ""
     
     @State private var emailInput: String = ""
+    @ObservedObject private var analytics = AnalyticsService.shared
+    @State private var showingAnalytics = false
     @AppStorage("profile.realName") private var savedRealName: String = ""
     @State private var realNameInput: String = ""
     @State private var phoneInput: String = ""
@@ -45,8 +47,19 @@ struct ProfileSettingsView: View {
                         }
                         .padding(.top, 12)
                         
+                        if analytics.isAdmin {
+                            Button {
+                                showingAnalytics = true
+                            } label: {
+                                Label("Analytics", systemImage: "chart.bar.xaxis")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundColor(EmberColors.ember)
+                            }
+                            .sheet(isPresented: $showingAnalytics) { AnalyticsDashboardView() }
+                        }
+
                         Button {
-                            showingBuildPicker = true
+                            showingBuildPicker = true; AnalyticsService.track("ProfileSettings.buildPicker", opensScreen: true)
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: characterManager.selectedBuild?.iconName ?? "shield.fill")
@@ -79,7 +92,7 @@ struct ProfileSettingsView: View {
                         .padding(.horizontal)
 
                         Button {
-                            showingCompanionPicker = true
+                            showingCompanionPicker = true; AnalyticsService.track("ProfileSettings.companionPicker", opensScreen: true)
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: companionManager.resolvedSpecies.iconName)
@@ -229,11 +242,11 @@ struct ProfileSettingsView: View {
                 realNameInput = savedRealName
                 phoneInput = savedPhone
             }
-            .sheet(isPresented: $showingBuildPicker) {
+            .sheet(isPresented: $showingBuildPicker, onDismiss: { AnalyticsService.endScreen("ProfileSettings.buildPicker") }) {
                 BuildChoiceSheet(isPresented: $showingBuildPicker, allowsSkip: false)
                     .environmentObject(characterManager)
             }
-            .sheet(isPresented: $showingCompanionPicker) {
+            .sheet(isPresented: $showingCompanionPicker, onDismiss: { AnalyticsService.endScreen("ProfileSettings.companionPicker") }) {
                 CompanionChoiceSheet(isPresented: $showingCompanionPicker, allowsSkip: false)
                     .environmentObject(companionManager)
                     .environmentObject(avatarManager)

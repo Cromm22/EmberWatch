@@ -160,6 +160,7 @@ struct ShareMealSheet: View {
                 }
                 Section {
                     Button {
+                        AnalyticsService.track("ShareMeal.send")
                         Task { await send() }
                     } label: {
                         HStack {
@@ -303,6 +304,7 @@ struct SharedMealDetailSheet: View {
                     }
                     .pickerStyle(.segmented)
                     Button {
+                        AnalyticsService.track("SharedMeal.addToLog")
                         addToLog()
                     } label: {
                         HStack { Spacer(); Text("Add to my log").fontWeight(.semibold); Spacer() }
@@ -319,6 +321,7 @@ struct SharedMealDetailSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
             .confirmationDialog("Dismiss this shared meal?", isPresented: $confirmDismiss, titleVisibility: .visible) {
                 Button("Dismiss", role: .destructive) {
+                    AnalyticsService.track("SharedMeal.dismiss")
                     friendsManager.markMealHandled(meal.id)
                     dismiss()
                 }
