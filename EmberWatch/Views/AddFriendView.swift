@@ -392,7 +392,8 @@ struct AddFriendView: View {
                     let friend = try await friendsManager.addFriend(email: email)
                     await MainActor.run {
                         isLoading = false
-                        friendsManager.toast = "Added \(friend.name)!"
+                        friendsManager.setContactName(CNContactFormatter.string(from: contact, style: .fullName) ?? "", for: friend.id)
+                        friendsManager.toast = "Added \(friendsManager.friends.first { $0.id == friend.id }?.name ?? friend.name)!"
                         dismiss()
                     }
                     return
@@ -409,7 +410,8 @@ struct AddFriendView: View {
                     let friend = try await friendsManager.addFriend(phone: phone)
                     await MainActor.run {
                         isLoading = false
-                        friendsManager.toast = "Added \(friend.name)!"
+                        friendsManager.setContactName(CNContactFormatter.string(from: contact, style: .fullName) ?? "", for: friend.id)
+                        friendsManager.toast = "Added \(friendsManager.friends.first { $0.id == friend.id }?.name ?? friend.name)!"
                         dismiss()
                     }
                     return

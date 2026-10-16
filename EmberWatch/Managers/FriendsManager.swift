@@ -30,9 +30,13 @@ struct Friend: Identifiable, Codable {
     /// Optional Phase 3 field. Species only — stage is derived from level.
     var companion: String?
     var isCurrentUser: Bool
+    /// Real name the friend set in Profile (published as `realName`).
+    var realName: String? = nil
+    /// Hero name (the profile `displayName`), shown as a secondary line.
+    var heroName: String? = nil
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, avatarId, weeklyXP, totalXP, level, lastUpdated, build, companion, isCurrentUser
+        case id, name, avatarId, weeklyXP, totalXP, level, lastUpdated, build, companion, isCurrentUser, realName, heroName
     }
 
     init(
@@ -71,6 +75,8 @@ struct Friend: Identifiable, Codable {
         build = try container.decodeIfPresent(String.self, forKey: .build)
         companion = try container.decodeIfPresent(String.self, forKey: .companion)
         isCurrentUser = try container.decodeIfPresent(Bool.self, forKey: .isCurrentUser) ?? false
+        realName = try container.decodeIfPresent(String.self, forKey: .realName)
+        heroName = try container.decodeIfPresent(String.self, forKey: .heroName)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -85,6 +91,8 @@ struct Friend: Identifiable, Codable {
         try container.encodeIfPresent(build, forKey: .build)
         try container.encodeIfPresent(companion, forKey: .companion)
         try container.encode(isCurrentUser, forKey: .isCurrentUser)
+        try container.encodeIfPresent(realName, forKey: .realName)
+        try container.encodeIfPresent(heroName, forKey: .heroName)
     }
 }
 
@@ -316,7 +324,7 @@ final class FriendsManager: ObservableObject {
         let query = CKQuery(recordType: RecordType.profile, predicate: predicate)
         
         do {
-            let (matchResults, _) = try await publicDB.records(matching: query, desiredKeys: ["friendCode", "displayName", "avatarId", "totalXP", "level", "weeklyXP", "build", "companion"])
+            let (matchResults, _) = try await publicDB.records(matching: query, desiredKeys: ["friendCode", "displayName", "avatarId", "totalXP", "level", "weeklyXP", "build", "companion", "realName"])
             
             guard let (recordID, result) = matchResults.first else {
                 throw FriendError.notFound
@@ -339,7 +347,7 @@ final class FriendsManager: ObservableObject {
             friendIds.insert(friendCode)
             
             // Cache friend locally
-            let friend = Friend(
+            var friend = Friend(
                 id: friendCode,
                 name: record["displayName"] as? String ?? "Unknown",
                 avatarId: record["avatarId"] as? String ?? "classic",
@@ -350,6 +358,7 @@ final class FriendsManager: ObservableObject {
                 build: record["build"] as? String,
                 companion: record["companion"] as? String
             )
+            friend = applyNames(friend, record: record)
             
             if !friends.contains(where: { $0.id == friend.id }) {
                 friends.append(friend)
@@ -395,7 +404,7 @@ final class FriendsManager: ObservableObject {
         let query = CKQuery(recordType: RecordType.profile, predicate: predicate)
         
         do {
-            let (matchResults, _) = try await publicDB.records(matching: query, desiredKeys: ["friendCode", "displayName", "avatarId", "totalXP", "level", "weeklyXP", "build", "companion"])
+            let (matchResults, _) = try await publicDB.records(matching: query, desiredKeys: ["friendCode", "displayName", "avatarId", "totalXP", "level", "weeklyXP", "build", "companion", "realName"])
             
             guard let (recordID, result) = matchResults.first else {
                 throw FriendError.notFound
@@ -407,7 +416,7 @@ final class FriendsManager: ObservableObject {
             friendIds.insert(trimmed)
             
             // Cache friend locally
-            let friend = Friend(
+            var friend = Friend(
                 id: trimmed,
                 name: record["displayName"] as? String ?? "Unknown",
                 avatarId: record["avatarId"] as? String ?? "classic",
@@ -418,6 +427,7 @@ final class FriendsManager: ObservableObject {
                 build: record["build"] as? String,
                 companion: record["companion"] as? String
             )
+            friend = applyNames(friend, record: record)
             
             if !friends.contains(where: { $0.id == friend.id }) {
                 friends.append(friend)
@@ -448,14 +458,14 @@ final class FriendsManager: ObservableObject {
         let query = CKQuery(recordType: RecordType.profile, predicate: predicate)
         
         do {
-            let (matchResults, _) = try await publicDB.records(matching: query, desiredKeys: ["friendCode", "displayName", "avatarId", "totalXP", "level", "weeklyXP", "build", "companion"])
+            let (matchResults, _) = try await publicDB.records(matching: query, desiredKeys: ["friendCode", "displayName", "avatarId", "totalXP", "level", "weeklyXP", "build", "companion", "realName"])
             
             var updated: [Friend] = []
             for (_, result) in matchResults {
                 guard let record = try? result.get() else { continue }
                 guard let code = record["friendCode"] as? String else { continue }
                 
-                let friend = Friend(
+                var friend = Friend(
                     id: code,
                     name: record["displayName"] as? String ?? "Unknown",
                     avatarId: record["avatarId"] as? String ?? "classic",
@@ -466,6 +476,7 @@ final class FriendsManager: ObservableObject {
                     build: record["build"] as? String,
                     companion: record["companion"] as? String
                 )
+                friend = applyNames(friend, record: record)
                 updated.append(friend)
             }
             
@@ -483,6 +494,8 @@ final class FriendsManager: ObservableObject {
         
         // Get current values from UserDefaults if not provided
         let displayName = name ?? UserDefaults.standard.string(forKey: "emberName") ?? "Unknown"
+        let realName = (UserDefaults.standard.string(forKey: Self.realNameKey) ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         let avatar = avatarId ?? UserDefaults.standard.string(forKey: "selectedAvatarId") ?? "classic"
         let xp = totalXP ?? 0
         let lvl = level ?? 1
@@ -522,6 +535,14 @@ final class FriendsManager: ObservableObject {
                 savedRecord["build"] = buildRaw as CKRecordValue
                 if let withBuild = try? await publicDB.save(savedRecord) {
                     myRecordID = withBuild.recordID
+                }
+            }
+
+            // Separate save so a schema hiccup on the new field can't break core sync.
+            if (savedRecord["realName"] as? String ?? "") != realName {
+                savedRecord["realName"] = realName as CKRecordValue
+                if let withName = try? await publicDB.save(savedRecord) {
+                    myRecordID = withName.recordID
                 }
             }
 
@@ -629,9 +650,12 @@ final class FriendsManager: ObservableObject {
                 // Look up challenger's name
                 let namePredicate = NSPredicate(format: "friendCode == %@", fromCode)
                 let nameQuery = CKQuery(recordType: RecordType.profile, predicate: namePredicate)
-                let (nameResults, _) = try await publicDB.records(matching: nameQuery, desiredKeys: ["displayName"])
+                let (nameResults, _) = try await publicDB.records(matching: nameQuery, desiredKeys: ["displayName", "realName"])
                 
-                let name = (try? nameResults.first?.1.get()["displayName"] as? String) ?? "Unknown"
+                let nameRecord = try? nameResults.first?.1.get()
+                let name = friends.first(where: { $0.id == fromCode })?.name
+                    ?? (nameRecord?["realName"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                    ?? (nameRecord?["displayName"] as? String) ?? "Unknown"
                 challenges.append((recordID, fromCode, name, date))
             }
             
@@ -711,6 +735,67 @@ enum FriendError: LocalizedError {
     }
 }
 
+// MARK: - Real names
+
+extension FriendsManager {
+    /// UserDefaults key for my real name (set in Profile / Quests prompt).
+    static let realNameKey = "profile.realName"
+    private static let contactNamesKey = "friendsManager.contactNames"
+
+    private var contactNames: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: Self.contactNamesKey) as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: Self.contactNamesKey) }
+    }
+
+    /// Display name priority: their published real name, then contact name, then hero name.
+    fileprivate func applyNames(_ friend: Friend, record: CKRecord) -> Friend {
+        var f = friend
+        let hero = (record["displayName"] as? String) ?? friend.name
+        let real = (record["realName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        f.heroName = hero
+        f.realName = (real?.isEmpty == false) ? real : nil
+        f.name = f.realName ?? contactNames[friend.id] ?? hero
+        return f
+    }
+
+    /// Remember the Contacts name for a friend added from Contacts.
+    func setContactName(_ name: String, for friendId: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        var names = contactNames
+        names[friendId] = trimmed
+        contactNames = names
+        if let i = friends.firstIndex(where: { $0.id == friendId }), friends[i].realName == nil {
+            friends[i].name = trimmed
+            saveCachedFriends()
+        }
+    }
+
+    /// Save my real name locally and publish it to my friend profile.
+    func setMyRealName(_ name: String) async {
+        UserDefaults.standard.set(name.trimmingCharacters(in: .whitespacesAndNewlines), forKey: Self.realNameKey)
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        objectWillChange.send()
+        guard isCloudKitAvailable, let publicDB else { return }
+        do {
+            let record: CKRecord
+            if let myRecordID {
+                record = try await publicDB.record(for: myRecordID)
+            } else {
+                let query = CKQuery(recordType: "UserProfile", predicate: NSPredicate(format: "friendCode == %@", myFriendCode))
+                let (results, _) = try await publicDB.records(matching: query)
+                guard let found = try results.first?.1.get() else { return }
+                record = found
+            }
+            record["realName"] = trimmed as CKRecordValue
+            let saved = try await publicDB.save(record)
+            myRecordID = saved.recordID
+        } catch {
+            print("FriendsManager: setMyRealName failed: \(error)")
+        }
+    }
+}
+
 // MARK: - Meal sharing
 
 extension FriendsManager {
@@ -782,8 +867,11 @@ extension FriendsManager {
                       let payload = try? JSONDecoder().decode(SharedMealPayload.self, from: data) else { continue }
                 let fromCode = record["mealFromCode"] as? String ?? ""
                 var sender = payload.senderName.trimmingCharacters(in: .whitespacesAndNewlines)
-                if sender.isEmpty {
-                    sender = friends.first(where: { $0.id == fromCode })?.name ?? "A friend"
+                let senderFriend = friends.first(where: { $0.id == fromCode })
+                if let real = senderFriend?.realName {
+                    sender = real
+                } else if sender.isEmpty {
+                    sender = senderFriend?.name ?? "A friend"
                 }
                 meals.append(IncomingSharedMeal(
                     id: recordID.recordName,

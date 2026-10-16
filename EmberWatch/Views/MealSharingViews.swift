@@ -133,7 +133,12 @@ struct ShareMealSheet: View {
                                 if selected.contains(friend.id) { selected.remove(friend.id) } else { selected.insert(friend.id) }
                             } label: {
                                 HStack {
-                                    Text(friend.name).foregroundColor(.primary)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(friend.name).foregroundColor(.primary)
+                                        if let hero = friend.heroName, hero != friend.name {
+                                            Text(hero).font(.caption).foregroundColor(.secondary)
+                                        }
+                                    }
                                     Spacer()
                                     Image(systemName: selected.contains(friend.id) ? "checkmark.circle.fill" : "circle")
                                         .foregroundColor(selected.contains(friend.id) ? EmberColors.ember : .secondary)
@@ -164,6 +169,11 @@ struct ShareMealSheet: View {
                         }
                     }
                     .disabled(selected.isEmpty || isSending || items.isEmpty)
+                }
+            }
+            .onAppear {
+                if senderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    senderName = UserDefaults.standard.string(forKey: "profile.realName") ?? ""
                 }
             }
             .navigationTitle("Share \(meal.sectionTitle)")

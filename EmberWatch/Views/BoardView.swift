@@ -27,7 +27,7 @@ struct BoardView: View {
         var entries: [BoardEntry] = []
         
         // Current user
-        let userName = avatarManager.emberName.isEmpty ? "You" : avatarManager.emberName
+        let userName = !myRealName.isEmpty ? myRealName : (avatarManager.emberName.isEmpty ? "You" : avatarManager.emberName)
         entries.append(BoardEntry(
             id: "you",
             name: userName,
@@ -54,6 +54,38 @@ struct BoardView: View {
         return entries
     }
     
+    @AppStorage("profile.realName") private var myRealName: String = ""
+    @State private var realNameDraft: String = ""
+
+    /// Light prompt so friends see a real name instead of the hero name.
+    private var realNamePromptCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("What should friends call you?")
+                .font(.headline)
+                .foregroundColor(EmberColors.cream)
+            Text("Friends see your real name instead of your hero's name.")
+                .font(.caption)
+                .foregroundColor(EmberColors.cream.opacity(0.6))
+            HStack {
+                TextField("Your name", text: $realNameDraft)
+                    .textInputAutocapitalization(.words)
+                    .padding(10)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(EmberColors.dusk))
+                    .foregroundColor(EmberColors.cream)
+                Button("Save") {
+                    let name = realNameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty else { return }
+                    Task { await friendsManager.setMyRealName(name) }
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(EmberColors.ember)
+                .disabled(realNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 12).fill(EmberColors.lightPlum))
+    }
+
     private var rankedBoard: [BoardEntry] {
         allEntries.sorted { lhs, rhs in
             if lhs.level != rhs.level { return lhs.level > rhs.level }
@@ -93,6 +125,10 @@ struct BoardView: View {
                             challengesCard
                         }
                         
+                        if myRealName.isEmpty {
+                            realNamePromptCard
+                        }
+
                         myFriendCodeCard
                         
                         weeklyBoardCard
