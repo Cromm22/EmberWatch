@@ -763,9 +763,9 @@ struct WorkoutsView: View {
         case .authorized:
             return "Apple Watch workouts appear here after they sync to Health."
         case .denied:
-            return "Settings → Health → Data Access & Devices → EmberWatch → turn on Workouts, Active Energy, and Exercise Minutes."
+            return "Settings → Health → Data Access & Devices → QuestFit → turn on Workouts, Active Energy, and Exercise Minutes."
         case .notDetermined:
-            return "Allow Health access so Ember can read Apple Watch workouts and Move calories."
+            return "Allow Health access so QuestFit can read Apple Watch workouts and Move calories."
         }
     }
 }

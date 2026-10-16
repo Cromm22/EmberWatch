@@ -62,7 +62,7 @@ struct HealthConnectView: View {
                         .padding(.horizontal, 32)
 
                         if healthKitManager.authorizationStatus == .denied {
-                            Text("Settings → Health → Data Access & Devices → EmberWatch → enable Workouts, Active Energy, and Exercise Minutes")
+                            Text("Settings → Health → Data Access & Devices → QuestFit → enable Workouts, Active Energy, and Exercise Minutes")
                                 .font(.caption)
                                 .foregroundColor(EmberColors.muted)
                                 .multilineTextAlignment(.center)
