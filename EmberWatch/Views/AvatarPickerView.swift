@@ -493,11 +493,11 @@ struct AvatarPickerView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
-        .sheet(isPresented: $showingShop) {
+        .sheet(isPresented: $showingShop, onDismiss: { AnalyticsService.endScreen("AvatarPicker.shop") }) {
             SparksShopView()
                 .environmentObject(sparksManager)
         }
-        .sheet(isPresented: $showingEquipment) {
+        .sheet(isPresented: $showingEquipment, onDismiss: { AnalyticsService.endScreen("AvatarPicker.equipment") }) {
             EquipmentView()
                 .environmentObject(companionManager)
                 .environmentObject(sparksManager)
@@ -519,7 +519,7 @@ struct AvatarPickerView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $showingCompanionPicker) {
+        .sheet(isPresented: $showingCompanionPicker, onDismiss: { AnalyticsService.endScreen("AvatarPicker.companionPicker") }) {
             CompanionChoiceSheet(isPresented: $showingCompanionPicker, allowsSkip: false)
                 .environmentObject(companionManager)
                 .environmentObject(avatarManager)
@@ -542,7 +542,7 @@ struct AvatarPickerView: View {
                         .foregroundColor(GalleryPalette.title)
                     Button {
                         nameDraft = characterManager.selectedBuild.map { HeroNameStore.shared.name(for: $0) } ?? avatarManager.emberName
-                        showingRename = true
+                        showingRename = true; AnalyticsService.track("AvatarPicker.rename", opensScreen: false)
                     } label: {
                         Image(systemName: "square.and.pencil")
                             .font(.subheadline.weight(.semibold))
@@ -555,7 +555,7 @@ struct AvatarPickerView: View {
                     .font(.subheadline)
                     .foregroundColor(GalleryPalette.subtitle)
                 Button("Change Look") {
-                    showingCompanionPicker = true
+                    showingCompanionPicker = true; AnalyticsService.track("AvatarPicker.companionPicker", opensScreen: true)
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundColor(GalleryPalette.accent)
@@ -573,7 +573,7 @@ struct AvatarPickerView: View {
 
     private var equipmentCTA: some View {
         Button {
-            showingEquipment = true
+            showingEquipment = true; AnalyticsService.track("AvatarPicker.equipment", opensScreen: true)
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "shield.fill")
@@ -834,7 +834,7 @@ struct AvatarPickerView: View {
             Spacer(minLength: 8)
 
             Button {
-                showingShop = true
+                showingShop = true; AnalyticsService.track("AvatarPicker.shop", opensScreen: true)
             } label: {
                 Text("View Shop")
                     .font(.subheadline.weight(.semibold))

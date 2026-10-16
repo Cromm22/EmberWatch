@@ -17,6 +17,7 @@ struct ContentView: View {
     @EnvironmentObject var companionManager: CompanionManager
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = 0
+    private static let analyticsTabNames: [Int: String] = [0: "Home", 1: "Food", 2: "Workout", 3: "Quests", 4: "Share"]
     @State private var showingFeedback = false
     @State private var showFeedbackFAB = false
     @State private var showLevelUpCelebration = false
@@ -111,6 +112,13 @@ struct ContentView: View {
         .onChange(of: companionManager.selectedSpecies) { _, _ in
             publishProfile()
         }
+        .onChange(of: selectedTab) { _, tab in
+            AnalyticsService.shared.setTab(Self.analyticsTabNames[tab] ?? "Tab\(tab)")
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { AnalyticsService.shared.didEnterBackground() }
+            if phase == .active { AnalyticsService.shared.didBecomeActive() }
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active, avatarManager.hasCompletedOnboarding else { return }
             healthKitManager.ensureAuthorization()
@@ -120,6 +128,7 @@ struct ContentView: View {
             Task { await friendsManager.fetchIncomingMeals() }
         }
         .onAppear {
+            AnalyticsService.shared.setTab(Self.analyticsTabNames[selectedTab] ?? "Home")
             guard avatarManager.hasCompletedOnboarding else { return }
             healthKitManager.ensureAuthorization()
             _ = levelManager.checkDailyOpenReward()

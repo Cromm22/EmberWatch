@@ -57,10 +57,10 @@ struct HomeView: View {
                         }
                         
                         HomeQuickActionRow(
-                            onLogFood: { selectedTab = 1 }, // Food diary tab
-                            onLogWorkout: { selectedTab = 2 }, // Workout tab
-                            onProgress: { showingWeeklyProgress = true },
-                            onGoals: { showingGoals = true }
+                            onLogFood: { AnalyticsService.track("Home.quickLogFood"); selectedTab = 1 }, // Food diary tab
+                            onLogWorkout: { AnalyticsService.track("Home.quickLogWorkout"); selectedTab = 2 }, // Workout tab
+                            onProgress: { showingWeeklyProgress = true; AnalyticsService.track("Home.weeklyProgress", opensScreen: true) },
+                            onGoals: { showingGoals = true; AnalyticsService.track("Home.goals", opensScreen: true) }
                         )
                         
                         weightCard
@@ -102,11 +102,11 @@ struct HomeView: View {
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .sheet(isPresented: $showingGoalSettings) {
+            .sheet(isPresented: $showingGoalSettings, onDismiss: { AnalyticsService.endScreen("Home.goalSettings") }) {
                 GoalSettingsView(isPresented: $showingGoalSettings)
                     .environmentObject(calorieGoalManager)
             }
-            .sheet(isPresented: $showingGoals) {
+            .sheet(isPresented: $showingGoals, onDismiss: { AnalyticsService.endScreen("Home.goals") }) {
                 GoalsView(isPresented: $showingGoals)
                     .environmentObject(calorieGoalManager)
                     .environmentObject(weightManager)
@@ -115,18 +115,18 @@ struct HomeView: View {
                     .environmentObject(workoutGoalManager)
                     .environmentObject(characterManager)
             }
-            .sheet(isPresented: $showingHeroDetail) {
+            .sheet(isPresented: $showingHeroDetail, onDismiss: { AnalyticsService.endScreen("Home.heroDetail") }) {
                 if let build = characterManager.selectedBuild {
                     HeroDetailSheet(build: build)
                         .environmentObject(characterManager)
                         .environmentObject(levelManager)
                 }
             }
-            .sheet(isPresented: $showingHeroPicker) {
+            .sheet(isPresented: $showingHeroPicker, onDismiss: { AnalyticsService.endScreen("Home.heroPicker") }) {
                 BuildChoiceSheet(isPresented: $showingHeroPicker, allowsSkip: false)
                     .environmentObject(characterManager)
             }
-            .sheet(isPresented: $showingCharacterSheet) {
+            .sheet(isPresented: $showingCharacterSheet, onDismiss: { AnalyticsService.endScreen("Home.characterSheet") }) {
                 CharacterSheetView(isPresented: $showingCharacterSheet)
                     .environmentObject(characterManager)
                     .environmentObject(levelManager)
@@ -134,7 +134,7 @@ struct HomeView: View {
                     .environmentObject(companionManager)
                     .environmentObject(sparksManager)
             }
-            .sheet(isPresented: $showingAvatarPicker) {
+            .sheet(isPresented: $showingAvatarPicker, onDismiss: { AnalyticsService.endScreen("Home.avatarPicker") }) {
                 AvatarPickerView()
                     .environmentObject(avatarManager)
                     .environmentObject(levelManager)
@@ -142,22 +142,22 @@ struct HomeView: View {
                     .environmentObject(companionManager)
                     .environmentObject(characterManager)
             }
-            .sheet(isPresented: $showingWaterGoal) {
+            .sheet(isPresented: $showingWaterGoal, onDismiss: { AnalyticsService.endScreen("Home.waterGoal") }) {
                 WaterGoalSettingsView(isPresented: $showingWaterGoal)
                     .environmentObject(waterManager)
             }
-            .sheet(isPresented: $showingWeightSettings) {
+            .sheet(isPresented: $showingWeightSettings, onDismiss: { AnalyticsService.endScreen("Home.weightSettings") }) {
                 WeightSettingsView(isPresented: $showingWeightSettings)
                     .environmentObject(weightManager)
             }
-            .sheet(isPresented: $showingWeeklyProgress) {
+            .sheet(isPresented: $showingWeeklyProgress, onDismiss: { AnalyticsService.endScreen("Home.weeklyProgress") }) {
                 WeeklyProgressView(isPresented: $showingWeeklyProgress)
                     .environmentObject(weightManager)
                     .environmentObject(foodDataManager)
                     .environmentObject(calorieGoalManager)
                     .environmentObject(healthKitManager)
             }
-            .sheet(isPresented: $showingHealthConnect) {
+            .sheet(isPresented: $showingHealthConnect, onDismiss: { AnalyticsService.endScreen("Home.healthConnect") }) {
                 HealthConnectView(showsDismissButton: true)
                     .environmentObject(healthKitManager)
             }
@@ -314,7 +314,7 @@ struct HomeView: View {
     private var healthConnectBanner: some View {
         Button {
             if healthKitManager.authorizationStatus == .denied {
-                showingHealthConnect = true
+                showingHealthConnect = true; AnalyticsService.track("Home.healthConnect", opensScreen: true)
             } else {
                 healthKitManager.requestAuthorization()
             }
@@ -373,18 +373,18 @@ struct HomeView: View {
                             : HeroAnimationCenter.flex
                         HeroAnimationCenter.play(tapClip)
                     } else {
-                        showingAvatarPicker = true
+                        showingAvatarPicker = true; AnalyticsService.track("Home.avatarPicker", opensScreen: true)
                     }
                 }
                 .contextMenu {
                     Button {
-                        showingHeroPicker = true
+                        showingHeroPicker = true; AnalyticsService.track("Home.heroPicker", opensScreen: true)
                     } label: {
                         Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
                     }
                     if characterManager.selectedBuild != nil {
                         Button {
-                            showingHeroDetail = true
+                            showingHeroDetail = true; AnalyticsService.track("Home.heroDetail", opensScreen: true)
                         } label: {
                             Label("Hero Details", systemImage: "info.circle")
                         }
@@ -402,7 +402,7 @@ struct HomeView: View {
                 }
 
                 Button {
-                    showingCharacterSheet = true
+                    showingCharacterSheet = true; AnalyticsService.track("Home.characterSheet", opensScreen: true)
                 } label: {
                     HomeXPProgressBar(
                         level: levelManager.level,
@@ -426,8 +426,8 @@ struct HomeView: View {
                     streak: levelManager.streakCount,
                     crystals: sparksManager.balance,
                     coins: sparksManager.coins,
-                    onCrystalsTap: { showingAvatarPicker = true },
-                    onCoinsTap: { showingAvatarPicker = true }
+                    onCrystalsTap: { showingAvatarPicker = true; AnalyticsService.track("Home.avatarPicker", opensScreen: true) },
+                    onCoinsTap: { showingAvatarPicker = true; AnalyticsService.track("Home.avatarPicker", opensScreen: true) }
                 )
                 .padding(.horizontal, 16)
 
@@ -442,7 +442,7 @@ struct HomeView: View {
                 .fill(homeCardFill)
         )
         .overlay(alignment: .topTrailing) {
-            Button(action: { showingAvatarPicker = true }) {
+            Button(action: { showingAvatarPicker = true; AnalyticsService.track("Home.avatarPicker", opensScreen: true) }) {
                 Image(systemName: "pencil.circle.fill")
                     .font(.system(size: 30))
                     .symbolRenderingMode(.palette)
@@ -519,12 +519,12 @@ struct HomeView: View {
         case .movementGoal:
             selectedTab = 2
         case .recoveryGoal:
-            showingWaterGoal = true
+            showingWaterGoal = true; AnalyticsService.track("Home.waterGoal", opensScreen: true)
         }
     }
     
     private var remainingCaloriesCard: some View {
-        Button(action: { showingGoalSettings = true }) {
+        Button(action: { showingGoalSettings = true; AnalyticsService.track("Home.goalSettings", opensScreen: true) }) {
             HomeCaloriesCard(
                 remaining: Int(remainingCalories),
                 eaten: Int(foodDataManager.totalCaloriesConsumed),
@@ -556,7 +556,7 @@ struct HomeView: View {
 
                 Spacer(minLength: 8)
 
-                Button(action: { showingWeightSettings = true }) {
+                Button(action: { showingWeightSettings = true; AnalyticsService.track("Home.weightSettings", opensScreen: true) }) {
                     HStack(spacing: 6) {
                         Text("View History")
                             .font(.system(size: 13, weight: .semibold))
@@ -597,7 +597,7 @@ struct HomeView: View {
                 unit: weightManager.unit
             )
             .onTapGesture {
-                showingWeightSettings = true
+                showingWeightSettings = true; AnalyticsService.track("Home.weightSettings", opensScreen: true)
             }
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("Opens weight history")
@@ -685,7 +685,7 @@ struct HomeView: View {
     }
 
     private var addWeightButton: some View {
-        Button(action: { showingWeightSettings = true }) {
+        Button(action: { showingWeightSettings = true; AnalyticsService.track("Home.weightSettings", opensScreen: true) }) {
             HStack(spacing: 6) {
                 Image(systemName: "plus")
                     .font(.system(size: 14, weight: .bold))
@@ -761,7 +761,7 @@ struct HomeView: View {
         )
         .contentShape(RoundedRectangle(cornerRadius: 16))
         .onTapGesture {
-            showingWaterGoal = true
+            showingWaterGoal = true; AnalyticsService.track("Home.waterGoal", opensScreen: true)
         }
         .accessibilityElement(children: .contain)
         .accessibilityHint("Tap card (outside cups) to edit water goal")

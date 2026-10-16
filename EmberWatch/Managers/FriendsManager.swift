@@ -247,6 +247,9 @@ final class FriendsManager: ObservableObject {
                 await publishMyProfile()
                 await fetchFriends()
                 await fetchIncomingMeals()
+                if let publicDB {
+                    await AnalyticsService.shared.configure(container: container, database: publicDB)
+                }
             }
         } catch {
             isCloudKitAvailable = false

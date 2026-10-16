@@ -62,7 +62,7 @@ struct CharacterSheetView: View {
                         .foregroundColor(EmberColors.ember)
                 }
             }
-            .sheet(isPresented: $showingEquipment) {
+            .sheet(isPresented: $showingEquipment, onDismiss: { AnalyticsService.endScreen("CharacterSheet.equipment") }) {
                 EquipmentView()
                     .environmentObject(companionManager)
                     .environmentObject(sparksManager)
@@ -90,7 +90,7 @@ private struct CharacterSheetIdentityCard: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(spacing: 6) {
                     Button {
-                        showingBuildPicker = true
+                        showingBuildPicker = true; AnalyticsService.track("CharacterSheet.buildPicker", opensScreen: true)
                     } label: {
                         identityPortrait
                     }
@@ -98,7 +98,7 @@ private struct CharacterSheetIdentityCard: View {
                     .accessibilityLabel("Change hero")
 
                     Button {
-                        showingBuildPicker = true
+                        showingBuildPicker = true; AnalyticsService.track("CharacterSheet.buildPicker", opensScreen: true)
                     } label: {
                         Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
                             .font(.caption.weight(.semibold))
@@ -106,7 +106,7 @@ private struct CharacterSheetIdentityCard: View {
                     }
                     .buttonStyle(.plain)
                 }
-                .sheet(isPresented: $showingBuildPicker) {
+                .sheet(isPresented: $showingBuildPicker, onDismiss: { AnalyticsService.endScreen("CharacterSheet.buildPicker") }) {
                     BuildChoiceSheet(isPresented: $showingBuildPicker, allowsSkip: false)
                         .environmentObject(characterManager)
                 }
@@ -124,7 +124,7 @@ private struct CharacterSheetIdentityCard: View {
                             .font(.title2.bold())
                             .foregroundColor(EmberColors.cream)
                             .contentShape(Rectangle())
-                            .onTapGesture { showingRename = true }
+                            .onTapGesture { showingRename = true; AnalyticsService.track("CharacterSheet.rename", opensScreen: false) }
                             .accessibilityAddTraits(.isButton)
                             .accessibilityHint("Rename")
                             .modifier(HeroRenameAlert(isPresented: $showingRename, build: build))
@@ -202,7 +202,7 @@ private struct CharacterSheetEquipmentCard: View {
 
     var body: some View {
         Button {
-            showingEquipment = true
+            showingEquipment = true; AnalyticsService.track("CharacterSheet.equipment", opensScreen: true)
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "shield.fill")
@@ -339,13 +339,13 @@ private struct CharacterSheetBuildCard: View {
                     .foregroundColor(EmberColors.muted)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Button { showingDetail = true } label: {
+                Button { showingDetail = true; AnalyticsService.track("CharacterSheet.detail", opensScreen: true) } label: {
                     Label("View \(build.displayName)", systemImage: "info.circle")
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(EmberColors.ember)
                 }
                 .buttonStyle(.plain)
-                .sheet(isPresented: $showingDetail) {
+                .sheet(isPresented: $showingDetail, onDismiss: { AnalyticsService.endScreen("CharacterSheet.detail") }) {
                     HeroDetailSheet(build: build)
                 }
 

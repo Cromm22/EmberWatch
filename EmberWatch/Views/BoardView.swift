@@ -148,10 +148,10 @@ struct BoardView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
-                        Button { showCharacterSheet = true } label: {
+                        Button { showCharacterSheet = true; AnalyticsService.track("Board.characterSheet", opensScreen: true) } label: {
                             Label("Hero & Stats", systemImage: "shield.lefthalf.filled")
                         }
-                        Button { showLookAndShop = true } label: {
+                        Button { showLookAndShop = true; AnalyticsService.track("Board.lookAndShop", opensScreen: true) } label: {
                             Label("Look & Shop", systemImage: "bag.fill")
                         }
                     } label: {
@@ -161,7 +161,7 @@ struct BoardView: View {
                     .accessibilityLabel("Hero and shop")
                 }
             }
-            .sheet(isPresented: $showCharacterSheet) {
+            .sheet(isPresented: $showCharacterSheet, onDismiss: { AnalyticsService.endScreen("Board.characterSheet") }) {
                 CharacterSheetView(isPresented: $showCharacterSheet)
                     .environmentObject(characterManager)
                     .environmentObject(levelManager)
@@ -169,7 +169,7 @@ struct BoardView: View {
                     .environmentObject(companionManager)
                     .environmentObject(sparksManager)
             }
-            .sheet(isPresented: $showLookAndShop) {
+            .sheet(isPresented: $showLookAndShop, onDismiss: { AnalyticsService.endScreen("Board.lookAndShop") }) {
                 AvatarPickerView()
                     .environmentObject(avatarManager)
                     .environmentObject(levelManager)
@@ -219,7 +219,7 @@ struct BoardView: View {
                 
                 HStack(spacing: 8) {
                     Button {
-                        showProfileSettings = true
+                        showProfileSettings = true; AnalyticsService.track("Board.profileSettings", opensScreen: true)
                     } label: {
                         Image(systemName: "person.crop.circle")
                             .font(.title3)
@@ -256,7 +256,7 @@ struct BoardView: View {
             }
             
             Button {
-                showAddFriend = true
+                showAddFriend = true; AnalyticsService.track("Board.addFriend", opensScreen: true)
             } label: {
                 HStack {
                     Image(systemName: "person.badge.plus")
@@ -277,11 +277,11 @@ struct BoardView: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(EmberColors.lightPlum)
         )
-        .sheet(isPresented: $showAddFriend) {
+        .sheet(isPresented: $showAddFriend, onDismiss: { AnalyticsService.endScreen("Board.addFriend") }) {
             AddFriendView()
                 .environmentObject(friendsManager)
         }
-        .sheet(isPresented: $showProfileSettings) {
+        .sheet(isPresented: $showProfileSettings, onDismiss: { AnalyticsService.endScreen("Board.profileSettings") }) {
             ProfileSettingsView(isPresented: $showProfileSettings)
                 .environmentObject(friendsManager)
                 .environmentObject(characterManager)
@@ -433,6 +433,7 @@ struct BoardView: View {
                         buildName: entry.buildName,
                         companionSpecies: entry.companionSpecies,
                         onChallenge: {
+                            AnalyticsService.track("Board.challenge")
                             Task {
                                 let sent = await friendsManager.sendChallenge(to: entry.id)
                                 if sent {

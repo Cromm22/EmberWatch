@@ -84,6 +84,7 @@
 		CHARMGR00000000000000002 /* CharacterManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHARMGR00000000000000001 /* CharacterManager.swift */; };
 		BLDPKR000000000000000002 /* BuildPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BLDPKR000000000000000001 /* BuildPickerView.swift */; };
 		HERODT000000000000000002 /* HeroDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = HERODT000000000000000001 /* HeroDetailView.swift */; };
+		ANALYT000000000000000002 /* AnalyticsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ANALYT000000000000000001 /* AnalyticsViews.swift */; };
 		MEALSH000000000000000002 /* MealSharingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = MEALSH000000000000000001 /* MealSharingViews.swift */; };
 		CHARSHT00000000000000002 /* CharacterSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHARSHT00000000000000001 /* CharacterSheetView.swift */; };
 		COMPSPEC0000000000000002 /* CompanionSpecies.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPSPEC0000000000000001 /* CompanionSpecies.swift */; };
@@ -183,6 +184,7 @@
 		CHARMGR00000000000000001 /* CharacterManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterManager.swift; sourceTree = "<group>"; };
 		BLDPKR000000000000000001 /* BuildPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildPickerView.swift; sourceTree = "<group>"; };
 		HERODT000000000000000001 /* HeroDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroDetailView.swift; sourceTree = "<group>"; };
+		ANALYT000000000000000001 /* AnalyticsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsViews.swift; sourceTree = "<group>"; };
 		MEALSH000000000000000001 /* MealSharingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSharingViews.swift; sourceTree = "<group>"; };
 		CHARSHT00000000000000001 /* CharacterSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSheetView.swift; sourceTree = "<group>"; };
 		COMPSPEC0000000000000001 /* CompanionSpecies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSpecies.swift; sourceTree = "<group>"; };
@@ -306,6 +308,7 @@
 				G0AL5V13W000000000000001 /* GoalsView.swift */,
 				BLDPKR000000000000000001 /* BuildPickerView.swift */,
 				HERODT000000000000000001 /* HeroDetailView.swift */,
+				ANALYT000000000000000001 /* AnalyticsViews.swift */,
 				MEALSH000000000000000001 /* MealSharingViews.swift */,
 				CHARSHT00000000000000001 /* CharacterSheetView.swift */,
 				COMPAV000000000000000001 /* CompanionAvatarView.swift */,
@@ -504,6 +507,7 @@
 				CHARMGR00000000000000002 /* CharacterManager.swift in Sources */,
 				BLDPKR000000000000000002 /* BuildPickerView.swift in Sources */,
 				HERODT000000000000000002 /* HeroDetailView.swift in Sources */,
+				ANALYT000000000000000002 /* AnalyticsViews.swift in Sources */,
 				MEALSH000000000000000002 /* MealSharingViews.swift in Sources */,
 				CHARSHT00000000000000002 /* CharacterSheetView.swift in Sources */,
 				COMPSPEC0000000000000002 /* CompanionSpecies.swift in Sources */,

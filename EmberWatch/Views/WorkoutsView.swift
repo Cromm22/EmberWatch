@@ -159,7 +159,7 @@ struct WorkoutsView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
-                        showingHealthConnect = true
+                        showingHealthConnect = true; AnalyticsService.track("Workouts.healthConnect", opensScreen: true)
                     } label: {
                         Image(systemName: healthKitManager.authorizationStatus == .authorized
                               ? "heart.circle.fill"
@@ -210,7 +210,7 @@ struct WorkoutsView: View {
                         .environmentObject(healthKitManager)
                 }
             }
-            .sheet(isPresented: $showingHealthConnect) {
+            .sheet(isPresented: $showingHealthConnect, onDismiss: { AnalyticsService.endScreen("Workouts.healthConnect") }) {
                 HealthConnectView(showsDismissButton: true)
                     .environmentObject(healthKitManager)
             }
@@ -727,13 +727,13 @@ struct WorkoutsView: View {
                 .padding(.top, 4)
                 
                 Button("Apple Health details") {
-                    showingHealthConnect = true
+                    showingHealthConnect = true; AnalyticsService.track("Workouts.healthConnect", opensScreen: true)
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(EmberColors.ember)
             } else {
                 Button("Not seeing Apple Watch data?") {
-                    showingHealthConnect = true
+                    showingHealthConnect = true; AnalyticsService.track("Workouts.healthConnect", opensScreen: true)
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(EmberColors.ember)
