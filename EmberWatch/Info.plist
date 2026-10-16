@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>QuestFit</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -34,9 +34,9 @@
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Ember reads your Apple Watch workouts, active energy (Move), and exercise minutes from Apple Health so they show up on the Workout tab and in your remaining calories.</string>
+	<string>QuestFit reads your Apple Watch workouts, active energy (Move), and exercise minutes from Apple Health so they show up on the Workout tab and in your remaining calories.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Ember needs permission to update your health data.</string>
+	<string>QuestFit needs permission to update your health data.</string>
 	<key>EMBER_FEEDBACK_WEBHOOK_URL</key>
 	<string></string>
 	<key>FATSECRET_CLIENT_ID</key>
@@ -44,12 +44,12 @@
 	<key>FATSECRET_CLIENT_SECRET</key>
 	<string></string>
 	<key>NSCameraUsageDescription</key>
-	<string>Ember needs camera access to scan food barcodes and photograph meals so we can estimate nutrition.</string>
+	<string>QuestFit needs camera access to scan food barcodes and photograph meals so we can estimate nutrition.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Ember needs access to your contacts to help you add friends who are already using the app.</string>
+	<string>QuestFit needs access to your contacts to help you add friends who are already using the app.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Ember uses the microphone so you can log food, workouts, and weight by speaking.</string>
+	<string>QuestFit uses the microphone so you can log food, workouts, and weight by speaking.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Ember uses speech recognition to turn what you say into food searches, workouts, and weight entries.</string>
+	<string>QuestFit uses speech recognition to turn what you say into food searches, workouts, and weight entries.</string>
 </dict>
 </plist>

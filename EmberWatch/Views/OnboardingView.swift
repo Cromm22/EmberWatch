@@ -385,7 +385,7 @@ struct OnboardingView: View {
                 .foregroundColor(EmberColors.cream)
                 .multilineTextAlignment(.center)
             
-            Text("Ember reads workouts and Move calories from Apple Health. After a reinstall you’ll be asked again — allow Workouts, Active Energy, and Exercise Minutes so Watch activity shows up.")
+            Text("QuestFit reads workouts and Move calories from Apple Health. After a reinstall you’ll be asked again — allow Workouts, Active Energy, and Exercise Minutes so Watch activity shows up.")
                 .font(.body)
                 .foregroundColor(EmberColors.cream.opacity(0.75))
                 .multilineTextAlignment(.center)

@@ -162,7 +162,7 @@ struct ShareView: View {
         
         if let image = renderer.uiImage {
             let activityVC = UIActivityViewController(
-                activityItems: [image, "Check out my Ember progress! 🔥"],
+                activityItems: [image, "Check out my QuestFit progress! 🔥"],
                 applicationActivities: nil
             )
             
@@ -243,7 +243,7 @@ struct ShareCard: View {
                 Image(systemName: "flame.fill")
                     .foregroundColor(EmberColors.ember)
                 
-                Text("Ember")
+                Text("QuestFit")
                     .font(.headline)
                     .foregroundColor(EmberColors.cream)
             }

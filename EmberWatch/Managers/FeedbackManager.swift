@@ -672,7 +672,7 @@ final class FeedbackManager: ObservableObject {
         let payload: [String: String] = [
             "text": entry.text,
             "createdAt": formatter.string(from: entry.createdAt),
-            "source": "EmberWatch"
+            "source": "QuestFit"
         ]
         
         do {

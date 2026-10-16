@@ -234,7 +234,7 @@ struct BoardView: View {
     }
     
     private func shareCode() {
-        let message = "Add me on Ember! My friend code is \(friendsManager.myFriendCode)"
+        let message = "Add me on QuestFit! My friend code is \(friendsManager.myFriendCode)"
         let activityVC = UIActivityViewController(
             activityItems: [message],
             applicationActivities: nil
