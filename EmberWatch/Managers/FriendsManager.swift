@@ -500,8 +500,9 @@ final class FriendsManager: ObservableObject {
         let realName = (UserDefaults.standard.string(forKey: Self.realNameKey) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let avatar = avatarId ?? UserDefaults.standard.string(forKey: "selectedAvatarId") ?? "classic"
-        let xp = totalXP ?? 0
-        let lvl = level ?? 1
+        // nil = progress not known by this caller; never default over saved values.
+        let xpArg = totalXP
+        let lvlArg = level
         let buildRaw = build ?? UserDefaults.standard.string(forKey: "characterManager.build")
         let companionRaw = companion ?? UserDefaults.standard.string(forKey: "companionManager.species")
         
@@ -525,6 +526,15 @@ final class FriendsManager: ObservableObject {
             
             record["displayName"] = displayName as CKRecordValue
             record["avatarId"] = avatar as CKRecordValue
+            let existingXP = record["totalXP"] as? Int ?? 0
+            let existingLevel = record["level"] as? Int ?? 1
+            var xp = xpArg ?? existingXP
+            var lvl = lvlArg ?? existingLevel
+            // Guard: a fresh/defaults value (Lv1, 0 XP) must not overwrite higher saved progress.
+            if xp == 0 && lvl <= 1 && (existingXP > 0 || existingLevel > 1) {
+                xp = existingXP
+                lvl = existingLevel
+            }
             record["totalXP"] = xp as CKRecordValue
             record["level"] = lvl as CKRecordValue
             record["weeklyXP"] = 0 as CKRecordValue  // Keep for backward compat, but unused
