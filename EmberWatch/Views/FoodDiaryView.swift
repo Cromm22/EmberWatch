@@ -395,9 +395,13 @@ struct FoodDiaryView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Copy yesterday's \(meal.rawValue)")
                 }
-                if !items.isEmpty {
+                do {
                     Button {
-                        mealToShare = meal
+                        if items.isEmpty {
+                            showCopyToast("Add food to this meal to share it")
+                        } else {
+                            mealToShare = meal
+                        }
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                             .font(.caption2)
