@@ -50,13 +50,11 @@ struct HomeView: View {
                 
                 ScrollView {
                     VStack(spacing: 20) {
-                        emberAvatarCard
+                        remainingCaloriesCard
                         
                         if healthKitManager.authorizationStatus != .authorized {
                             healthConnectBanner
                         }
-                        
-                        remainingCaloriesCard
                         
                         HomeQuickActionRow(
                             onLogFood: { selectedTab = 1 }, // Food diary tab
@@ -100,6 +98,7 @@ struct HomeView: View {
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: levelManager.levelUpBanner)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
