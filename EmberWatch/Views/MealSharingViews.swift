@@ -125,7 +125,7 @@ struct ShareMealSheet: View {
                         Text(friendsManager.cloudKitError ?? "iCloud is unavailable. Sign in to iCloud to share meals.")
                             .foregroundColor(.secondary)
                     } else if friends.isEmpty {
-                        Text("Add a friend with their invite code on the Friends screen, then share meals with them here.")
+                        Text("Add a friend to share meals. Use their invite code on the Friends screen.")
                             .foregroundColor(.secondary)
                     } else {
                         ForEach(friends) { friend in
