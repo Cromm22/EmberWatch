@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct FoodServingSheet: View {
+    @ObservedObject private var favorites = FavoritesStore.shared
     @Binding var isPresented: Bool
     let product: FoodProduct
     let onConfirm: (FoodEntry) -> Void
@@ -45,10 +46,15 @@ struct FoodServingSheet: View {
                 
                 if case .ready = loadingState {
                     ToolbarItem(placement: .navigationBarTrailing) {
-                        Button("Confirm") {
-                            confirmServing()
+                        HStack(spacing: 4) {
+                            FavoriteStarButton(isOn: favorites.isFavorite(currentProduct.name)) {
+                                favorites.toggle(makeEntry())
+                            }
+                            Button("Confirm") {
+                                confirmServing()
+                            }
+                            .foregroundColor(EmberColors.ember)
                         }
-                        .foregroundColor(EmberColors.ember)
                     }
                 }
             }
@@ -317,6 +323,11 @@ struct FoodServingSheet: View {
     }
     
     private func confirmServing() {
+        onConfirm(makeEntry())
+        isPresented = false
+    }
+
+    private func makeEntry() -> FoodEntry {
         let cupWeight = currentProduct.resolvedCupWeight
         let entry = FoodEntry(
             name: currentProduct.name,
@@ -338,9 +349,7 @@ struct FoodServingSheet: View {
             gramsPerCup: cupWeight.grams,
             gramsPerCupIsEstimated: cupWeight.isEstimated
         )
-        
-        onConfirm(entry)
-        isPresented = false
+        return entry
     }
     
     @MainActor

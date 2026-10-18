@@ -19,6 +19,7 @@ struct FoodDiaryView: View {
     @EnvironmentObject var friendsManager: FriendsManager
     @State private var mealToShare: MealType?
     @State private var openSharedMeal: IncomingSharedMeal?
+    @ObservedObject private var favorites = FavoritesStore.shared
     
     var remainingCalories: Double {
         calorieGoalManager.calculateRemainingCalories(
@@ -97,6 +98,27 @@ struct FoodDiaryView: View {
                         .listRowBackground(Color.clear)
                     }
                     
+                    if !favorites.favorites.isEmpty {
+                        Section {
+                            VStack(spacing: 8) {
+                                ForEach(favorites.favorites, id: \.self) { item in
+                                    FavoriteFoodRow(item: item)
+                                        .environmentObject(foodDataManager)
+                                        .environmentObject(emberTalkManager)
+                                }
+                            }
+                        } header: {
+                            Text("Favorites")
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                .foregroundColor(EmberColors.cream.opacity(0.85))
+                                .textCase(nil)
+                        }
+                        .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
+
                     ForEach(MealType.allCases) { meal in
                         mealTypeSection(for: meal)
                     }
@@ -354,6 +376,23 @@ struct FoodDiaryView: View {
                             Label("Delete", systemImage: "trash")
                         }
                         .tint(Color(red: 0.86, green: 0.22, blue: 0.27))
+                    }
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button {
+                            FavoritesStore.shared.toggle(entry)
+                        } label: {
+                            Label(favorites.isFavorite(entry.name) ? "Unfavorite" : "Favorite",
+                                  systemImage: favorites.isFavorite(entry.name) ? "star.slash" : "star.fill")
+                        }
+                        .tint(EmberColors.gold)
+                    }
+                    .contextMenu {
+                        Button {
+                            FavoritesStore.shared.toggle(entry)
+                        } label: {
+                            Label(favorites.isFavorite(entry.name) ? "Remove from Favorites" : "Add to Favorites",
+                                  systemImage: favorites.isFavorite(entry.name) ? "star.slash" : "star")
+                        }
                     }
                 }
             }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct FoodSearchView: View {
+    @ObservedObject private var favorites = FavoritesStore.shared
     @Binding var isPresented: Bool
     @EnvironmentObject var foodDataManager: FoodDataManager
     @EnvironmentObject var emberTalkManager: EmberTalkManager
@@ -204,12 +205,17 @@ struct FoodSearchView: View {
             ScrollView {
                 LazyVStack(spacing: 10) {
                     ForEach(results) { product in
-                        Button {
-                            selectedProduct = product
-                        } label: {
-                            FoodSearchResultRow(product: product)
+                        HStack(spacing: 4) {
+                            Button {
+                                selectedProduct = product
+                            } label: {
+                                FoodSearchResultRow(product: product)
+                            }
+                            .buttonStyle(.plain)
+                            FavoriteStarButton(isOn: favorites.isFavorite(product.name)) {
+                                favorites.toggle(FavoritesStore.entry(from: product))
+                            }
                         }
-                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 16)
