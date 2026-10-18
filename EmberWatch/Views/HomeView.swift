@@ -552,6 +552,8 @@ struct HomeView: View {
 
                 Text("Weight")
                     .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                     .foregroundColor(EmberColors.cream)
 
                 Spacer(minLength: 8)
@@ -560,6 +562,8 @@ struct HomeView: View {
                     HStack(spacing: 6) {
                         Text("View History")
                             .font(.system(size: 13, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                         Image(systemName: "person.fill")
                             .font(.system(size: 11, weight: .semibold))
                         Image(systemName: "chevron.right")
@@ -714,6 +718,8 @@ struct HomeView: View {
                 
                 Text("Stay Hydrated")
                     .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                     .foregroundColor(EmberColors.cream)
                 
                 Spacer(minLength: 8)
@@ -723,6 +729,7 @@ struct HomeView: View {
                     .fontWeight(.semibold)
                     .foregroundColor(EmberColors.cream)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             
             Text("\(waterManager.totalMl) mL")
@@ -770,6 +777,8 @@ struct HomeView: View {
     private var dailySummaryCard: some View {
         VStack(spacing: 12) {
             Text("Today's Summary")
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .font(.headline)
                 .foregroundColor(EmberColors.cream)
                 .frame(maxWidth: .infinity, alignment: .leading)

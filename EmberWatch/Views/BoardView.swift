@@ -208,11 +208,15 @@ struct BoardView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("My Friend Code")
                         .font(.caption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .foregroundColor(EmberColors.cream.opacity(0.7))
                     
                     Text(friendsManager.myFriendCode)
                         .font(.system(size: 28, weight: .bold, design: .monospaced))
                         .foregroundColor(EmberColors.ember)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
                 
                 Spacer()
@@ -335,6 +339,8 @@ struct BoardView: View {
                         Text("\(challenge.fromName) challenged you!")
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(EmberColors.cream)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                         Text(timeAgo(challenge.date))
                             .font(.caption)
                             .foregroundColor(EmberColors.cream.opacity(0.6))
@@ -353,6 +359,8 @@ struct BoardView: View {
                     } label: {
                         Text("Accept")
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .fixedSize()
                             .foregroundColor(EmberColors.ink)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)

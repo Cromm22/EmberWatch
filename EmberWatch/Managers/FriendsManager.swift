@@ -247,6 +247,7 @@ final class FriendsManager: ObservableObject {
                 await publishMyProfile()
                 await fetchFriends()
                 await fetchIncomingMeals()
+                await cleanupMyStaleChallenges()
                 if let publicDB {
                     await AnalyticsService.shared.configure(container: container, database: publicDB)
                 }
@@ -659,6 +660,10 @@ final class FriendsManager: ObservableObject {
                 guard let record = try? result.get() else { continue }
                 guard let fromCode = record["challengerCode"] as? String else { continue }
                 let date = record["createdAt"] as? Date ?? Date()
+                // Hide accepted/dismissed and stale (older than 7 days) challenges.
+                if handledChallengeIds.contains(recordID.recordName) || date < Date().addingTimeInterval(-Self.challengeMaxAge) {
+                    continue
+                }
                 
                 // Look up challenger's name
                 let namePredicate = NSPredicate(format: "friendCode == %@", fromCode)
@@ -672,7 +677,11 @@ final class FriendsManager: ObservableObject {
                 challenges.append((recordID, fromCode, name, date))
             }
             
+            // One card per challenger (newest), so repeats don't pile up.
+            var seen = Set<String>()
             return challenges
+                .sorted { $0.3 > $1.3 }
+                .filter { seen.insert($0.1).inserted }
         } catch {
             print("FriendsManager: Failed to fetch challenges: \(error)")
             return []
@@ -681,8 +690,10 @@ final class FriendsManager: ObservableObject {
     
     /// Accept a challenge (marks it completed)
     func acceptChallenge(_ challengeId: CKRecord.ID) async -> Bool {
+        // Hide locally right away: only the challenger can edit the record in the public DB.
+        markChallengeHandled(challengeId.recordName)
         guard isCloudKitAvailable, let publicDB else {
-            return false
+            return true
         }
         
         do {
@@ -693,8 +704,8 @@ final class FriendsManager: ObservableObject {
             print("FriendsManager: Challenge accepted")
             return true
         } catch {
-            print("FriendsManager: Failed to accept challenge: \(error)")
-            return false
+            print("FriendsManager: Failed to accept challenge on server (hidden locally): \(error)")
+            return true
         }
     }
     
@@ -744,6 +755,47 @@ enum FriendError: LocalizedError {
             return "Network error. Try again."
         case .icloudUnavailable:
             return "iCloud unavailable"
+        }
+    }
+}
+
+// MARK: - Challenge housekeeping
+
+extension FriendsManager {
+    static let challengeMaxAge: TimeInterval = 7 * 24 * 3600
+    private static let handledChallengesKey = "friendsManager.handledChallenges"
+
+    var handledChallengeIds: Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: Self.handledChallengesKey) ?? [])
+    }
+
+    func markChallengeHandled(_ recordName: String) {
+        var ids = handledChallengeIds
+        ids.insert(recordName)
+        UserDefaults.standard.set(Array(ids), forKey: Self.handledChallengesKey)
+    }
+
+    /// Deletes pending Challenge records *I created* that are older than 7 days.
+    /// Only the creator can delete in the public DB; failures are ignored.
+    func cleanupMyStaleChallenges() async {
+        guard isCloudKitAvailable, let publicDB, let myID = myRecordID else { return }
+        let ref = CKRecord.Reference(recordID: myID, action: .none)
+        let query = CKQuery(recordType: "Challenge", predicate: NSPredicate(format: "challenger == %@", ref))
+        do {
+            let (results, _) = try await publicDB.records(matching: query, desiredKeys: ["createdAt", "status"], resultsLimit: 200)
+            let cutoff = Date().addingTimeInterval(-Self.challengeMaxAge)
+            let stale = results.compactMap { id, r -> CKRecord.ID? in
+                guard let rec = try? r.get() else { return nil }
+                let created = rec["createdAt"] as? Date ?? rec.creationDate ?? Date()
+                let status = rec["status"] as? String ?? "pending"
+                return (status == "pending" && created < cutoff) ? id : nil
+            }
+            guard !stale.isEmpty else { return }
+            let (_, deleteResults) = try await publicDB.modifyRecords(saving: [], deleting: stale)
+            let deleted = deleteResults.values.filter { (try? $0.get()) != nil }.count
+            print("FriendsManager: deleted \(deleted) of \(stale.count) stale challenges I sent")
+        } catch {
+            print("FriendsManager: stale challenge cleanup skipped: \(error)")
         }
     }
 }
