@@ -367,22 +367,44 @@ struct FoodDiaryView: View {
                     .fontWeight(.semibold)
                     .foregroundColor(EmberColors.cream)
                     .textCase(nil)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .layoutPriority(2)
                 Spacer()
                 if !items.isEmpty {
                     Text("\(Int(items.reduce(0) { $0 + $1.calories })) cal")
                         .font(.caption)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .layoutPriority(1)
                         .foregroundColor(EmberColors.cream.opacity(0.55))
                 }
                 if meal != .snack {
                     Button {
                         copyMealFromYesterday(meal)
                     } label: {
-                        HStack(spacing: 4) {
+                        // Full label on wide screens; shorter or icon-only when tight.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "doc.on.doc")
+                                    .font(.caption2)
+                                Text("Copy Yesterday")
+                                    .font(.caption2)
+                                    .fontWeight(.medium)
+                                    .lineLimit(1)
+                                    .fixedSize()
+                            }
+                            HStack(spacing: 4) {
+                                Image(systemName: "doc.on.doc")
+                                    .font(.caption2)
+                                Text("Copy")
+                                    .font(.caption2)
+                                    .fontWeight(.medium)
+                                    .lineLimit(1)
+                                    .fixedSize()
+                            }
                             Image(systemName: "doc.on.doc")
                                 .font(.caption2)
-                            Text("Copy Yesterday")
-                                .font(.caption2)
-                                .fontWeight(.medium)
                         }
                         .foregroundColor(EmberColors.ember)
                         .padding(.horizontal, 8)
