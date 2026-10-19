@@ -14,6 +14,9 @@ struct ProfileSettingsView: View {
     @State private var emailInput: String = ""
     @ObservedObject private var analytics = AnalyticsService.shared
     @State private var showingAnalytics = false
+    @AppStorage(CompanionSettings.morningEnabled) private var morningGreeting = true
+    @AppStorage(CompanionSettings.proactiveEnabled) private var proactiveMessages = true
+    @AppStorage(CompanionSettings.frequency) private var messageFrequency = 1
     @AppStorage("profile.realName") private var savedRealName: String = ""
     @State private var realNameInput: String = ""
     @State private var phoneInput: String = ""
@@ -47,6 +50,27 @@ struct ProfileSettingsView: View {
                         }
                         .padding(.top, 12)
                         
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Check-ins")
+                                .font(.headline)
+                                .foregroundColor(EmberColors.cream)
+                            Toggle("Morning greeting", isOn: $morningGreeting)
+                            Toggle("Messages after logging", isOn: $proactiveMessages)
+                            if proactiveMessages {
+                                Picker("How often", selection: $messageFrequency) {
+                                    Text("Fewer").tag(0)
+                                    Text("Normal").tag(1)
+                                    Text("More").tag(2)
+                                }
+                                .pickerStyle(.segmented)
+                            }
+                        }
+                        .foregroundColor(EmberColors.cream)
+                        .tint(EmberColors.ember)
+                        .padding()
+                        .background(RoundedRectangle(cornerRadius: 12).fill(EmberColors.lightPlum))
+                        .padding(.horizontal)
+
                         if analytics.isAdmin {
                             Button {
                                 showingAnalytics = true

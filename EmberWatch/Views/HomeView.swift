@@ -50,6 +50,8 @@ struct HomeView: View {
                 
                 ScrollView {
                     VStack(spacing: 20) {
+                        MorningGreetingView()
+
                         remainingCaloriesCard
                         
                         if healthKitManager.authorizationStatus != .authorized {
