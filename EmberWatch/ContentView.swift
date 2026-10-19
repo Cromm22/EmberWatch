@@ -17,6 +17,7 @@ struct ContentView: View {
     @EnvironmentObject var companionManager: CompanionManager
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = 0
+    @ObservedObject private var companionCenter = CompanionCenter.shared
     private static let analyticsTabNames: [Int: String] = [0: "Home", 1: "Food", 2: "Workout", 3: "Quests", 4: "Share"]
     @State private var showingFeedback = false
     @State private var showFeedbackFAB = false
@@ -43,6 +44,37 @@ struct ContentView: View {
                 } else {
                     mainTabs
                 }
+            }
+        }
+        .overlay {
+            if avatarManager.hasCompletedOnboarding {
+                CompanionReactionOverlay(heroImage: characterManager.selectedBuild?.heroImageName ?? "EngineerHero")
+            }
+        }
+        .sheet(isPresented: $companionCenter.showCheckIn) {
+            CheckInView()
+                .environmentObject(foodDataManager)
+                .environmentObject(waterManager)
+                .environmentObject(calorieGoalManager)
+                .environmentObject(healthKitManager)
+                .environmentObject(characterManager)
+        }
+        .onChange(of: foodDataManager.todayFoodEntries.map(\.id)) { _, _ in
+            syncCompanionVoice()
+            companionCenter.foodChanged(foodDataManager.todayFoodEntries)
+        }
+        .onChange(of: waterManager.glassesLogged) { old, new in
+            syncCompanionVoice()
+            companionCenter.waterChanged(fromOz: Double(old) * WaterManager.ozPerGlass, toOz: Double(new) * WaterManager.ozPerGlass, goalOz: waterManager.goalOz)
+        }
+        .onChange(of: healthKitManager.workouts.map(\.id)) { _, _ in
+            syncCompanionVoice()
+            companionCenter.workoutsChanged(healthKitManager.workouts)
+        }
+        .onChange(of: levelManager.xpToast) { _, toast in
+            // Logging reactions replace the old XP toast for the same event.
+            if toast != nil, Date().timeIntervalSince(companionCenter.lastReactionAt) < 3 {
+                levelManager.xpToast = nil
             }
         }
         .overlay(alignment: .bottom) {
@@ -155,6 +187,11 @@ struct ContentView: View {
                 .environmentObject(avatarManager)
                 .environmentObject(levelManager)
         }
+    }
+
+    private func syncCompanionVoice() {
+        companionCenter.voice = CompanionVoice.from(characterManager.selectedBuild)
+        companionCenter.heroName = characterManager.selectedBuild.map { HeroNameStore.shared.name(for: $0) } ?? "Orbit"
     }
 
     private func publishProfile() {

@@ -84,6 +84,9 @@
 		CHARMGR00000000000000002 /* CharacterManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHARMGR00000000000000001 /* CharacterManager.swift */; };
 		BLDPKR000000000000000002 /* BuildPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BLDPKR000000000000000001 /* BuildPickerView.swift */; };
 		HERODT000000000000000002 /* HeroDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = HERODT000000000000000001 /* HeroDetailView.swift */; };
+		CMPENG000000000000000002 /* CompanionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPENG000000000000000001 /* CompanionEngine.swift */; };
+		MRNGRT000000000000000002 /* MorningGreetingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MRNGRT000000000000000001 /* MorningGreetingView.swift */; };
+		CHKINV000000000000000002 /* CheckInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHKINV000000000000000001 /* CheckInView.swift */; };
 		FAVORT000000000000000002 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAVORT000000000000000001 /* FavoritesStore.swift */; };
 		ANALYT000000000000000002 /* AnalyticsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ANALYT000000000000000001 /* AnalyticsViews.swift */; };
 		MEALSH000000000000000002 /* MealSharingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = MEALSH000000000000000001 /* MealSharingViews.swift */; };
@@ -185,6 +188,9 @@
 		CHARMGR00000000000000001 /* CharacterManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterManager.swift; sourceTree = "<group>"; };
 		BLDPKR000000000000000001 /* BuildPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildPickerView.swift; sourceTree = "<group>"; };
 		HERODT000000000000000001 /* HeroDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroDetailView.swift; sourceTree = "<group>"; };
+		CMPENG000000000000000001 /* CompanionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionEngine.swift; sourceTree = "<group>"; };
+		MRNGRT000000000000000001 /* MorningGreetingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorningGreetingView.swift; sourceTree = "<group>"; };
+		CHKINV000000000000000001 /* CheckInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInView.swift; sourceTree = "<group>"; };
 		FAVORT000000000000000001 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		ANALYT000000000000000001 /* AnalyticsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsViews.swift; sourceTree = "<group>"; };
 		MEALSH000000000000000001 /* MealSharingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSharingViews.swift; sourceTree = "<group>"; };
@@ -310,6 +316,9 @@
 				G0AL5V13W000000000000001 /* GoalsView.swift */,
 				BLDPKR000000000000000001 /* BuildPickerView.swift */,
 				HERODT000000000000000001 /* HeroDetailView.swift */,
+				CMPENG000000000000000001 /* CompanionEngine.swift */,
+				MRNGRT000000000000000001 /* MorningGreetingView.swift */,
+				CHKINV000000000000000001 /* CheckInView.swift */,
 				FAVORT000000000000000001 /* FavoritesStore.swift */,
 				ANALYT000000000000000001 /* AnalyticsViews.swift */,
 				MEALSH000000000000000001 /* MealSharingViews.swift */,
@@ -510,6 +519,9 @@
 				CHARMGR00000000000000002 /* CharacterManager.swift in Sources */,
 				BLDPKR000000000000000002 /* BuildPickerView.swift in Sources */,
 				HERODT000000000000000002 /* HeroDetailView.swift in Sources */,
+				CMPENG000000000000000002 /* CompanionEngine.swift in Sources */,
+				MRNGRT000000000000000002 /* MorningGreetingView.swift in Sources */,
+				CHKINV000000000000000002 /* CheckInView.swift in Sources */,
 				FAVORT000000000000000002 /* FavoritesStore.swift in Sources */,
 				ANALYT000000000000000002 /* AnalyticsViews.swift in Sources */,
 				MEALSH000000000000000002 /* MealSharingViews.swift in Sources */,
