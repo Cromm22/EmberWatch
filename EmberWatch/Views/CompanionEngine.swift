@@ -366,7 +366,7 @@ struct CompanionReactionOverlay: View {
                     .background(Circle().fill(EmberColors.ember.opacity(0.12)))
                 Text(msg.text)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundColor(EmberColors.ink)
+                    .foregroundColor(.black)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -394,11 +394,11 @@ struct CompanionReactionOverlay: View {
                 .foregroundColor(EmberColors.ember)
             Text(msg.text)
                 .font(.headline)
-                .foregroundColor(EmberColors.ink)
+                .foregroundColor(.black)
                 .multilineTextAlignment(.center)
             HStack(spacing: 12) {
                 Button("Skip") { center.dismiss() }
-                    .foregroundColor(EmberColors.ink.opacity(0.6))
+                    .foregroundColor(Color.black.opacity(0.6))
                 Button("Check In") {
                     AnalyticsService.track("Companion.bubbleTap")
                     center.openCheckIn(context: msg.text)
