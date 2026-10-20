@@ -125,7 +125,7 @@ struct CheckInView: View {
             }
             Text(m.text)
                 .font(.subheadline)
-                .foregroundColor(m.fromUser ? .white : EmberColors.ink)
+                .foregroundColor(m.fromUser ? .white : .black)
                 .padding(10)
                 .background(RoundedRectangle(cornerRadius: 14).fill(m.fromUser ? EmberColors.ember : Color(red: 0.93, green: 0.96, blue: 1.0)))
                 .fixedSize(horizontal: false, vertical: true)
