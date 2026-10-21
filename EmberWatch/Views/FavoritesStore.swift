@@ -87,9 +87,9 @@ struct FavoriteStarButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: isOn ? "star.fill" : "star")
-                .font(.body)
-                .foregroundColor(isOn ? EmberColors.gold : EmberColors.cream.opacity(0.5))
-                .frame(width: 32, height: 32)
+                .font(.title3.weight(.semibold))
+                .foregroundColor(isOn ? EmberColors.gold : EmberColors.ember)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -153,5 +153,33 @@ struct FavoriteFoodRow: View {
             }
         }
         .accessibilityLabel("Add favorite \(item.name), \(Int(item.calories)) calories")
+    }
+}
+
+/// Prominent labeled toggle used inside food sheets so favoriting is obvious.
+struct FavoriteToggleCapsule: View {
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: isOn ? "star.fill" : "star")
+                    .font(.headline)
+                    .foregroundColor(isOn ? EmberColors.gold : EmberColors.ember)
+                Text(isOn ? "In Favorites" : "Add to Favorites")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(EmberColors.cream)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(Capsule().fill(EmberColors.lightPlum))
+            .overlay(Capsule().stroke((isOn ? EmberColors.gold : EmberColors.ember).opacity(0.6), lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isOn ? "Remove from favorites" : "Add to favorites")
     }
 }
