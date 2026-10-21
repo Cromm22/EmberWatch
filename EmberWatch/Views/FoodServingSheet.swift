@@ -31,6 +31,17 @@ struct FoodServingSheet: View {
                 
                 contentView
             }
+            .safeAreaInset(edge: .top) {
+                if case .ready = loadingState {
+                    FavoriteToggleCapsule(isOn: favorites.isFavorite(currentProduct.name)) {
+                        favorites.toggle(makeEntry())
+                    }
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity)
+                    .background(EmberColors.dusk)
+                }
+            }
             .navigationTitle("Confirm Serving")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
@@ -46,15 +57,10 @@ struct FoodServingSheet: View {
                 
                 if case .ready = loadingState {
                     ToolbarItem(placement: .navigationBarTrailing) {
-                        HStack(spacing: 4) {
-                            FavoriteStarButton(isOn: favorites.isFavorite(currentProduct.name)) {
-                                favorites.toggle(makeEntry())
-                            }
-                            Button("Confirm") {
-                                confirmServing()
-                            }
-                            .foregroundColor(EmberColors.ember)
+                        Button("Confirm") {
+                            confirmServing()
                         }
+                        .foregroundColor(EmberColors.ember)
                     }
                 }
             }

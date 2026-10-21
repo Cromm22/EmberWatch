@@ -393,6 +393,17 @@ struct FoodDiaryView: View {
                             Label(favorites.isFavorite(entry.name) ? "Remove from Favorites" : "Add to Favorites",
                                   systemImage: favorites.isFavorite(entry.name) ? "star.slash" : "star")
                         }
+                        Menu {
+                            ForEach(MealType.allCases.filter { $0.rawValue != entry.resolvedMealType }) { target in
+                                Button(target.sectionTitle) {
+                                    entry.mealType = target.rawValue
+                                    foodDataManager.updateFoodEntry(entry)
+                                    AnalyticsService.track("FoodDiary.moveMeal")
+                                }
+                            }
+                        } label: {
+                            Label("Move to", systemImage: "arrow.left.arrow.right")
+                        }
                     }
                 }
             }
@@ -635,6 +646,8 @@ struct RecentFoodRow: View {
 
 struct EditServingsView: View {
     let entry: FoodEntry
+    @State private var favoriteTick = false
+    @ObservedObject private var favoritesStore = FavoritesStore.shared
     @Binding var isPresentedEntry: FoodEntry?
     @EnvironmentObject var foodDataManager: FoodDataManager
     
@@ -664,6 +677,31 @@ struct EditServingsView: View {
                 
                 ScrollView {
                     VStack(spacing: 24) {
+                        FavoriteToggleCapsule(isOn: FavoritesStore.shared.isFavorite(entry.name)) {
+                            FavoritesStore.shared.toggle(entry)
+                            favoriteTick.toggle()
+                        }
+                        .id(favoriteTick)
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Move to")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundColor(EmberColors.cream.opacity(0.8))
+                            Picker("Meal", selection: Binding(
+                                get: { MealType(rawValue: entry.resolvedMealType) ?? .snack },
+                                set: { newMeal in
+                                    guard newMeal.rawValue != entry.resolvedMealType else { return }
+                                    entry.mealType = newMeal.rawValue
+                                    foodDataManager.updateFoodEntry(entry)
+                                    AnalyticsService.track("FoodDiary.moveMeal")
+                                    favoriteTick.toggle()
+                                }
+                            )) {
+                                ForEach(MealType.allCases) { Text($0.sectionTitle).tag($0) }
+                            }
+                            .pickerStyle(.segmented)
+                        }
+                        .padding(.horizontal)
                         headerCard
                         nutritionCard
                         FoodAmountPickerView(
