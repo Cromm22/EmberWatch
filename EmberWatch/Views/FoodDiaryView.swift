@@ -100,12 +100,20 @@ struct FoodDiaryView: View {
                     
                     if !favorites.favorites.isEmpty {
                         Section {
-                            VStack(spacing: 8) {
-                                ForEach(favorites.favorites, id: \.self) { item in
-                                    FavoriteFoodRow(item: item)
-                                        .environmentObject(foodDataManager)
-                                        .environmentObject(emberTalkManager)
-                                }
+                            ForEach(favorites.favorites, id: \.self) { item in
+                                FavoriteFoodRow(item: item)
+                                    .environmentObject(foodDataManager)
+                                    .environmentObject(emberTalkManager)
+                                    .padding(.vertical, 2)
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                        Button(role: .destructive) {
+                                            favorites.remove(item)
+                                            AnalyticsService.track("FoodDiary.favoriteRemoveSwipe")
+                                        } label: {
+                                            Label("Remove", systemImage: "star.slash")
+                                        }
+                                        .tint(.red)
+                                    }
                             }
                         } header: {
                             Text("Favorites")
