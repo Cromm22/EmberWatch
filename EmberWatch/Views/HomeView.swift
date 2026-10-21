@@ -559,29 +559,6 @@ struct HomeView: View {
                     .foregroundColor(EmberColors.cream)
 
                 Spacer(minLength: 8)
-
-                Button(action: { showingWeightSettings = true; AnalyticsService.track("Home.weightSettings", opensScreen: true) }) {
-                    HStack(spacing: 6) {
-                        Text("View History")
-                            .font(.system(size: 13, weight: .semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                        Image(systemName: "person.fill")
-                            .font(.system(size: 11, weight: .semibold))
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 10, weight: .bold))
-                    }
-                    .foregroundColor(EmberColors.cream.opacity(0.78))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(Color(hex: "#F3F4F6"))
-                    )
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("View weight history")
-                .accessibilityHint("Opens weight history and settings")
             }
 
             ViewThatFits(in: .horizontal) {
@@ -937,6 +914,8 @@ struct WeightSettingsView: View {
     @State private var draftStartingLb: Double?
     @State private var draftCurrentLb: Double?
     @State private var draftGoalLb: Double?
+    private enum PlainWeightField { case starting, goal }
+    @FocusState private var plainField: PlainWeightField?
     
     var body: some View {
         NavigationView {
@@ -961,13 +940,22 @@ struct WeightSettingsView: View {
                             Text("Starting weight")
                                 .font(.headline)
                                 .foregroundColor(EmberColors.cream)
-                            TextField("e.g. 182.4", text: $startingInput)
-                                .keyboardType(.decimalPad)
-                                .font(.system(size: 36, weight: .bold, design: .rounded))
-                                .foregroundColor(EmberColors.ember.opacity(0.85))
-                                .multilineTextAlignment(.center)
-                                .padding()
-                                .background(RoundedRectangle(cornerRadius: 16).fill(EmberColors.lightPlum))
+                            HStack(spacing: 8) {
+                                TextField("e.g. 182.4", text: $startingInput)
+                                    .keyboardType(.decimalPad)
+                                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                                    .foregroundColor(EmberColors.ember.opacity(0.85))
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize()
+                                    .focused($plainField, equals: .starting)
+                                Button { plainField = .starting } label: {
+                                    Image(systemName: "pencil")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundColor(EmberColors.cream.opacity(0.6))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Edit starting weight")
+                            }
                             Text(unit.label)
                                 .font(.subheadline)
                                 .foregroundColor(EmberColors.cream.opacity(0.7))
@@ -1004,13 +992,22 @@ struct WeightSettingsView: View {
                             Text("Goal weight")
                                 .font(.headline)
                                 .foregroundColor(EmberColors.cream)
-                            TextField("e.g. 165.0", text: $goalInput)
-                                .keyboardType(.decimalPad)
-                                .font(.system(size: 40, weight: .bold, design: .rounded))
-                                .foregroundColor(EmberColors.ember)
-                                .multilineTextAlignment(.center)
-                                .padding()
-                                .background(RoundedRectangle(cornerRadius: 16).fill(EmberColors.lightPlum))
+                            HStack(spacing: 8) {
+                                TextField("e.g. 165.0", text: $goalInput)
+                                    .keyboardType(.decimalPad)
+                                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                                    .foregroundColor(EmberColors.ember)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize()
+                                    .focused($plainField, equals: .goal)
+                                Button { plainField = .goal } label: {
+                                    Image(systemName: "pencil")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundColor(EmberColors.cream.opacity(0.6))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Edit goal weight")
+                            }
                             Text(unit.label)
                                 .font(.subheadline)
                                 .foregroundColor(EmberColors.cream.opacity(0.7))
