@@ -303,7 +303,7 @@ struct WeightProjectionChart: View {
         let y: PlottableValue<Double> = .value("Weight", point.displayWeight)
         return LineMark(x: x, y: y)
             .interpolationMethod(.linear)
-            .foregroundStyle(EmberColors.gold)
+            .foregroundStyle(WeightChartStyle.actualColor)
             .lineStyle(WeightChartStyle.actualStroke)
     }
     
@@ -311,7 +311,7 @@ struct WeightProjectionChart: View {
         let x: PlottableValue<Int> = .value("Day", point.dayNumber)
         let y: PlottableValue<Double> = .value("Weight", point.displayWeight)
         return PointMark(x: x, y: y)
-            .foregroundStyle(EmberColors.gold)
+            .foregroundStyle(WeightChartStyle.actualColor)
             .symbolSize(WeightChartStyle.pointSize)
     }
     
@@ -365,7 +365,7 @@ struct WeightProjectionChart: View {
     private var legendRow: some View {
         HStack(spacing: 16) {
             legendSwatch(color: EmberColors.ember, title: WeightChartStyle.projectedSeries)
-            legendSwatch(color: EmberColors.gold, title: WeightChartStyle.actualSeries)
+            legendSwatch(color: WeightChartStyle.actualColor, title: WeightChartStyle.actualSeries)
         }
     }
     
@@ -409,4 +409,10 @@ struct WeightProjectionChart: View {
         }
         return "\(pace). \(actualPoints.count) actual weigh-ins in this window."
     }
+}
+
+
+extension WeightChartStyle {
+    /// Actual weight line + dots: deep teal, high contrast vs. the orange projection line.
+    static let actualColor = Color(hex: "#1F9E94")
 }
