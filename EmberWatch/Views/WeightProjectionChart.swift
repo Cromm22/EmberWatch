@@ -413,6 +413,6 @@ struct WeightProjectionChart: View {
 
 
 extension WeightChartStyle {
-    /// Actual weight line + dots: deep teal, high contrast vs. the orange projection line.
-    static let actualColor = Color(hex: "#1F9E94")
+    /// Actual weight line, dots and legend swatch: green, high contrast vs. the orange projection line.
+    static let actualColor = Color(hex: "#2EAF5A")
 }
