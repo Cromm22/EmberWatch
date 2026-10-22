@@ -293,7 +293,9 @@ struct WeightProjectionChart: View {
     private func projectedLine(_ point: DataPoint) -> some ChartContent {
         let x: PlottableValue<Int> = .value("Day", point.dayNumber)
         let y: PlottableValue<Double> = .value("Weight", point.displayWeight)
-        return LineMark(x: x, y: y)
+        // Separate series so Swift Charts doesn't merge both lines and paint them with the first (orange, dashed) style.
+        let series: PlottableValue<String> = .value("Series", "Projected")
+        return LineMark(x: x, y: y, series: series)
             .foregroundStyle(EmberColors.ember)
             .lineStyle(WeightChartStyle.projectedStroke)
     }
@@ -301,7 +303,9 @@ struct WeightProjectionChart: View {
     private func actualLine(_ point: DataPoint) -> some ChartContent {
         let x: PlottableValue<Int> = .value("Day", point.dayNumber)
         let y: PlottableValue<Double> = .value("Weight", point.displayWeight)
-        return LineMark(x: x, y: y)
+        // Separate series so Swift Charts doesn't merge both lines and paint them with the first (orange, dashed) style.
+        let series: PlottableValue<String> = .value("Series", "Actual")
+        return LineMark(x: x, y: y, series: series)
             .interpolationMethod(.linear)
             .foregroundStyle(WeightChartStyle.actualColor)
             .lineStyle(WeightChartStyle.actualStroke)
