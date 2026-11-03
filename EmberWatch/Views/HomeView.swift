@@ -54,6 +54,8 @@ struct HomeView: View {
 
                         remainingCaloriesCard
                         
+                        quickStatsCard // Macros
+                        
                         if healthKitManager.authorizationStatus != .authorized {
                             healthConnectBanner
                         }
@@ -70,8 +72,6 @@ struct HomeView: View {
                         waterCard
                         
                         dailySummaryCard
-                        
-                        quickStatsCard
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
