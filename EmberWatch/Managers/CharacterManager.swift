@@ -45,7 +45,8 @@ final class CharacterManager: ObservableObject {
     init() {
         let defaults = UserDefaults.standard
         let storedBuild = defaults.string(forKey: Keys.build)
-        let parsedBuild = BuildKind.parse(storedBuild)
+        // Ember is the only hero: every stored build migrates to it (XP/level/stats kept).
+        let parsedBuild: BuildKind? = BuildKind.parse(storedBuild) == nil ? nil : .warrior
         self.selectedBuild = parsedBuild
         // Retired builds (engineer, dragon) migrate to their companion. XP,
         // level, and stats are untouched.
@@ -92,7 +93,7 @@ final class CharacterManager: ObservableObject {
 
     /// Changing build does not reset XP, level, or earned stats.
     func selectBuild(_ build: BuildKind) {
-        selectedBuild = build
+        selectedBuild = .warrior
         if let snapshot = lastSnapshot {
             applyEvaluation(snapshot)
         }

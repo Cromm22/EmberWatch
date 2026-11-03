@@ -54,9 +54,7 @@ struct BuildHeroPortrait: View {
 struct HeroSpineRig: Equatable {
     /// Heroes that are themselves the creature: no companion overlay, and a
     /// tap randomly flexes or celebrates.
-    static let standaloneHeroes: Set<String> = [
-        "EngineerHero", "DrakebornHero", "CompanionShadowcat", "CompanionGolem", "CompanionSpiritWolf"
-    ]
+    static let standaloneHeroes: Set<String> = ["EmberHero"]
 
     let atlas: String
     let skeleton: String
@@ -67,18 +65,8 @@ struct HeroSpineRig: Equatable {
     static func rig(for heroImageName: String) -> HeroSpineRig? {
         let rig: HeroSpineRig
         switch heroImageName {
-        case "TankHero":
-            rig = HeroSpineRig(atlas: "azure_guardian.atlas", skeleton: "azure_guardian.json", animation: "idle", greeting: "flex")
-        case "CompanionGolem":
-            rig = HeroSpineRig(atlas: "crystal_golem.atlas", skeleton: "crystal_golem.json", animation: "idle", greeting: "flex")
-        case "CompanionSpiritWolf":
-            rig = HeroSpineRig(atlas: "forest_fox.atlas", skeleton: "forest_fox.json", animation: "idle", greeting: "flex")
-        case "CompanionShadowcat":
-            rig = HeroSpineRig(atlas: "violet_cat.atlas", skeleton: "violet_cat.json", animation: "idle", greeting: "flex")
-        case "DrakebornHero":
-            rig = HeroSpineRig(atlas: "fire_dragon.atlas", skeleton: "fire_dragon.json", animation: "idle", greeting: "flex")
-        case "EngineerHero":
-            rig = HeroSpineRig(atlas: "robot_companion.atlas", skeleton: "robot_companion.json", animation: "idle", greeting: "celebrate")
+        case "EmberHero":
+            rig = HeroSpineRig(atlas: "ember.atlas", skeleton: "ember.json", animation: "idle", greeting: "flex")
         default:
             return nil
         }

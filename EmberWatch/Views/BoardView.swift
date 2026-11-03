@@ -152,7 +152,7 @@ struct BoardView: View {
                             Label("Hero & Stats", systemImage: "shield.lefthalf.filled")
                         }
                         Button { showLookAndShop = true; AnalyticsService.track("Board.lookAndShop", opensScreen: true) } label: {
-                            Label("Look & Shop", systemImage: "bag.fill")
+                            Label("Shop", systemImage: "bag.fill")
                         }
                     } label: {
                         Image(systemName: "shield.lefthalf.filled")

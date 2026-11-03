@@ -408,24 +408,6 @@ struct AvatarPickerView: View {
                         equipmentCTA
                             .padding(.horizontal, 16)
 
-                        shopSectionTitle("Basic hero skins")
-
-                        LazyVGrid(columns: columns, spacing: 16) {
-                            ForEach(AvatarStyle.presets) { style in
-                                let unlocked = sparksManager.isAvatarUnlocked(style.id)
-                                AvatarThumbnail(
-                                    style: style,
-                                    isSelected: avatarManager.selectedAvatarId == style.id,
-                                    isLocked: !unlocked,
-                                    price: SparksManager.avatarUnlockPrice,
-                                    species: companionManager.resolvedSpecies
-                                ) {
-                                    previewSubject = .avatar(style.id)
-                                }
-                            }
-                        }
-                        .padding(.horizontal, 16)
-
                         shopCatalogSection(title: "Profile backgrounds", items: ShopCatalog.backgrounds)
                             .padding(.horizontal, 16)
 
@@ -441,7 +423,7 @@ struct AvatarPickerView: View {
                         cosmeticsSection
                             .padding(.horizontal, 16)
 
-                        shopCatalogSection(title: "Premium skins", items: ShopCatalog.premium.filter { $0.id.hasPrefix("skin.") })
+                        EmptyView()
                             .padding(.horizontal, 16)
                             .padding(.bottom, 8)
                     }
@@ -529,7 +511,7 @@ struct AvatarPickerView: View {
 
     private var shopPreview: some View {
         HStack(spacing: 12) {
-            Image(companionManager.resolvedSpecies.artAssetName ?? "CompanionRobot")
+            Image(companionManager.resolvedSpecies.artAssetName ?? "EmberHero")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 110, height: 110)
@@ -825,7 +807,7 @@ struct AvatarPickerView: View {
                 Text("Get More Crystals")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(GalleryPalette.title)
-                Text("Unlock rare heroes and more!")
+                Text("Unlock themes, effects and more!")
                     .font(.caption)
                     .foregroundColor(GalleryPalette.subtitle)
                     .lineLimit(2)

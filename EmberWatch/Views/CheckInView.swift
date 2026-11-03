@@ -43,7 +43,7 @@ struct CheckInView: View {
 
     private var voice: CompanionVoice { CompanionVoice.from(characterManager.selectedBuild) }
     private var heroName: String { characterManager.selectedBuild.map { HeroNameStore.shared.name(for: $0) } ?? "Orbit" }
-    private var heroImage: String { characterManager.selectedBuild?.heroImageName ?? "EngineerHero" }
+    private var heroImage: String { characterManager.selectedBuild?.heroImageName ?? "EmberHero" }
 
     var body: some View {
         NavigationView {

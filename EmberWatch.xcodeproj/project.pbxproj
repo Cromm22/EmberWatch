@@ -7,24 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		BLDRGMBF0000000000000001 /* crystal_golem.json in Resources */ = {isa = PBXBuildFile; fileRef = BLDRGMFR0000000000000001 /* crystal_golem.json */; };
-		BLDRGMBF0000000000000002 /* crystal_golem.atlas in Resources */ = {isa = PBXBuildFile; fileRef = BLDRGMFR0000000000000002 /* crystal_golem.atlas */; };
-		BLDRGMBF0000000000000003 /* crystal_golem.png in Resources */ = {isa = PBXBuildFile; fileRef = BLDRGMFR0000000000000003 /* crystal_golem.png */; };
-		WLWFOXBF0000000000000001 /* forest_fox.json in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000001 /* forest_fox.json */; };
-		WLWFOXBF0000000000000002 /* forest_fox.atlas in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000002 /* forest_fox.atlas */; };
-		WLWFOXBF0000000000000003 /* forest_fox.png in Resources */ = {isa = PBXBuildFile; fileRef = WLWFOXFR0000000000000003 /* forest_fox.png */; };
-		NYXCATBF0000000000000001 /* violet_cat.json in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000001 /* violet_cat.json */; };
-		NYXCATBF0000000000000002 /* violet_cat.atlas in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000002 /* violet_cat.atlas */; };
-		NYXCATBF0000000000000003 /* violet_cat.png in Resources */ = {isa = PBXBuildFile; fileRef = NYXCATFR0000000000000003 /* violet_cat.png */; };
-		DRAGONBF0000000000000001 /* fire_dragon.json in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000001 /* fire_dragon.json */; };
-		DRAGONBF0000000000000002 /* fire_dragon.atlas in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000002 /* fire_dragon.atlas */; };
-		DRAGONBF0000000000000003 /* fire_dragon.png in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000003 /* fire_dragon.png */; };
-		ROBOTBF00000000000000001 /* robot_companion.json in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000001 /* robot_companion.json */; };
-		ROBOTBF00000000000000002 /* robot_companion.atlas in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000002 /* robot_companion.atlas */; };
-		ROBOTBF00000000000000003 /* robot_companion.png in Resources */ = {isa = PBXBuildFile; fileRef = ROBOTFR00000000000000003 /* robot_companion.png */; };
-		SPINEBF00000000000000001 /* azure_guardian.json in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000001 /* azure_guardian.json */; };
-		SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000002 /* azure_guardian.atlas */; };
-		SPINEBF00000000000000003 /* azure_guardian.png in Resources */ = {isa = PBXBuildFile; fileRef = SPINEFR00000000000000003 /* azure_guardian.png */; };
+		DRAGONBF0000000000000001 /* ember.json in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000001 /* ember.json */; };
+		DRAGONBF0000000000000002 /* ember.atlas in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000002 /* ember.atlas */; };
+		DRAGONBF0000000000000003 /* ember.png in Resources */ = {isa = PBXBuildFile; fileRef = DRAGONFR0000000000000003 /* ember.png */; };
 		SPINEBF00000000000000009 /* Spine in Frameworks */ = {isa = PBXBuildFile; productRef = SPINEPD00000000000000001 /* Spine */; };
 		SHMGR0000000000000000002 /* SearchHistoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHMGR0000000000000000001 /* SearchHistoryManager.swift */; };
 		S1P2A3R4K5S6M7A8N9A0B1 /* SparksManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = S1P2A3R4K5S6M7A8N9A0F1 /* SparksManager.swift */; };
@@ -109,24 +94,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		BLDRGMFR0000000000000001 /* crystal_golem.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = crystal_golem.json; sourceTree = "<group>"; };
-		BLDRGMFR0000000000000002 /* crystal_golem.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = crystal_golem.atlas; sourceTree = "<group>"; };
-		BLDRGMFR0000000000000003 /* crystal_golem.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = crystal_golem.png; sourceTree = "<group>"; };
-		WLWFOXFR0000000000000001 /* forest_fox.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = forest_fox.json; sourceTree = "<group>"; };
-		WLWFOXFR0000000000000002 /* forest_fox.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = forest_fox.atlas; sourceTree = "<group>"; };
-		WLWFOXFR0000000000000003 /* forest_fox.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = forest_fox.png; sourceTree = "<group>"; };
-		NYXCATFR0000000000000001 /* violet_cat.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = violet_cat.json; sourceTree = "<group>"; };
-		NYXCATFR0000000000000002 /* violet_cat.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = violet_cat.atlas; sourceTree = "<group>"; };
-		NYXCATFR0000000000000003 /* violet_cat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = violet_cat.png; sourceTree = "<group>"; };
-		DRAGONFR0000000000000001 /* fire_dragon.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fire_dragon.json; sourceTree = "<group>"; };
-		DRAGONFR0000000000000002 /* fire_dragon.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = fire_dragon.atlas; sourceTree = "<group>"; };
-		DRAGONFR0000000000000003 /* fire_dragon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = fire_dragon.png; sourceTree = "<group>"; };
-		ROBOTFR00000000000000001 /* robot_companion.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = robot_companion.json; sourceTree = "<group>"; };
-		ROBOTFR00000000000000002 /* robot_companion.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = robot_companion.atlas; sourceTree = "<group>"; };
-		ROBOTFR00000000000000003 /* robot_companion.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = robot_companion.png; sourceTree = "<group>"; };
-		SPINEFR00000000000000001 /* azure_guardian.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = azure_guardian.json; sourceTree = "<group>"; };
-		SPINEFR00000000000000002 /* azure_guardian.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = azure_guardian.atlas; sourceTree = "<group>"; };
-		SPINEFR00000000000000003 /* azure_guardian.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = azure_guardian.png; sourceTree = "<group>"; };
+		DRAGONFR0000000000000001 /* ember.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ember.json; sourceTree = "<group>"; };
+		DRAGONFR0000000000000002 /* ember.atlas */ = {isa = PBXFileReference; lastKnownFileType = text; path = ember.atlas; sourceTree = "<group>"; };
+		DRAGONFR0000000000000003 /* ember.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ember.png; sourceTree = "<group>"; };
 		SHMGR0000000000000000001 /* SearchHistoryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHistoryManager.swift; sourceTree = "<group>"; };
 		S1P2A3R4K5S6M7A8N9A0F1 /* SparksManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparksManager.swift; sourceTree = "<group>"; };
 		E5F60718293A4B5C6D7E8F90 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -228,24 +198,9 @@
 		SPINEGR00000000000000001 /* Spine */ = {
 			isa = PBXGroup;
 			children = (
-				SPINEFR00000000000000001 /* azure_guardian.json */,
-				SPINEFR00000000000000002 /* azure_guardian.atlas */,
-				SPINEFR00000000000000003 /* azure_guardian.png */,
-				BLDRGMFR0000000000000001 /* crystal_golem.json */,
-				BLDRGMFR0000000000000002 /* crystal_golem.atlas */,
-				BLDRGMFR0000000000000003 /* crystal_golem.png */,
-				WLWFOXFR0000000000000001 /* forest_fox.json */,
-				WLWFOXFR0000000000000002 /* forest_fox.atlas */,
-				WLWFOXFR0000000000000003 /* forest_fox.png */,
-				NYXCATFR0000000000000001 /* violet_cat.json */,
-				NYXCATFR0000000000000002 /* violet_cat.atlas */,
-				NYXCATFR0000000000000003 /* violet_cat.png */,
-				DRAGONFR0000000000000001 /* fire_dragon.json */,
-				DRAGONFR0000000000000002 /* fire_dragon.atlas */,
-				DRAGONFR0000000000000003 /* fire_dragon.png */,
-				ROBOTFR00000000000000001 /* robot_companion.json */,
-				ROBOTFR00000000000000002 /* robot_companion.atlas */,
-				ROBOTFR00000000000000003 /* robot_companion.png */,
+				DRAGONFR0000000000000001 /* ember.json */,
+				DRAGONFR0000000000000002 /* ember.atlas */,
+				DRAGONFR0000000000000003 /* ember.png */,
 			);
 			path = Spine;
 			sourceTree = "<group>";
@@ -461,24 +416,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				3A00000D0000000000000001 /* Assets.xcassets in Resources */,
-				SPINEBF00000000000000001 /* azure_guardian.json in Resources */,
-				SPINEBF00000000000000002 /* azure_guardian.atlas in Resources */,
-				SPINEBF00000000000000003 /* azure_guardian.png in Resources */,
-				BLDRGMBF0000000000000001 /* crystal_golem.json in Resources */,
-				BLDRGMBF0000000000000002 /* crystal_golem.atlas in Resources */,
-				BLDRGMBF0000000000000003 /* crystal_golem.png in Resources */,
-				WLWFOXBF0000000000000001 /* forest_fox.json in Resources */,
-				WLWFOXBF0000000000000002 /* forest_fox.atlas in Resources */,
-				WLWFOXBF0000000000000003 /* forest_fox.png in Resources */,
-				NYXCATBF0000000000000001 /* violet_cat.json in Resources */,
-				NYXCATBF0000000000000002 /* violet_cat.atlas in Resources */,
-				NYXCATBF0000000000000003 /* violet_cat.png in Resources */,
-				DRAGONBF0000000000000001 /* fire_dragon.json in Resources */,
-				DRAGONBF0000000000000002 /* fire_dragon.atlas in Resources */,
-				DRAGONBF0000000000000003 /* fire_dragon.png in Resources */,
-				ROBOTBF00000000000000001 /* robot_companion.json in Resources */,
-				ROBOTBF00000000000000002 /* robot_companion.atlas in Resources */,
-				ROBOTBF00000000000000003 /* robot_companion.png in Resources */,
+				DRAGONBF0000000000000001 /* ember.json in Resources */,
+				DRAGONBF0000000000000002 /* ember.atlas in Resources */,
+				DRAGONBF0000000000000003 /* ember.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
