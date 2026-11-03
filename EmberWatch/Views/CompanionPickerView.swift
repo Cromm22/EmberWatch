@@ -9,7 +9,7 @@ struct CompanionPickerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ForEach(CompanionSpecies.allCases) { species in
+            ForEach([CompanionSpecies.babyDragon]) { species in
                 CompanionPickerCard(
                     species: species,
                     isSelected: selected == species,

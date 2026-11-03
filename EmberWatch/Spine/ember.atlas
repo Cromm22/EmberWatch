@@ -1,0 +1,124 @@
+
+ember.png
+size: 2048,1725
+filter: Linear,Linear
+repeat: none
+spark
+  rotate: false
+  xy: 3, 3
+  size: 1312, 1199
+  orig: 1312, 1199
+  offset: 0, 0
+  index: -1
+side_flame
+  rotate: false
+  xy: 1424, 1205
+  size: 136, 233
+  orig: 136, 233
+  offset: 0, 0
+  index: -1
+floating_ember
+  rotate: false
+  xy: 512, 1497
+  size: 64, 99
+  orig: 64, 99
+  offset: 0, 0
+  index: -1
+thigh_r
+  rotate: false
+  xy: 3, 1205
+  size: 190, 289
+  orig: 190, 289
+  offset: 0, 0
+  index: -1
+shin_r
+  rotate: false
+  xy: 773, 1205
+  size: 141, 269
+  orig: 141, 269
+  offset: 0, 0
+  index: -1
+foot_r
+  rotate: false
+  xy: 3, 1497
+  size: 251, 225
+  orig: 251, 225
+  offset: 0, 0
+  index: -1
+thigh_l
+  rotate: false
+  xy: 196, 1205
+  size: 191, 288
+  orig: 191, 288
+  offset: 0, 0
+  index: -1
+shin_l
+  rotate: false
+  xy: 917, 1205
+  size: 144, 269
+  orig: 144, 269
+  offset: 0, 0
+  index: -1
+foot_l
+  rotate: false
+  xy: 257, 1497
+  size: 252, 224
+  orig: 252, 224
+  offset: 0, 0
+  index: -1
+upper_l
+  rotate: false
+  xy: 577, 1205
+  size: 193, 284
+  orig: 193, 284
+  offset: 0, 0
+  index: -1
+upper_r
+  rotate: false
+  xy: 390, 1205
+  size: 184, 285
+  orig: 184, 285
+  offset: 0, 0
+  index: -1
+body
+  rotate: false
+  xy: 1318, 3
+  size: 408, 601
+  orig: 408, 601
+  offset: 0, 0
+  index: -1
+fore_l
+  rotate: false
+  xy: 1241, 1205
+  size: 180, 249
+  orig: 180, 249
+  offset: 0, 0
+  index: -1
+fore_r
+  rotate: false
+  xy: 1064, 1205
+  size: 174, 250
+  orig: 174, 250
+  offset: 0, 0
+  index: -1
+fist_r
+  rotate: false
+  xy: 1563, 1205
+  size: 199, 229
+  orig: 199, 229
+  offset: 0, 0
+  index: -1
+fist_l
+  rotate: false
+  xy: 1765, 1205
+  size: 196, 227
+  orig: 196, 227
+  offset: 0, 0
+  index: -1
+food
+  rotate: false
+  xy: 1729, 3
+  size: 225, 355
+  orig: 225, 355
+  offset: 0, 0
+  index: -1

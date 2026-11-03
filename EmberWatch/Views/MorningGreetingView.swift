@@ -14,7 +14,7 @@ struct MorningGreetingView: View {
     @State private var dismissed = false
 
     private var dayKey: String { CompanionCenter.dayKey() }
-    var heroImage: String { characterManager.selectedBuild?.heroImageName ?? "EngineerHero" }
+    var heroImage: String { characterManager.selectedBuild?.heroImageName ?? "EmberHero" }
     var heroName: String {
         characterManager.selectedBuild.map { HeroNameStore.shared.name(for: $0) } ?? "Orbit"
     }
@@ -56,11 +56,9 @@ struct MorningGreetingView: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
-                Image(heroImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(Color(red: 0.86, green: 0.93, blue: 1.0)))
+                BuildHeroPortrait(imageName: heroImage, width: 40, cornerRadius: 0, accessibilityName: "Ember")
+                    .frame(width: 56, height: 64)
+                    .onTapGesture { HeroAnimationCenter.play(Bool.random() ? HeroAnimationCenter.flex : HeroAnimationCenter.celebrate) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(greeting)
                         .font(.headline)

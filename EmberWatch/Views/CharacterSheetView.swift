@@ -89,22 +89,8 @@ private struct CharacterSheetIdentityCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(spacing: 6) {
-                    Button {
-                        showingBuildPicker = true; AnalyticsService.track("CharacterSheet.buildPicker", opensScreen: true)
-                    } label: {
-                        identityPortrait
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Change hero")
-
-                    Button {
-                        showingBuildPicker = true; AnalyticsService.track("CharacterSheet.buildPicker", opensScreen: true)
-                    } label: {
-                        Label("Change Hero", systemImage: "arrow.triangle.2.circlepath")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(EmberColors.ember)
-                    }
-                    .buttonStyle(.plain)
+                    identityPortrait
+                        .onTapGesture { HeroAnimationCenter.play(Bool.random() ? HeroAnimationCenter.flex : HeroAnimationCenter.celebrate) }
                 }
                 .sheet(isPresented: $showingBuildPicker, onDismiss: { AnalyticsService.endScreen("CharacterSheet.buildPicker") }) {
                     BuildChoiceSheet(isPresented: $showingBuildPicker, allowsSkip: false)

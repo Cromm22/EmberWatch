@@ -28,7 +28,7 @@ struct CompanionCreatureLayer: View {
             case .cyberCat:
                 CyberCatCreature(size: scaled, stage: stage, palette: palette)
             case .golem:
-                CompanionArtImage(assetName: "CompanionGolem", size: scaled)
+                CompanionArtImage(assetName: "EmberHero", size: scaled)
             }
             }
         }
@@ -138,7 +138,7 @@ struct CompanionRobotImage: View {
     var size: CGFloat
 
     var body: some View {
-        CompanionArtImage(assetName: "CompanionRobot", size: size)
+        CompanionArtImage(assetName: "EmberHero", size: size)
     }
 }
 

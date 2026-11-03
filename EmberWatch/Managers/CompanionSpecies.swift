@@ -103,12 +103,7 @@ enum CompanionSpecies: String, CaseIterable, Codable, Sendable, Identifiable {
     /// species has one. Rendered with scaledToFit.
     var artAssetName: String? {
         switch self {
-        case .babyDragon: return "CompanionDragon"
-        case .robot: return "CompanionRobot"
-        case .wolf: return "CompanionSpiritWolf"
-        case .cyberCat: return "CompanionShadowcat"
-        case .golem: return "CompanionGolem"
-        case .slime, .phoenix: return nil
+        default: return "EmberHero"
         }
     }
 

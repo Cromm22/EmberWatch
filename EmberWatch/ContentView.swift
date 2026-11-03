@@ -48,7 +48,7 @@ struct ContentView: View {
         }
         .overlay {
             if avatarManager.hasCompletedOnboarding {
-                CompanionReactionOverlay(heroImage: characterManager.selectedBuild?.heroImageName ?? "EngineerHero")
+                CompanionReactionOverlay(heroImage: characterManager.selectedBuild?.heroImageName ?? "EmberHero")
             }
         }
         .sheet(isPresented: $companionCenter.showCheckIn) {

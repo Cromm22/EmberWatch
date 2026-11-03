@@ -22,7 +22,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
     var id: String { rawValue }
 
     /// The five selectable companions, in picker order.
-    static let pickable: [BuildKind] = [.warrior, .assassin, .tank, .ranger, .mage]
+    static let pickable: [BuildKind] = [.warrior]
 
     /// Retired builds map onto their companion; everything else is itself.
     var canonical: BuildKind {
@@ -205,14 +205,8 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
     /// (fire_dragon, robot_companion); the others use static companion art.
     /// Human hero art (WarriorHero, etc.) is reserved for Phase 3 NPC trainers.
     var heroImageName: String? {
-        switch canonical {
-        case .assassin: return "CompanionShadowcat"
-        case .tank: return "CompanionGolem"
-        case .ranger: return "CompanionSpiritWolf"
-        case .mage: return "EngineerHero"
-        case .vesper: return "VesperHero"
-        default: return "DrakebornHero"
-        }
+        // Ember is the only hero.
+        "EmberHero"
     }
 
     /// Spec star ratings (1–5) per stat.
