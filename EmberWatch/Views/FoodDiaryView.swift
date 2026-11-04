@@ -18,6 +18,7 @@ struct FoodDiaryView: View {
     @State private var showingScanSetupAlert = false
     @EnvironmentObject var friendsManager: FriendsManager
     @State private var mealToShare: MealType?
+    @State private var copyFromTarget: MealType?
     @State private var openSharedMeal: IncomingSharedMeal?
     @ObservedObject private var favorites = FavoritesStore.shared
     
@@ -135,6 +136,13 @@ struct FoodDiaryView: View {
                 .scrollContentBackground(.hidden)
             }
             .navigationTitle("Food")
+            .sheet(item: $copyFromTarget) { target in
+                CopyFromSheet(targetMeal: target) { count in
+                    showCopyToast(count == 0 ? "Nothing to copy" : "Copied \(count) item\(count == 1 ? "" : "s")")
+                }
+                .environmentObject(foodDataManager)
+                .presentationDetents([.height(400)])
+            }
             .sheet(item: $mealToShare, onDismiss: { MealType.allCases.forEach { AnalyticsService.endScreen("FoodDiary.shareMeal.\($0.rawValue)") } }) { meal in
                 ShareMealSheet(meal: meal, items: foodDataManager.entries(forMealType: meal))
                     .environmentObject(friendsManager)
@@ -475,6 +483,19 @@ struct FoodDiaryView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Copy yesterday's \(meal.rawValue)")
                 }
+                Button {
+                    copyFromTarget = meal
+                    AnalyticsService.track("FoodDiary.copyFrom.\(meal.rawValue)", opensScreen: true)
+                } label: {
+                    Image(systemName: "calendar.badge.clock")
+                        .font(.caption2)
+                        .foregroundColor(EmberColors.ember)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(EmberColors.dusk))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Copy \(meal.rawValue) from another day")
                 do {
                     Button {
                         if items.isEmpty {
@@ -1332,5 +1353,96 @@ struct AddFoodTile: View {
                 )
         )
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+/// MyFitnessPal-style "Copy from": pick a source meal and any of the past 30 days.
+struct CopyFromSheet: View {
+    let targetMeal: MealType
+    var onDone: (Int) -> Void
+    @EnvironmentObject var foodDataManager: FoodDataManager
+    @Environment(\.dismiss) private var dismiss
+    @State private var sourceMeal: MealType
+    @State private var daysAgo: Int = 1
+
+    init(targetMeal: MealType, onDone: @escaping (Int) -> Void) {
+        self.targetMeal = targetMeal
+        self.onDone = onDone
+        _sourceMeal = State(initialValue: targetMeal)
+    }
+
+    private var preview: [FoodEntry] {
+        foodDataManager.entries(forMealType: sourceMeal, daysAgo: daysAgo)
+    }
+
+    private func label(for daysAgo: Int) -> String {
+        let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: Date()) ?? Date()
+        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
+
+    var body: some View {
+        let items = preview
+        VStack(spacing: 12) {
+            ZStack {
+                Text("Copy from")
+                    .font(.headline)
+                    .foregroundColor(.black)
+                HStack {
+                    Spacer()
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.headline)
+                            .foregroundColor(.black)
+                    }
+                    .accessibilityLabel("Close")
+                }
+            }
+            .padding(.top, 16)
+
+            HStack(spacing: 0) {
+                Picker("Meal", selection: $sourceMeal) {
+                    ForEach(MealType.allCases) { Text($0.sectionTitle).tag($0) }
+                }
+                .pickerStyle(.wheel)
+                .frame(maxWidth: .infinity)
+                Picker("Day", selection: $daysAgo) {
+                    ForEach(1...30, id: \.self) { Text(label(for: $0)).tag($0) }
+                }
+                .pickerStyle(.wheel)
+                .frame(maxWidth: .infinity)
+            }
+            .frame(height: 170)
+
+            Group {
+                if items.isEmpty {
+                    Text("Nothing logged")
+                        .foregroundColor(.gray)
+                } else {
+                    Text("\(items.count) item\(items.count == 1 ? "" : "s") · \(Int(items.reduce(0) { $0 + $1.calories })) cal → \(targetMeal.sectionTitle) today")
+                        .foregroundColor(Color.black.opacity(0.7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .font(.subheadline)
+
+            Button {
+                let count = foodDataManager.copyMeal(sourceMeal: sourceMeal, daysAgo: daysAgo, toToday: targetMeal)
+                AnalyticsService.track("FoodDiary.copyFromLog")
+                onDone(count)
+                dismiss()
+            } label: {
+                Text("Log")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(items.isEmpty ? Color.blue.opacity(0.35) : Color.blue))
+            }
+            .disabled(items.isEmpty)
+            .padding(.bottom, 12)
+        }
+        .padding(.horizontal, 20)
+        .background(Color.white.ignoresSafeArea())
     }
 }

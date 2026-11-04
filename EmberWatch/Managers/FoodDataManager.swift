@@ -155,11 +155,26 @@ class FoodDataManager: ObservableObject {
     /// Allows re-copy (adds another set of entries). Returns number of entries copied.
     @discardableResult
     func copyYesterdayMeal(toToday meal: MealType) -> Int {
+        copyMeal(sourceMeal: meal, daysAgo: 1, toToday: meal)
+    }
+
+    /// Entries logged for `meal` on the day `daysAgo` days before today.
+    func entries(forMealType meal: MealType, daysAgo: Int) -> [FoodEntry] {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: Date())
+        guard let start = calendar.date(byAdding: .day, value: -daysAgo, to: startOfToday),
+              let end = calendar.date(byAdding: .day, value: 1, to: start) else { return [] }
+        return entries(from: start, to: end).filter { $0.resolvedMealType == meal.rawValue }
+    }
+
+    /// Copies `sourceMeal` from `daysAgo` days back into today's `meal` (new IDs, today's date).
+    @discardableResult
+    func copyMeal(sourceMeal: MealType, daysAgo: Int, toToday meal: MealType) -> Int {
         guard let modelContext else { return 0 }
         
         let calendar = Calendar.current
         let startOfToday = calendar.startOfDay(for: Date())
-        guard let startOfYesterday = calendar.date(byAdding: .day, value: -1, to: startOfToday),
+        guard let startOfYesterday = calendar.date(byAdding: .day, value: -daysAgo, to: startOfToday),
               let endOfYesterday = calendar.date(byAdding: .day, value: 1, to: startOfYesterday) else {
             return 0
         }
@@ -175,7 +190,7 @@ class FoodDataManager: ObservableObject {
         
         do {
             let yesterdayEntries = try modelContext.fetch(descriptor)
-            let mealRaw = meal.rawValue
+            let mealRaw = sourceMeal.rawValue
             let toCopy = yesterdayEntries.filter { $0.resolvedMealType == mealRaw }
             guard !toCopy.isEmpty else { return 0 }
             
@@ -201,7 +216,7 @@ class FoodDataManager: ObservableObject {
                     fat: source.fat,
                     sodium: source.sodium,
                     timestamp: timestamp,
-                    mealType: mealRaw,
+                    mealType: meal.rawValue,
                     servings: source.servings,
                     caloriesPerServing: source.effectiveCaloriesPerServing,
                     proteinPerServing: source.effectiveProteinPerServing,

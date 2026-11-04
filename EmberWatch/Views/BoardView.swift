@@ -144,7 +144,7 @@ struct BoardView: View {
                     receivedChallenges = await friendsManager.fetchReceivedChallenges()
                 }
             }
-            .navigationTitle("Quests")
+            .navigationTitle("Progress")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
