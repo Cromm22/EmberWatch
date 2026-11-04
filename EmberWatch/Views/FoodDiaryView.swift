@@ -445,44 +445,6 @@ struct FoodDiaryView: View {
                         .layoutPriority(1)
                         .foregroundColor(EmberColors.cream.opacity(0.55))
                 }
-                if meal != .snack {
-                    Button {
-                        copyMealFromYesterday(meal)
-                    } label: {
-                        // Full label on wide screens; shorter or icon-only when tight.
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "doc.on.doc")
-                                    .font(.caption2)
-                                Text("Copy Yesterday")
-                                    .font(.caption2)
-                                    .fontWeight(.medium)
-                                    .lineLimit(1)
-                                    .fixedSize()
-                            }
-                            HStack(spacing: 4) {
-                                Image(systemName: "doc.on.doc")
-                                    .font(.caption2)
-                                Text("Copy")
-                                    .font(.caption2)
-                                    .fontWeight(.medium)
-                                    .lineLimit(1)
-                                    .fixedSize()
-                            }
-                            Image(systemName: "doc.on.doc")
-                                .font(.caption2)
-                        }
-                        .foregroundColor(EmberColors.ember)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(
-                            Capsule()
-                                .fill(EmberColors.dusk)
-                        )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Copy yesterday's \(meal.rawValue)")
-                }
                 Button {
                     copyFromTarget = meal
                     AnalyticsService.track("FoodDiary.copyFrom.\(meal.rawValue)", opensScreen: true)
@@ -519,12 +481,6 @@ struct FoodDiaryView: View {
         }
     }
     
-    private func copyMealFromYesterday(_ meal: MealType) {
-        let count = foodDataManager.copyYesterdayMeal(toToday: meal)
-        let message = count == 0 ? "Nothing to copy" : "Copied \(count) item\(count == 1 ? "" : "s")"
-        showCopyToast(message)
-    }
-
     private func showCopyToast(_ message: String) {
         withAnimation(.easeInOut(duration: 0.2)) {
             copyToastMessage = message
