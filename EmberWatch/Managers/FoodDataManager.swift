@@ -151,12 +151,6 @@ class FoodDataManager: ObservableObject {
         todayFoodEntries.filter { $0.resolvedMealType == meal.rawValue }
     }
     
-    /// Copies yesterday's entries for `meal` onto today (new IDs, today's calendar date).
-    /// Allows re-copy (adds another set of entries). Returns number of entries copied.
-    @discardableResult
-    func copyYesterdayMeal(toToday meal: MealType) -> Int {
-        copyMeal(sourceMeal: meal, daysAgo: 1, toToday: meal)
-    }
 
     /// Entries logged for `meal` on the day `daysAgo` days before today.
     func entries(forMealType meal: MealType, daysAgo: Int) -> [FoodEntry] {
