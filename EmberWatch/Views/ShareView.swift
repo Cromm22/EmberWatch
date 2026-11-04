@@ -13,6 +13,9 @@ struct ShareView: View {
     @EnvironmentObject var characterManager: CharacterManager
     
     @State private var challengeToast: String?
+    @State private var friendCodeInput = ""
+    @State private var addStatus: (ok: Bool, text: String)?
+    @State private var isAddingFriend = false
     
     var body: some View {
         NavigationView {
@@ -24,9 +27,7 @@ struct ShareView: View {
                     VStack(spacing: 20) {
                         shareCardPreview
                         
-                        shareButton
-                        
-                        challengeSection
+                        friendCodeSection
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -76,83 +77,106 @@ struct ShareView: View {
         )
     }
     
-    private var shareButton: some View {
-        Button(action: shareCard) {
-            HStack {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.headline)
-                
-                Text("Share Your Progress")
-                    .font(.headline)
-            }
-            .foregroundColor(EmberColors.cream)
-            .frame(maxWidth: .infinity)
-            .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(EmberColors.ember)
-            )
-        }
-    }
-    
-    private var challengeSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Challenge a Friend")
+    private var friendCodeSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Your friend code")
                 .font(.headline)
                 .foregroundColor(EmberColors.cream)
-            
-            Text("+\(SparksManager.challengeCoins) Coins · once per friend / day")
-                .font(.caption)
-                .foregroundColor(EmberColors.cream.opacity(0.6))
-            
-            if friendsManager.friends.isEmpty {
-                VStack(spacing: 12) {
-                    Image(systemName: "person.badge.plus")
-                        .font(.system(size: 32))
-                        .foregroundColor(EmberColors.cream.opacity(0.3))
-                    
-                    Text("Add friends on the Board tab to challenge them")
-                        .font(.subheadline)
-                        .foregroundColor(EmberColors.cream.opacity(0.6))
-                        .multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                Text(friendsManager.myFriendCode.isEmpty ? "…" : friendsManager.myFriendCode)
+                    .font(.system(size: 26, weight: .bold, design: .monospaced))
+                    .foregroundColor(EmberColors.ember)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .textSelection(.enabled)
+                Spacer()
+                Button {
+                    UIPasteboard.general.string = friendsManager.myFriendCode
+                    AnalyticsService.track("Share.copyFriendCode")
+                    flash("Code copied")
+                } label: {
+                    Label("Copy", systemImage: "doc.on.doc")
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize()
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 32)
-                .padding(.horizontal)
-                .background(RoundedRectangle(cornerRadius: 14).fill(EmberColors.lightPlum))
-            } else {
-                ForEach(friendsManager.friends) { friend in
-                    let can = sparksManager.canChallenge(friendId: friend.id)
-                    Button {
-                        let gained = sparksManager.earnChallenge(friendId: friend.id)
-                        withAnimation {
-                            challengeToast = gained > 0
-                                ? "Challenged \(friend.name)! +\(gained) Coins"
-                                : "Already challenged \(friend.name) today"
-                        }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                            withAnimation { challengeToast = nil }
-                        }
-                    } label: {
-                        HStack {
-                            Image(systemName: "flag.fill")
-                                .foregroundColor(EmberColors.ember)
-                            Text(friend.name)
-                                .foregroundColor(EmberColors.cream)
-                            Spacer()
-                            Text(can ? "Challenge" : "Sent")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(can ? EmberColors.ink : EmberColors.cream.opacity(0.5))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Capsule().fill(can ? EmberColors.ember : EmberColors.dusk))
-                        }
-                        .padding()
-                        .background(RoundedRectangle(cornerRadius: 14).fill(EmberColors.lightPlum))
+                .buttonStyle(.bordered)
+                .tint(EmberColors.ember)
+                ShareLink(item: "Add me on QuestFit! My friend code is \(friendsManager.myFriendCode)") {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .tint(EmberColors.ember)
+                .simultaneousGesture(TapGesture().onEnded { AnalyticsService.track("Share.shareFriendCode") })
+                .accessibilityLabel("Share friend code")
+            }
+            .padding()
+            .background(RoundedRectangle(cornerRadius: 14).fill(EmberColors.lightPlum))
+
+            Text("Add a friend")
+                .font(.headline)
+                .foregroundColor(EmberColors.cream)
+            VStack(alignment: .leading, spacing: 10) {
+                TextField("Enter friend code", text: $friendCodeInput)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .font(.system(.body, design: .monospaced))
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(EmberColors.dusk))
+                    .onChange(of: friendCodeInput) { _, _ in addStatus = nil }
+                Button(action: addFriendByCode) {
+                    HStack {
+                        if isAddingFriend { ProgressView().tint(.white) }
+                        Text("Add Friend").font(.headline)
                     }
-                    .disabled(!can)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(EmberColors.ember.opacity(canAdd ? 1 : 0.4)))
+                }
+                .disabled(!canAdd)
+                if let addStatus {
+                    Label(addStatus.text, systemImage: addStatus.ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(addStatus.ok ? .green : .red)
                 }
             }
+            .padding()
+            .background(RoundedRectangle(cornerRadius: 14).fill(EmberColors.lightPlum))
+        }
+    }
+
+    private var canAdd: Bool {
+        !isAddingFriend && !friendCodeInput.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    private func addFriendByCode() {
+        let code = friendCodeInput
+        isAddingFriend = true
+        addStatus = nil
+        AnalyticsService.track("Share.addFriend")
+        Task {
+            do {
+                try await friendsManager.addFriend(code: code)
+                await MainActor.run {
+                    isAddingFriend = false
+                    addStatus = (true, "Friend added!")
+                    friendCodeInput = ""
+                }
+            } catch {
+                await MainActor.run {
+                    isAddingFriend = false
+                    addStatus = (false, error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func flash(_ text: String) {
+        withAnimation { challengeToast = text }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+            withAnimation { if challengeToast == text { challengeToast = nil } }
         }
     }
     
