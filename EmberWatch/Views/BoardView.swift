@@ -131,8 +131,8 @@ struct BoardView: View {
                             realNamePromptCard
                         }
 
-                        myFriendCodeCard
-                        
+                        WeeklyProgressView(isPresented: .constant(false), embedded: true)
+
                         weeklyBoardCard
                     }
                     .padding(.horizontal, 16)

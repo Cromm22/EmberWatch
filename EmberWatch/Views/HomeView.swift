@@ -65,7 +65,7 @@ struct HomeView: View {
                         HomeQuickActionRow(
                             onLogFood: { AnalyticsService.track("Home.quickLogFood"); selectedTab = 1 }, // Food diary tab
                             onLogWorkout: { AnalyticsService.track("Home.quickLogWorkout"); selectedTab = 2 }, // Workout tab
-                            onProgress: { showingWeeklyProgress = true; AnalyticsService.track("Home.weeklyProgress", opensScreen: true) },
+                            onProgress: { AnalyticsService.track("Home.weeklyProgress"); selectedTab = 3 }, // Progress tab
                             onGoals: { showingGoals = true; AnalyticsService.track("Home.goals", opensScreen: true) }
                         )
                         
