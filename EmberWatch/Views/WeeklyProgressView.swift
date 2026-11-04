@@ -157,6 +157,8 @@ struct WeeklyProgressSnapshot {
 /// Home Progress sheet: last-7-day weight, calorie days, and workout summary.
 struct WeeklyProgressView: View {
     @Binding var isPresented: Bool
+    /// Inline in the Progress tab: no nav bar / Done, parent provides scrolling.
+    var embedded: Bool = false
     @EnvironmentObject var weightManager: WeightManager
     @EnvironmentObject var foodDataManager: FoodDataManager
     @EnvironmentObject var calorieGoalManager: CalorieGoalManager
@@ -187,11 +189,51 @@ struct WeeklyProgressView: View {
     }
     
     var body: some View {
+        if embedded {
+            progressContent
+                .onAppear { reload() }
+                .sheet(isPresented: $showingWeightHistory) {
+                    WeightSettingsView(isPresented: $showingWeightHistory)
+                        .environmentObject(weightManager)
+                }
+        } else {
+            sheetBody
+        }
+    }
+
+    private var sheetBody: some View {
         NavigationView {
             ZStack {
                 EmberColors.dusk.ignoresSafeArea()
                 
                 ScrollView {
+                    progressContent
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 28)
+                }
+            }
+            .navigationTitle("Progress")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.light, for: .navigationBar)
+            .toolbarBackground(EmberColors.dusk, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") { isPresented = false }
+                        .foregroundColor(EmberColors.ember)
+                }
+            }
+            .onAppear { reload() }
+        }
+        .navigationViewStyle(.stack)
+        .sheet(isPresented: $showingWeightHistory) {
+            WeightSettingsView(isPresented: $showingWeightHistory)
+                .environmentObject(weightManager)
+        }
+    }
+
+    private var progressContent: some View {
                     VStack(spacing: 20) {
                         header
                         
@@ -239,29 +281,6 @@ struct WeeklyProgressView: View {
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 8)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 28)
-                }
-            }
-            .navigationTitle("Progress")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarColorScheme(.light, for: .navigationBar)
-            .toolbarBackground(EmberColors.dusk, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { isPresented = false }
-                        .foregroundColor(EmberColors.ember)
-                }
-            }
-            .onAppear { reload() }
-        }
-        .navigationViewStyle(.stack)
-        .sheet(isPresented: $showingWeightHistory) {
-            WeightSettingsView(isPresented: $showingWeightHistory)
-                .environmentObject(weightManager)
-        }
     }
     
     private var header: some View {
