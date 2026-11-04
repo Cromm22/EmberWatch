@@ -251,7 +251,7 @@ struct ContentView: View {
                 
                 BoardView()
                     .tabItem {
-                        Label("Quests", systemImage: "scroll.fill")
+                        Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
                     }
                     .tag(3)
                     .environmentObject(levelManager)
