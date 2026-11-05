@@ -1,5 +1,6 @@
 import Foundation
 
+import CommonCrypto
 struct FoodProduct: Identifiable, Equatable, Sendable {
     let id: UUID
     let barcode: String
@@ -160,7 +161,8 @@ class FoodLookupService: ObservableObject {
         return URLSession(configuration: config)
     }()
     
-    // FatSecret credentials from Info.plist (empty keys = skip FatSecret, no secrets in git)
+    // FatSecret OAuth 1.0 Consumer Key / Shared Secret from Info.plist keys
+    // FATSECRET_CLIENT_ID / FATSECRET_CLIENT_SECRET (empty = skip FatSecret; never commit secrets).
     nonisolated private static func sanitizedCredential(_ key: String) -> String? {
         guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String else { return nil }
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -180,30 +182,9 @@ class FoodLookupService: ObservableObject {
         fatSecretClientId != nil && fatSecretClientSecret != nil
     }
     
-    // FatSecret OAuth token cache (in-memory)
-    private actor FatSecretTokenCache {
-        private var accessToken: String?
-        private var tokenExpiry: Date?
-        
-        func getToken() -> String? {
-            guard let token = accessToken, let expiry = tokenExpiry, expiry > Date() else {
-                return nil
-            }
-            return token
-        }
-        
-        func setToken(_ token: String, expiresIn: Int) {
-            self.accessToken = token
-            self.tokenExpiry = Date().addingTimeInterval(Double(expiresIn - 60)) // Refresh 60s early
-        }
-        
-        func clearToken() {
-            self.accessToken = nil
-            self.tokenExpiry = nil
-        }
-    }
-    
-    nonisolated private static let tokenCache = FatSecretTokenCache()
+    // FatSecret uses OAuth 1.0 2-legged (HMAC-SHA1). Info.plist still stores
+    // FATSECRET_CLIENT_ID / FATSECRET_CLIENT_SECRET; those hold the Consumer Key
+    // and Shared Secret (not OAuth 2.0 client credentials).
     
     func cancelSearch() {
         searchGeneration += 1
@@ -743,24 +724,15 @@ class FoodLookupService: ObservableObject {
     }
     
     nonisolated private static func searchFatSecret(query: String) async throws -> [FoodProduct] {
-        guard let token = await fatSecretBearerToken() else {
-            return []
-        }
+        guard hasFatSecret else { return [] }
+        guard let url = fatSecretSignedURL(methodParams: [
+            "method": "foods.search.v3",
+            "search_expression": query,
+            "format": "json",
+            "max_results": "40"
+        ]) else { return [] }
         
-        // Search using FatSecret foods.search.v3 or foods.search
-        var components = URLComponents(string: "https://platform.fatsecret.com/rest/server.api")!
-        components.queryItems = [
-            URLQueryItem(name: "method", value: "foods.search.v3"),
-            URLQueryItem(name: "search_expression", value: query),
-            URLQueryItem(name: "format", value: "json"),
-            URLQueryItem(name: "max_results", value: "40")
-        ]
-        guard let url = components.url else { return [] }
-        
-        var request = URLRequest(url: url)
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        
-        let data = try await fetchOK(request: request)
+        let data = try await fetchOK(request: URLRequest(url: url))
         
         let response = try JSONDecoder().decode(FatSecretSearchResponse.self, from: data)
         var out: [FoodProduct] = []
@@ -775,32 +747,64 @@ class FoodLookupService: ObservableObject {
         return out
     }
     
-    nonisolated private static func fetchFatSecretToken(clientId: String, clientSecret: String) async throws -> String? {
-        guard let url = URL(string: "https://oauth.fatsecret.com/connect/token") else {
+    /// RFC 3986 percent-encoding required by OAuth 1.0.
+    nonisolated private static func oauth1PercentEncode(_ string: String) -> String {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        return string.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
+    }
+    
+    nonisolated private static func oauth1Nonce() -> String {
+        let chars = Array("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+        return String((0..<32).map { _ in chars[Int.random(in: 0..<chars.count)] })
+    }
+    
+    nonisolated private static func oauth1Signature(base: String, consumerSecret: String) -> String {
+        let key = "\(oauth1PercentEncode(consumerSecret))&" // empty token secret (2-legged)
+        let keyData = Data(key.utf8)
+        let baseData = Data(base.utf8)
+        var digest = [UInt8](repeating: 0, count: Int(CC_SHA1_DIGEST_LENGTH))
+        keyData.withUnsafeBytes { keyPtr in
+            baseData.withUnsafeBytes { basePtr in
+                CCHmac(
+                    CCHmacAlgorithm(kCCHmacAlgSHA1),
+                    keyPtr.baseAddress,
+                    keyData.count,
+                    basePtr.baseAddress,
+                    baseData.count,
+                    &digest
+                )
+            }
+        }
+        return Data(digest).base64EncodedString()
+    }
+    
+    /// Builds a GET URL for platform.fatsecret.com with OAuth 1.0 query params signed in.
+    nonisolated private static func fatSecretSignedURL(methodParams: [String: String]) -> URL? {
+        guard let consumerKey = fatSecretClientId, let consumerSecret = fatSecretClientSecret else {
             return nil
         }
+        let baseURL = "https://platform.fatsecret.com/rest/server.api"
+        var params = methodParams
+        params["oauth_consumer_key"] = consumerKey
+        params["oauth_nonce"] = oauth1Nonce()
+        params["oauth_signature_method"] = "HMAC-SHA1"
+        params["oauth_timestamp"] = String(Int(Date().timeIntervalSince1970))
+        params["oauth_version"] = "1.0"
         
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        let sorted = params.keys.sorted().map { key in
+            "\(oauth1PercentEncode(key))=\(oauth1PercentEncode(params[key] ?? ""))"
+        }.joined(separator: "&")
+        let baseString = [
+            oauth1PercentEncode("GET"),
+            oauth1PercentEncode(baseURL),
+            oauth1PercentEncode(sorted)
+        ].joined(separator: "&")
+        params["oauth_signature"] = oauth1Signature(base: baseString, consumerSecret: consumerSecret)
         
-        // OAuth 2.0 client credentials flow
-        let credentials = "\(clientId):\(clientSecret)".data(using: .utf8)!.base64EncodedString()
-        request.setValue("Basic \(credentials)", forHTTPHeaderField: "Authorization")
-        
-        let body = "grant_type=client_credentials&scope=basic"
-        request.httpBody = body.data(using: .utf8)
-        
-        let (data, _) = try await session.data(for: request)
-        
-        struct TokenResponse: Codable {
-            let access_token: String
-            let expires_in: Int
-        }
-        
-        let tokenResponse = try JSONDecoder().decode(TokenResponse.self, from: data)
-        await tokenCache.setToken(tokenResponse.access_token, expiresIn: tokenResponse.expires_in)
-        return tokenResponse.access_token
+        var components = URLComponents(string: baseURL)!
+        components.queryItems = params.keys.sorted().map { URLQueryItem(name: $0, value: params[$0]) }
+        return components.url
     }
     
     nonisolated private static func makeOFFProduct(_ product: OFFProduct, nutriments: OFFNutriments, fallbackBarcode: String) -> FoodProduct? {
@@ -1038,35 +1042,15 @@ class FoodLookupService: ObservableObject {
         return inputs
     }
     
-    nonisolated private static func fatSecretBearerToken() async -> String? {
-        guard let clientId = fatSecretClientId, let clientSecret = fatSecretClientSecret else {
-            return nil
-        }
-        if let cached = await tokenCache.getToken() {
-            return cached
-        }
-        guard let freshToken = try? await fetchFatSecretToken(clientId: clientId, clientSecret: clientSecret) else {
-            return nil
-        }
-        return freshToken
-    }
-    
     nonisolated private static func fetchFatSecretFoodDetail(foodId: String, base: FoodProduct) async throws -> FoodProduct? {
         guard hasFatSecret else { return nil }
-        guard let token = await fatSecretBearerToken() else { return nil }
+        guard let url = fatSecretSignedURL(methodParams: [
+            "method": "food.get.v4",
+            "food_id": foodId,
+            "format": "json"
+        ]) else { return nil }
         
-        var components = URLComponents(string: "https://platform.fatsecret.com/rest/server.api")!
-        components.queryItems = [
-            URLQueryItem(name: "method", value: "food.get.v4"),
-            URLQueryItem(name: "food_id", value: foodId),
-            URLQueryItem(name: "format", value: "json")
-        ]
-        guard let url = components.url else { return nil }
-        
-        var request = URLRequest(url: url)
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        
-        let data = try await fetchOK(request: request)
+        let data = try await fetchOK(request: URLRequest(url: url))
         let response = try JSONDecoder().decode(FatSecretFoodGetResponse.self, from: data)
         let servings = cupServingInputs(from: response.food?.servings?.allServings ?? [])
         let resolved = FoodCupWeight.resolve(
