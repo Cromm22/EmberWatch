@@ -445,20 +445,16 @@ struct FoodDiaryView: View {
                         .layoutPriority(1)
                         .foregroundColor(EmberColors.cream.opacity(0.55))
                 }
-                Button {
-                    copyFromTarget = meal
-                    AnalyticsService.track("FoodDiary.copyFrom.\(meal.rawValue)", opensScreen: true)
-                } label: {
-                    Image(systemName: "calendar.badge.clock")
-                        .font(.caption2)
-                        .foregroundColor(EmberColors.ember)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(EmberColors.dusk))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Copy \(meal.rawValue) from another day")
-                do {
+                HStack(spacing: 8) {
+                    Button {
+                        copyFromTarget = meal
+                        AnalyticsService.track("FoodDiary.copyFrom.\(meal.rawValue)", opensScreen: true)
+                    } label: {
+                        mealHeaderActionLabel(systemName: "calendar.badge.clock")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Copy \(meal.rawValue) from another day")
+
                     Button {
                         if items.isEmpty {
                             showCopyToast("Add food to this meal to share it")
@@ -467,12 +463,7 @@ struct FoodDiaryView: View {
                             AnalyticsService.track("FoodDiary.shareMeal.\(meal.rawValue)", opensScreen: true)
                         }
                     } label: {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.caption2)
-                            .foregroundColor(EmberColors.ember)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(EmberColors.dusk))
+                        mealHeaderActionLabel(systemName: "square.and.arrow.up")
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Share \(meal.rawValue)")
@@ -481,6 +472,17 @@ struct FoodDiaryView: View {
         }
     }
     
+
+    /// Shared Copy / Share header control so both stay the same size and baseline.
+    private func mealHeaderActionLabel(systemName: String) -> some View {
+        Image(systemName: systemName)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundColor(EmberColors.ember)
+            .frame(width: 34, height: 28)
+            .background(Capsule().fill(EmberColors.dusk))
+            .contentShape(Capsule())
+    }
+
     private func showCopyToast(_ message: String) {
         withAnimation(.easeInOut(duration: 0.2)) {
             copyToastMessage = message
