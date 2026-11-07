@@ -109,7 +109,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// Onboarding card headline, e.g. "🔥 Become Stronger".
+    /// Picker card headline, e.g. "🔥 Become Stronger".
     var cardHeadline: String {
         switch canonical {
         case .assassin: return "🌙 Get Lean & Quick"
@@ -121,7 +121,7 @@ enum BuildKind: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// "Best for" focus list on the onboarding card.
+    /// "Best for" focus list on the picker card.
     var bestFor: [String] {
         switch canonical {
         case .assassin: return ["Fat Loss", "Agility", "Conditioning"]

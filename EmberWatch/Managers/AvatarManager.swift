@@ -262,19 +262,11 @@ class AvatarManager: ObservableObject {
         }
     }
     
-    @Published var hasCompletedOnboarding: Bool {
-        didSet {
-            UserDefaults.standard.set(hasCompletedOnboarding, forKey: "hasCompletedOnboarding")
-        }
-    }
-    
     init() {
-        let savedId = UserDefaults.standard.string(forKey: "selectedAvatarId") ?? "classic"
-        // Migrate away from removed amber-ish ids
+        let savedId = UserDefaults.standard.string(forKey: "selectedAvatarId")
         let valid = Set(AvatarStyle.presets.map(\.id))
-        self.selectedAvatarId = valid.contains(savedId) ? savedId : "classic"
+        self.selectedAvatarId = LaunchDefaults.resolvedAvatarId(savedId, validIds: valid)
         self.emberName = UserDefaults.standard.string(forKey: "emberName") ?? ""
-        self.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
     }
     
     var selectedStyle: AvatarStyle {
@@ -283,15 +275,10 @@ class AvatarManager: ObservableObject {
     
     /// Display title for Home avatar card.
     var displayName: String {
-        let trimmed = emberName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "Your Ember" : trimmed
+        LaunchDefaults.displayName(emberName: emberName)
     }
     
     func selectAvatar(_ id: String) {
         selectedAvatarId = id
-    }
-    
-    func completeOnboarding() {
-        hasCompletedOnboarding = true
     }
 }
