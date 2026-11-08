@@ -72,7 +72,15 @@ final class CompanionManager: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
-        self.selectedSpecies = CompanionSpecies.parse(defaults.string(forKey: Keys.species))
+        let storedSpecies = defaults.string(forKey: Keys.species)
+        let parsedSpecies = LaunchDefaults.resolvedCompanion(
+            storedRaw: storedSpecies,
+            build: LaunchDefaults.defaultBuild
+        )
+        self.selectedSpecies = parsedSpecies
+        if storedSpecies != parsedSpecies.rawValue {
+            defaults.set(parsedSpecies.rawValue, forKey: Keys.species)
+        }
 
         if let data = defaults.data(forKey: Keys.equipped),
            let raw = try? JSONDecoder().decode([String: String].self, from: data) {

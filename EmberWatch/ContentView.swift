@@ -23,33 +23,15 @@ struct ContentView: View {
     @State private var showFeedbackFAB = false
     @State private var showLevelUpCelebration = false
     @State private var celebrationLevel: Int = 0
-    @State private var showingBuildChoice = false
-    @State private var didOfferBuildThisSession = false
-    @State private var showingCompanionChoice = false
-    @State private var didOfferCompanionThisSession = false
     @State private var showEvolutionCelebration = false
     @State private var evolutionStage: CompanionStage = .baby
     
     var body: some View {
         ZStack {
-            Group {
-                if !avatarManager.hasCompletedOnboarding {
-                    OnboardingView()
-                        .environmentObject(avatarManager)
-                        .environmentObject(levelManager)
-                        .environmentObject(friendsManager)
-                        .environmentObject(healthKitManager)
-                        .environmentObject(characterManager)
-                        .environmentObject(companionManager)
-                } else {
-                    mainTabs
-                }
-            }
+            mainTabs
         }
         .overlay {
-            if avatarManager.hasCompletedOnboarding {
-                CompanionReactionOverlay(heroImage: characterManager.selectedBuild?.heroImageName ?? "EmberHero")
-            }
+            CompanionReactionOverlay(heroImage: characterManager.selectedBuild?.heroImageName ?? "EmberHero")
         }
         .sheet(isPresented: $companionCenter.showCheckIn) {
             CheckInView()
@@ -128,11 +110,6 @@ struct ContentView: View {
                 }
             }
         }
-        .onChange(of: avatarManager.hasCompletedOnboarding) { _, completed in
-            if completed {
-                healthKitManager.ensureAuthorization()
-            }
-        }
         .onReceive(HeroNameStore.shared.$revision) { _ in
             mirrorActiveHeroName()
         }
@@ -152,7 +129,7 @@ struct ContentView: View {
             if phase == .active { AnalyticsService.shared.didBecomeActive() }
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active, avatarManager.hasCompletedOnboarding else { return }
+            guard phase == .active else { return }
             healthKitManager.ensureAuthorization()
             _ = levelManager.checkDailyOpenReward()
             syncRPGProgress()
@@ -161,7 +138,6 @@ struct ContentView: View {
         }
         .onAppear {
             AnalyticsService.shared.setTab(Self.analyticsTabNames[selectedTab] ?? "Home")
-            guard avatarManager.hasCompletedOnboarding else { return }
             healthKitManager.ensureAuthorization()
             _ = levelManager.checkDailyOpenReward()
             syncRPGProgress()
@@ -172,20 +148,6 @@ struct ContentView: View {
                 legacyName: avatarManager.emberName
             )
             syncCompanionSpeciesToBuild()
-            offerBuildChoiceIfNeeded()
-            offerCompanionChoiceIfNeeded()
-        }
-        .sheet(isPresented: $showingBuildChoice, onDismiss: {
-            offerCompanionChoiceIfNeeded()
-        }) {
-            BuildChoiceSheet(isPresented: $showingBuildChoice, allowsSkip: true)
-                .environmentObject(characterManager)
-        }
-        .sheet(isPresented: $showingCompanionChoice) {
-            CompanionChoiceSheet(isPresented: $showingCompanionChoice, allowsSkip: true)
-                .environmentObject(companionManager)
-                .environmentObject(avatarManager)
-                .environmentObject(levelManager)
         }
     }
 
@@ -355,23 +317,6 @@ struct ContentView: View {
         if companionManager.selectedSpecies != species {
             companionManager.selectSpecies(species, level: max(1, levelManager.level))
         }
-    }
-
-    private func offerBuildChoiceIfNeeded() {
-        guard avatarManager.hasCompletedOnboarding else { return }
-        guard !characterManager.hasChosenBuild else { return }
-        guard !didOfferBuildThisSession else { return }
-        didOfferBuildThisSession = true
-        showingBuildChoice = true
-    }
-
-    private func offerCompanionChoiceIfNeeded() {
-        guard avatarManager.hasCompletedOnboarding else { return }
-        guard !companionManager.hasChosenCompanion else { return }
-        guard !didOfferCompanionThisSession else { return }
-        guard !showingBuildChoice else { return }
-        didOfferCompanionThisSession = true
-        showingCompanionChoice = true
     }
 }
 

@@ -46,12 +46,11 @@ final class CharacterManager: ObservableObject {
         let defaults = UserDefaults.standard
         let storedBuild = defaults.string(forKey: Keys.build)
         // Ember is the only hero: every stored build migrates to it (XP/level/stats kept).
-        let parsedBuild: BuildKind? = BuildKind.parse(storedBuild) == nil ? nil : .warrior
+        // Missing builds get the same default so first launch is not gated.
+        let parsedBuild = LaunchDefaults.resolvedBuild(storedRaw: storedBuild)
         self.selectedBuild = parsedBuild
-        // Retired builds (engineer, dragon) migrate to their companion. XP,
-        // level, and stats are untouched.
-        if let migrated = parsedBuild, migrated.rawValue != storedBuild {
-            defaults.set(migrated.rawValue, forKey: Keys.build)
+        if parsedBuild.rawValue != storedBuild {
+            defaults.set(parsedBuild.rawValue, forKey: Keys.build)
         }
 
         if let data = defaults.data(forKey: Keys.stats),

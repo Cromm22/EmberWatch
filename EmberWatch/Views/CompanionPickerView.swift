@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Card-style companion picker used by onboarding and the existing-user sheet.
+/// Card-style companion picker used by Profile and the avatar picker.
 struct CompanionPickerView: View {
     let selected: CompanionSpecies?
     let suggested: CompanionSpecies?
@@ -96,7 +96,7 @@ struct CompanionPickerCard: View {
     }
 }
 
-/// Non-blocking sheet for existing users who have not chosen a companion yet.
+/// Companion chooser sheet (Change Companion in Profile and the avatar picker).
 struct CompanionChoiceSheet: View {
     @EnvironmentObject var companionManager: CompanionManager
     @EnvironmentObject var avatarManager: AvatarManager

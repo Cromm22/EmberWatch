@@ -13,7 +13,7 @@
 		SPINEBF00000000000000009 /* Spine in Frameworks */ = {isa = PBXBuildFile; productRef = SPINEPD00000000000000001 /* Spine */; };
 		SHMGR0000000000000000002 /* SearchHistoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHMGR0000000000000000001 /* SearchHistoryManager.swift */; };
 		S1P2A3R4K5S6M7A8N9A0B1 /* SparksManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = S1P2A3R4K5S6M7A8N9A0F1 /* SparksManager.swift */; };
-		F60718293A4B5C6D7E8F901A /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F60718293A4B5C6D7E8F90 /* OnboardingView.swift */; };
+		LAUNCHDEF000000000000002 /* LaunchDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = LAUNCHDEF000000000000001 /* LaunchDefaults.swift */; };
 		D4E5F60718293A4B5C6D7E8F /* FoodSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D4E5F60718293A4B5C6D7E /* FoodSearchView.swift */; };
 		F00D5E4V1NG5H33T00000002 /* FoodServingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00D5E4V1NG5H33T00000001 /* FoodServingSheet.swift */; };
 		FAMTH0000000000000000002 /* FoodAmountUnit.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAMTH0000000000000000001 /* FoodAmountUnit.swift */; };
@@ -99,7 +99,7 @@
 		DRAGONFR0000000000000003 /* ember.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ember.png; sourceTree = "<group>"; };
 		SHMGR0000000000000000001 /* SearchHistoryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHistoryManager.swift; sourceTree = "<group>"; };
 		S1P2A3R4K5S6M7A8N9A0F1 /* SparksManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparksManager.swift; sourceTree = "<group>"; };
-		E5F60718293A4B5C6D7E8F90 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		LAUNCHDEF000000000000001 /* LaunchDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchDefaults.swift; sourceTree = "<group>"; };
 		C3D4E5F60718293A4B5C6D7E /* FoodSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodSearchView.swift; sourceTree = "<group>"; };
 		F00D5E4V1NG5H33T00000001 /* FoodServingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodServingSheet.swift; sourceTree = "<group>"; };
 		FAMTH0000000000000000001 /* FoodAmountUnit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodAmountUnit.swift; sourceTree = "<group>"; };
@@ -255,7 +255,6 @@
 				HSB0000000000000000000001 /* HomeStatBadges.swift */,
 				MCRCARD00000000000000001 /* MacrosCard.swift */,
 				WPV0000000000000000000001 /* WeeklyProgressView.swift */,
-				E5F60718293A4B5C6D7E8F90 /* OnboardingView.swift */,
 				1EAA363D78A44584AB81B893 /* EmberFlameAvatar.swift */,
 				2A9D5E3F7B8C4A1D6E0F9C34 /* AvatarPickerView.swift */,
 				SHOPSHET0000000000000001 /* ShopItemPreviewSheet.swift */,
@@ -325,6 +324,7 @@
 				RPGBUILD0000000000000001 /* RPGBuild.swift */,
 				STATENG00000000000000001 /* StatEngine.swift */,
 				CHARMGR00000000000000001 /* CharacterManager.swift */,
+				LAUNCHDEF000000000000001 /* LaunchDefaults.swift */,
 				COMPSPEC0000000000000001 /* CompanionSpecies.swift */,
 				EQCAT0000000000000000001 /* EquipmentCatalog.swift */,
 				SHOPCAT00000000000000001 /* ShopCatalog.swift */,
@@ -435,7 +435,7 @@
 				HSB0000000000000000000002 /* HomeStatBadges.swift in Sources */,
 				MCRCARD00000000000000002 /* MacrosCard.swift in Sources */,
 				WPV0000000000000000000002 /* WeeklyProgressView.swift in Sources */,
-				F60718293A4B5C6D7E8F901A /* OnboardingView.swift in Sources */,
+				LAUNCHDEF000000000000002 /* LaunchDefaults.swift in Sources */,
 				162E05446EEB40B484657D3E /* ShareView.swift in Sources */,
 				84A6383F8E0041B284893F32 /* ServingSizePickerView.swift in Sources */,
 				F00D5E4V1NG5H33T00000002 /* FoodServingSheet.swift in Sources */,

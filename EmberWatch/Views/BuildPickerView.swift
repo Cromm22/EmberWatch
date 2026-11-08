@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Card-style build picker used by onboarding, the existing-user sheet,
-/// Goals, and Profile. Changing a later selection does not reset stats.
+/// Card-style build picker used by Goals, Profile, Home, and the
+/// character sheet. Changing a later selection does not reset stats.
 struct BuildPickerView: View {
     let selected: BuildKind?
     let onSelect: (BuildKind) -> Void
@@ -179,7 +179,7 @@ private struct BuildStatChip: View {
     }
 }
 
-/// Companion chooser sheet (onboarding fallback, Change Companion, Goals, Profile).
+/// Hero chooser sheet (Change Hero, Goals, Profile, Home, character sheet).
 struct BuildChoiceSheet: View {
     @EnvironmentObject var characterManager: CharacterManager
     @Binding var isPresented: Bool
