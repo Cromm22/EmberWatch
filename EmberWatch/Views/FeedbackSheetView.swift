@@ -375,27 +375,30 @@ private struct SharedFeedbackDetailSheet: View {
     }
 }
 
-/// Floating feedback button (bottom-trailing, above tab bar).
-struct FeedbackFAB: View {
-    @Binding var isPresented: Bool
-    
+/// Floating Ember chat button (bottom-trailing, above tab bar).
+struct EmberChatFAB: View {
+    var heroImageName: String = "EmberHero"
+
     var body: some View {
-        Button(action: { isPresented = true }) {
-            Image(systemName: "megaphone.fill")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(EmberColors.cream)
-                .frame(width: 52, height: 52)
-                .background(
-                    Circle()
-                        .fill(EmberColors.ember)
-                        .shadow(color: EmberColors.ember.opacity(0.45), radius: 10, y: 4)
-                )
-                .overlay(
-                    Circle()
-                        .strokeBorder(EmberColors.dusk2.opacity(0.6), lineWidth: 2)
-                )
+        Button {
+            AnalyticsService.track("FAB.emberChat", opensScreen: true)
+            CompanionCenter.shared.openCheckIn(context: nil)
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(EmberColors.ember)
+                    .shadow(color: EmberColors.ember.opacity(0.45), radius: 10, y: 4)
+                Image(heroImageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 36, height: 36)
+                    .clipShape(Circle())
+                Circle()
+                    .strokeBorder(EmberColors.dusk2.opacity(0.6), lineWidth: 2)
+            }
+            .frame(width: 52, height: 52)
         }
-        .accessibilityLabel("Send feedback")
+        .accessibilityLabel("Message Ember")
         .padding(.trailing, 18)
         .padding(.bottom, 8)
     }

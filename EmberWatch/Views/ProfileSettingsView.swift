@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct ProfileSettingsView: View {
-    @Binding var isPresented: Bool
     @EnvironmentObject var friendsManager: FriendsManager
     @EnvironmentObject var characterManager: CharacterManager
     @EnvironmentObject var companionManager: CompanionManager
     @EnvironmentObject var avatarManager: AvatarManager
     @EnvironmentObject var levelManager: LevelManager
+    @EnvironmentObject var feedbackManager: FeedbackManager
     
     @AppStorage("profile.email") private var savedEmail: String = ""
     @AppStorage("profile.phone") private var savedPhone: String = ""
@@ -14,6 +14,7 @@ struct ProfileSettingsView: View {
     @State private var emailInput: String = ""
     @ObservedObject private var analytics = AnalyticsService.shared
     @State private var showingAnalytics = false
+    @State private var showingFeedback = false
     @AppStorage(CompanionSettings.morningEnabled) private var morningGreeting = true
     @AppStorage(CompanionSettings.proactiveEnabled) private var proactiveMessages = true
     @AppStorage(CompanionSettings.frequency) private var messageFrequency = 1
@@ -23,6 +24,7 @@ struct ProfileSettingsView: View {
     @State private var isSaving: Bool = false
     @State private var showingBuildPicker = false
     @State private var showingCompanionPicker = false
+    @State private var saveToast: String?
     
     var body: some View {
         NavigationView {
@@ -49,6 +51,40 @@ struct ProfileSettingsView: View {
                                 .padding(.horizontal)
                         }
                         .padding(.top, 12)
+
+                        Button {
+                            showingFeedback = true
+                            AnalyticsService.track("Profile.feedback", opensScreen: true)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "megaphone.fill")
+                                    .font(.title3)
+                                    .foregroundColor(EmberColors.ember)
+                                    .frame(width: 28)
+
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Feedback")
+                                        .font(.headline)
+                                        .foregroundColor(EmberColors.cream)
+                                    Text("Share ideas and upvote others")
+                                        .font(.subheadline)
+                                        .foregroundColor(EmberColors.cream.opacity(0.7))
+                                }
+
+                                Spacer()
+
+                                Image(systemName: "chevron.right")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundColor(EmberColors.cream.opacity(0.4))
+                            }
+                            .padding()
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(EmberColors.lightPlum)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal)
                         
                         VStack(alignment: .leading, spacing: 10) {
                             Text("Check-ins")
@@ -234,10 +270,28 @@ struct ProfileSettingsView: View {
                                 .fill(EmberColors.lightPlum)
                         )
                         .padding(.horizontal)
+
+                        FriendsAndShareSection()
+                            .padding(.horizontal, 16)
                         
                         Spacer()
                     }
-                    .padding(.bottom, 24)
+                    .padding(.bottom, 72)
+                }
+
+                if let saveToast {
+                    VStack {
+                        Spacer()
+                        Text(saveToast)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(EmberColors.ink)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .background(Capsule().fill(EmberColors.gold))
+                            .padding(.bottom, 24)
+                    }
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
                 }
             }
             .navigationTitle("Profile")
@@ -246,13 +300,6 @@ struct ProfileSettingsView: View {
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        isPresented = false
-                    }
-                    .foregroundColor(EmberColors.cream)
-                }
-                
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
                         save()
@@ -276,7 +323,12 @@ struct ProfileSettingsView: View {
                     .environmentObject(avatarManager)
                     .environmentObject(levelManager)
             }
+            .sheet(isPresented: $showingFeedback, onDismiss: { AnalyticsService.endScreen("Profile.feedback") }) {
+                FeedbackSheetView(isPresented: $showingFeedback)
+                    .environmentObject(feedbackManager)
+            }
         }
+        .navigationViewStyle(.stack)
     }
     
     private func save() {
@@ -301,9 +353,15 @@ struct ProfileSettingsView: View {
             
             await MainActor.run {
                 isSaving = false
-                isPresented = false
-                friendsManager.toast = "Profile updated!"
+                flashSaveToast("Profile updated!")
             }
+        }
+    }
+
+    private func flashSaveToast(_ text: String) {
+        withAnimation { saveToast = text }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+            withAnimation { if saveToast == text { saveToast = nil } }
         }
     }
 }

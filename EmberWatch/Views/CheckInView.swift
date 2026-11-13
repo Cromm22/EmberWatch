@@ -94,9 +94,10 @@ struct CheckInView: View {
                 }
                 .padding()
             }
-            .navigationTitle("Check In")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) { EmptyView() }
                 ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {

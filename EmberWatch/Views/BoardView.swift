@@ -19,8 +19,6 @@ struct BoardView: View {
     @EnvironmentObject var characterManager: CharacterManager
     @EnvironmentObject var companionManager: CompanionManager
     
-    @State private var showAddFriend = false
-    @State private var showProfileSettings = false
     @State private var showCharacterSheet = false
     @State private var showLookAndShop = false
     @State private var receivedChallenges: [(challengeId: CKRecord.ID, fromCode: String, fromName: String, date: Date)] = []
@@ -200,124 +198,6 @@ struct BoardView: View {
     private func syncBoardRankAndSparks() {
         levelManager.updateBoardRank(userRank)
         _ = sparksManager.earnBoardFirstIfEligible(rank: userRank)
-    }
-    
-    private var myFriendCodeCard: some View {
-        VStack(spacing: 12) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("My Friend Code")
-                        .font(.caption)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .foregroundColor(EmberColors.cream.opacity(0.7))
-                    
-                    Text(friendsManager.myFriendCode)
-                        .font(.system(size: 28, weight: .bold, design: .monospaced))
-                        .foregroundColor(EmberColors.ember)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
-                
-                Spacer()
-                
-                HStack(spacing: 8) {
-                    Button {
-                        showProfileSettings = true; AnalyticsService.track("Board.profileSettings", opensScreen: true)
-                    } label: {
-                        Image(systemName: "person.crop.circle")
-                            .font(.title3)
-                            .foregroundColor(EmberColors.ember)
-                            .padding(10)
-                            .background(Circle().fill(EmberColors.dusk))
-                    }
-                    .accessibilityLabel("Edit profile")
-                    
-                    Button {
-                        UIPasteboard.general.string = friendsManager.myFriendCode
-                        friendsManager.toast = "Code copied!"
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                            friendsManager.toast = nil
-                        }
-                    } label: {
-                        Image(systemName: "doc.on.doc.fill")
-                            .font(.title3)
-                            .foregroundColor(EmberColors.ember)
-                            .padding(10)
-                            .background(Circle().fill(EmberColors.dusk))
-                    }
-                    
-                    Button {
-                        shareCode()
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.title3)
-                            .foregroundColor(EmberColors.ember)
-                            .padding(10)
-                            .background(Circle().fill(EmberColors.dusk))
-                    }
-                }
-            }
-            
-            Button {
-                showAddFriend = true; AnalyticsService.track("Board.addFriend", opensScreen: true)
-            } label: {
-                HStack {
-                    Image(systemName: "person.badge.plus")
-                    Text("Add Friend")
-                        .font(.headline)
-                }
-                .foregroundColor(EmberColors.cream)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(EmberColors.ember)
-                )
-            }
-        }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(EmberColors.lightPlum)
-        )
-        .sheet(isPresented: $showAddFriend, onDismiss: { AnalyticsService.endScreen("Board.addFriend") }) {
-            AddFriendView()
-                .environmentObject(friendsManager)
-        }
-        .sheet(isPresented: $showProfileSettings, onDismiss: { AnalyticsService.endScreen("Board.profileSettings") }) {
-            ProfileSettingsView(isPresented: $showProfileSettings)
-                .environmentObject(friendsManager)
-                .environmentObject(characterManager)
-                .environmentObject(companionManager)
-                .environmentObject(avatarManager)
-                .environmentObject(levelManager)
-        }
-        .overlay(alignment: .top) {
-            if let toast = friendsManager.toast {
-                Text(toast)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(EmberColors.ink)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(EmberColors.gold))
-                    .offset(y: -40)
-                    .transition(.opacity)
-            }
-        }
-    }
-    
-    private func shareCode() {
-        let message = "Add me on EmberWatch! My friend code is \(friendsManager.myFriendCode)"
-        let activityVC = UIActivityViewController(
-            activityItems: [message],
-            applicationActivities: nil
-        )
-        
-        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let rootViewController = windowScene.windows.first?.rootViewController {
-            rootViewController.present(activityVC, animated: true)
-        }
     }
     
     private var challengesCard: some View {

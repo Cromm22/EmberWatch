@@ -1,14 +1,14 @@
 import SwiftUI
 import UIKit
 
-struct ShareView: View {
+/// Friend code + share-card content, shown on the Profile tab.
+struct FriendsAndShareSection: View {
     @EnvironmentObject var healthKitManager: HealthKitManager
     @EnvironmentObject var foodDataManager: FoodDataManager
     @EnvironmentObject var calorieGoalManager: CalorieGoalManager
     @EnvironmentObject var avatarManager: AvatarManager
     @EnvironmentObject var levelManager: LevelManager
     @EnvironmentObject var friendsManager: FriendsManager
-    @EnvironmentObject var sparksManager: SparksManager
     @EnvironmentObject var companionManager: CompanionManager
     @EnvironmentObject var characterManager: CharacterManager
     
@@ -18,43 +18,22 @@ struct ShareView: View {
     @State private var isAddingFriend = false
     
     var body: some View {
-        NavigationView {
-            ZStack {
-                EmberColors.dusk
-                    .ignoresSafeArea()
-                
-                ScrollView {
-                    VStack(spacing: 20) {
-                        shareCardPreview
-                        
-                        friendCodeSection
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 16)
-                }
-                
-                if let challengeToast {
-                    VStack {
-                        Spacer()
-                        Text(challengeToast)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(EmberColors.ink)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
-                            .background(Capsule().fill(EmberColors.gold))
-                            .padding(.bottom, 24)
-                    }
-                    .transition(.opacity)
-                }
-            }
-            .navigationTitle("Share")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarColorScheme(.light, for: .navigationBar)
-            .toolbarBackground(EmberColors.dusk, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+        VStack(spacing: 20) {
+            shareCardPreview
+            friendCodeSection
         }
-        .navigationViewStyle(.stack)
+        .overlay(alignment: .bottom) {
+            if let challengeToast {
+                Text(challengeToast)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(EmberColors.ink)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Capsule().fill(EmberColors.gold))
+                    .padding(.bottom, 8)
+                    .transition(.opacity)
+            }
+        }
     }
     
     private var shareCardPreview: some View {
@@ -92,7 +71,7 @@ struct ShareView: View {
                 Spacer()
                 Button {
                     UIPasteboard.general.string = friendsManager.myFriendCode
-                    AnalyticsService.track("Share.copyFriendCode")
+                    AnalyticsService.track("Profile.copyFriendCode")
                     flash("Code copied")
                 } label: {
                     Label("Copy", systemImage: "doc.on.doc")
@@ -108,7 +87,7 @@ struct ShareView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(EmberColors.ember)
-                .simultaneousGesture(TapGesture().onEnded { AnalyticsService.track("Share.shareFriendCode") })
+                .simultaneousGesture(TapGesture().onEnded { AnalyticsService.track("Profile.shareFriendCode") })
                 .accessibilityLabel("Share friend code")
             }
             .padding()
@@ -155,7 +134,7 @@ struct ShareView: View {
         let code = friendCodeInput
         isAddingFriend = true
         addStatus = nil
-        AnalyticsService.track("Share.addFriend")
+        AnalyticsService.track("Profile.addFriend")
         Task {
             do {
                 try await friendsManager.addFriend(code: code)
@@ -180,22 +159,6 @@ struct ShareView: View {
         }
     }
     
-    private func shareCard() {
-        let renderer = ImageRenderer(content: shareCardPreview.frame(width: 375))
-        renderer.scale = 3.0
-        
-        if let image = renderer.uiImage {
-            let activityVC = UIActivityViewController(
-                activityItems: [image, "Check out my EmberWatch progress! 🔥"],
-                applicationActivities: nil
-            )
-            
-            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-               let rootViewController = windowScene.windows.first?.rootViewController {
-                rootViewController.present(activityVC, animated: true)
-            }
-        }
-    }
 }
 
 struct ShareCard: View {
