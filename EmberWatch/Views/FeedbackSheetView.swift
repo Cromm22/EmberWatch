@@ -386,15 +386,15 @@ struct EmberChatFAB: View {
         } label: {
             ZStack {
                 Circle()
-                    .fill(EmberColors.ember)
-                    .shadow(color: EmberColors.ember.opacity(0.45), radius: 10, y: 4)
+                    .fill(Color(hex: "#FAF7F2"))
+                    .shadow(color: Color.black.opacity(0.14), radius: 8, y: 3)
                 Image(heroImageName)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 36, height: 36)
                     .clipShape(Circle())
                 Circle()
-                    .strokeBorder(EmberColors.dusk2.opacity(0.6), lineWidth: 2)
+                    .strokeBorder(Color.black.opacity(0.08), lineWidth: 1)
             }
             .frame(width: 52, height: 52)
         }
