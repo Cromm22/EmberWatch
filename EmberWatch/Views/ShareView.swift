@@ -102,7 +102,7 @@ struct ShareView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(EmberColors.ember)
-                ShareLink(item: "Add me on QuestFit! My friend code is \(friendsManager.myFriendCode)") {
+                ShareLink(item: "Add me on EmberWatch! My friend code is \(friendsManager.myFriendCode)") {
                     Image(systemName: "square.and.arrow.up")
                         .font(.subheadline.weight(.semibold))
                 }
@@ -186,7 +186,7 @@ struct ShareView: View {
         
         if let image = renderer.uiImage {
             let activityVC = UIActivityViewController(
-                activityItems: [image, "Check out my QuestFit progress! 🔥"],
+                activityItems: [image, "Check out my EmberWatch progress! 🔥"],
                 applicationActivities: nil
             )
             
@@ -267,7 +267,7 @@ struct ShareCard: View {
                 Image(systemName: "flame.fill")
                     .foregroundColor(EmberColors.ember)
                 
-                Text("QuestFit")
+                Text("EmberWatch")
                     .font(.headline)
                     .foregroundColor(EmberColors.cream)
             }
