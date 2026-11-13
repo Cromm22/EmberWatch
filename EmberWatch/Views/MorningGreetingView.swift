@@ -10,8 +10,8 @@ struct MorningGreetingView: View {
     @ObservedObject private var center = CompanionCenter.shared
     @AppStorage(CompanionSettings.morningEnabled) private var enabled = true
     @AppStorage("profile.realName") private var realName = ""
+    @Binding var dismissed: Bool
     @State private var collapsed = false
-    @State private var dismissed = false
 
     private var dayKey: String { CompanionCenter.dayKey() }
     var heroImage: String { characterManager.selectedBuild?.heroImageName ?? "EmberHero" }
@@ -21,9 +21,7 @@ struct MorningGreetingView: View {
 
     var body: some View {
         Group {
-            if !enabled || dismissed {
-                checkInPill
-            } else {
+            if enabled && !dismissed {
                 card
             }
         }
@@ -31,25 +29,6 @@ struct MorningGreetingView: View {
             dismissed = UserDefaults.standard.bool(forKey: "companion.greetingDismissed.\(dayKey)")
             collapsed = UserDefaults.standard.bool(forKey: "companion.greetingCollapsed.\(dayKey)")
             center.refreshMood()
-        }
-    }
-
-    private var checkInPill: some View {
-        HStack {
-            Spacer()
-            Button {
-                AnalyticsService.track("Companion.checkInButton")
-                center.openCheckIn(context: nil)
-            } label: {
-                HStack(spacing: 6) {
-                    Image(heroImage).resizable().scaledToFit().frame(width: 22, height: 22)
-                    Text("Check In").font(.caption.weight(.semibold)).lineLimit(1)
-                }
-                .foregroundColor(EmberColors.ember)
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Capsule().fill(EmberColors.lightPlum))
-            }
-            .buttonStyle(.plain)
         }
     }
 
@@ -103,15 +82,6 @@ struct MorningGreetingView: View {
                 } else {
                     chips
                 }
-                Button {
-                    AnalyticsService.track("Companion.greetingCheckIn")
-                    center.openCheckIn(context: center.mood.map { "Mood today: \($0.chipTitle)" })
-                } label: {
-                    Label("Check In", systemImage: "bubble.left.and.bubble.right.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(EmberColors.ember)
-                }
-                .buttonStyle(.plain)
             }
         }
         .padding(14)

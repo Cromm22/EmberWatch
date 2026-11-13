@@ -26,6 +26,10 @@ struct HomeView: View {
     @State private var showingWeeklyProgress = false
     @State private var showingHealthConnect = false
     @AppStorage("emberWatch.lastGreetingDate") private var lastGreetingDateString: String = ""
+    @AppStorage(CompanionSettings.morningEnabled) private var morningGreetingEnabled = true
+    @State private var greetingDismissed = UserDefaults.standard.bool(
+        forKey: "companion.greetingDismissed.\(CompanionCenter.dayKey())"
+    )
     
     // XP animation states
     @State private var xpBarScale: CGFloat = 1.0
@@ -50,7 +54,9 @@ struct HomeView: View {
                 
                 ScrollView {
                     VStack(spacing: 20) {
-                        MorningGreetingView()
+                        if morningGreetingEnabled && !greetingDismissed {
+                            MorningGreetingView(dismissed: $greetingDismissed)
+                        }
 
                         remainingCaloriesCard
                         
@@ -170,6 +176,9 @@ struct HomeView: View {
                 syncRPGProgress()
                 startWaveAnimation()
                 checkAndShowDailyGreeting()
+                greetingDismissed = UserDefaults.standard.bool(
+                    forKey: "companion.greetingDismissed.\(CompanionCenter.dayKey())"
+                )
             }
             .onChange(of: healthKitManager.totalCaloriesBurned) { _, _ in
                 syncRPGProgress()
