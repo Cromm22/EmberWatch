@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify QuestFit enters Home without onboarding, for fresh and upgrade launches.
+"""Verify EmberWatch enters Home without onboarding, for fresh and upgrade launches.
 
 Mirrors EmberWatch/Managers/LaunchDefaults.swift so the defaulting contract can
 be checked without an iOS simulator. Also scans the tree for leftover

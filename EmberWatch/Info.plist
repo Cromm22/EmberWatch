@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>QuestFit</string>
+	<string>EmberWatch</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>QuestFit</string>
+	<string>EmberWatch</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -36,9 +36,9 @@
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>QuestFit reads your Apple Watch workouts, active energy (Move), and exercise minutes from Apple Health so they show up on the Workout tab and in your remaining calories.</string>
+	<string>EmberWatch reads your Apple Watch workouts, active energy (Move), and exercise minutes from Apple Health so they show up on the Workout tab and in your remaining calories.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>QuestFit needs permission to update your health data.</string>
+	<string>EmberWatch needs permission to update your health data.</string>
 	<key>EMBER_FEEDBACK_WEBHOOK_URL</key>
 	<string></string>
 	<key>FATSECRET_CLIENT_ID</key>
@@ -46,12 +46,12 @@
 	<key>FATSECRET_CLIENT_SECRET</key>
 	<string></string>
 	<key>NSCameraUsageDescription</key>
-	<string>QuestFit needs camera access to scan food barcodes and photograph meals so we can estimate nutrition.</string>
+	<string>EmberWatch needs camera access to scan food barcodes and photograph meals so we can estimate nutrition.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>QuestFit needs access to your contacts to help you add friends who are already using the app.</string>
+	<string>EmberWatch needs access to your contacts to help you add friends who are already using the app.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>QuestFit uses the microphone so you can log food, workouts, and weight by speaking.</string>
+	<string>EmberWatch uses the microphone so you can log food, workouts, and weight by speaking.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>QuestFit uses speech recognition to turn what you say into food searches, workouts, and weight entries.</string>
+	<string>EmberWatch uses speech recognition to turn what you say into food searches, workouts, and weight entries.</string>
 </dict>
 </plist>
