@@ -18,9 +18,8 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = 0
     @ObservedObject private var companionCenter = CompanionCenter.shared
-    private static let analyticsTabNames: [Int: String] = [0: "Home", 1: "Food", 2: "Workout", 3: "Quests", 4: "Share"]
-    @State private var showingFeedback = false
-    @State private var showFeedbackFAB = false
+    private static let analyticsTabNames: [Int: String] = [0: "Home", 1: "Food", 2: "Workout", 3: "Quests", 4: "Profile"]
+    @State private var showEmberChatFAB = false
     @State private var showLevelUpCelebration = false
     @State private var celebrationLevel: Int = 0
     @State private var showEvolutionCelebration = false
@@ -223,9 +222,9 @@ struct ContentView: View {
                     .environmentObject(characterManager)
                     .environmentObject(companionManager)
                 
-                ShareView()
+                ProfileSettingsView()
                     .tabItem {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label("Profile", systemImage: "person")
                     }
                     .tag(4)
                     .environmentObject(healthKitManager)
@@ -237,11 +236,12 @@ struct ContentView: View {
                     .environmentObject(sparksManager)
                     .environmentObject(companionManager)
                     .environmentObject(characterManager)
+                    .environmentObject(feedbackManager)
             }
             .tint(EmberColors.ember)
             
-            if showFeedbackFAB {
-                FeedbackFAB(isPresented: $showingFeedback)
+            if showEmberChatFAB {
+                EmberChatFAB(heroImageName: characterManager.selectedBuild?.heroImageName ?? "EmberHero")
                     .padding(.bottom, 56)
                     .transition(.opacity)
             }
@@ -250,14 +250,10 @@ struct ContentView: View {
                 .environmentObject(emberTalkManager)
                 .frame(maxWidth: .infinity)
         }
-        .sheet(isPresented: $showingFeedback) {
-            FeedbackSheetView(isPresented: $showingFeedback)
-                .environmentObject(feedbackManager)
-        }
         .task {
             // Defer FAB until after tab content has a chance to mount.
             try? await Task.sleep(nanoseconds: 150_000_000)
-            showFeedbackFAB = true
+            showEmberChatFAB = true
         }
         .onAppear {
             let appearance = UITabBarAppearance()
