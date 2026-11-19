@@ -19,8 +19,6 @@ struct BoardView: View {
     @EnvironmentObject var characterManager: CharacterManager
     @EnvironmentObject var companionManager: CompanionManager
     
-    @State private var showCharacterSheet = false
-    @State private var showLookAndShop = false
     @State private var receivedChallenges: [(challengeId: CKRecord.ID, fromCode: String, fromName: String, date: Date)] = []
     
     private var allEntries: [BoardEntry] {
@@ -141,38 +139,6 @@ struct BoardView: View {
                 }
             }
             .navigationTitle("Progress")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Menu {
-                        Button { showCharacterSheet = true; AnalyticsService.track("Board.characterSheet", opensScreen: true) } label: {
-                            Label("Hero & Stats", systemImage: "shield.lefthalf.filled")
-                        }
-                        Button { showLookAndShop = true; AnalyticsService.track("Board.lookAndShop", opensScreen: true) } label: {
-                            Label("Shop", systemImage: "bag.fill")
-                        }
-                    } label: {
-                        Image(systemName: "shield.lefthalf.filled")
-                            .foregroundColor(EmberColors.ember)
-                    }
-                    .accessibilityLabel("Hero and shop")
-                }
-            }
-            .sheet(isPresented: $showCharacterSheet, onDismiss: { AnalyticsService.endScreen("Board.characterSheet") }) {
-                CharacterSheetView(isPresented: $showCharacterSheet)
-                    .environmentObject(characterManager)
-                    .environmentObject(levelManager)
-                    .environmentObject(avatarManager)
-                    .environmentObject(companionManager)
-                    .environmentObject(sparksManager)
-            }
-            .sheet(isPresented: $showLookAndShop, onDismiss: { AnalyticsService.endScreen("Board.lookAndShop") }) {
-                AvatarPickerView()
-                    .environmentObject(avatarManager)
-                    .environmentObject(levelManager)
-                    .environmentObject(sparksManager)
-                    .environmentObject(companionManager)
-                    .environmentObject(characterManager)
-            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)
