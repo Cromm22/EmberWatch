@@ -1,59 +1,26 @@
 import SwiftUI
 import UIKit
 
-/// Friend code + share-card content, shown on the Profile tab.
+/// Friend code content, shown on the Profile tab.
 struct FriendsAndShareSection: View {
-    @EnvironmentObject var healthKitManager: HealthKitManager
-    @EnvironmentObject var foodDataManager: FoodDataManager
-    @EnvironmentObject var calorieGoalManager: CalorieGoalManager
-    @EnvironmentObject var avatarManager: AvatarManager
-    @EnvironmentObject var levelManager: LevelManager
     @EnvironmentObject var friendsManager: FriendsManager
-    @EnvironmentObject var companionManager: CompanionManager
-    @EnvironmentObject var characterManager: CharacterManager
     
     @State private var challengeToast: String?
-    @State private var friendCodeInput = ""
-    @State private var addStatus: (ok: Bool, text: String)?
-    @State private var isAddingFriend = false
     
     var body: some View {
-        VStack(spacing: 20) {
-            shareCardPreview
-            friendCodeSection
-        }
-        .overlay(alignment: .bottom) {
-            if let challengeToast {
-                Text(challengeToast)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(EmberColors.ink)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(Capsule().fill(EmberColors.gold))
-                    .padding(.bottom, 8)
-                    .transition(.opacity)
+        friendCodeSection
+            .overlay(alignment: .bottom) {
+                if let challengeToast {
+                    Text(challengeToast)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(EmberColors.ink)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Capsule().fill(EmberColors.gold))
+                        .padding(.bottom, 8)
+                        .transition(.opacity)
+                }
             }
-        }
-    }
-    
-    private var shareCardPreview: some View {
-        ShareCard(
-            level: levelManager.level,
-            xp: levelManager.totalXP,
-            goal: Int(calorieGoalManager.dailyCalorieGoal),
-            burned: Int(healthKitManager.totalCaloriesBurned),
-            eaten: Int(foodDataManager.totalCaloriesConsumed),
-            remaining: Int(calorieGoalManager.calculateRemainingCalories(
-                burned: healthKitManager.totalCaloriesBurned,
-                consumed: foodDataManager.totalCaloriesConsumed
-            )),
-            avatarStyle: avatarManager.selectedStyle,
-            companionSpecies: companionManager.selectedSpecies,
-            companionStage: companionManager.stage(forLevel: levelManager.level),
-            companionTier: companionManager.tier(forLevel: levelManager.level),
-            heroImageName: characterManager.selectedBuild?.heroImageName,
-            heroAccessibilityName: characterManager.selectedBuild?.displayName ?? "Hero"
-        )
     }
     
     private var friendCodeSection: some View {
@@ -92,63 +59,6 @@ struct FriendsAndShareSection: View {
             }
             .padding()
             .background(RoundedRectangle(cornerRadius: 14).fill(EmberColors.lightPlum))
-
-            Text("Add a friend")
-                .font(.headline)
-                .foregroundColor(EmberColors.cream)
-            VStack(alignment: .leading, spacing: 10) {
-                TextField("Enter friend code", text: $friendCodeInput)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .font(.system(.body, design: .monospaced))
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(EmberColors.dusk))
-                    .onChange(of: friendCodeInput) { _, _ in addStatus = nil }
-                Button(action: addFriendByCode) {
-                    HStack {
-                        if isAddingFriend { ProgressView().tint(.white) }
-                        Text("Add Friend").font(.headline)
-                    }
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(EmberColors.ember.opacity(canAdd ? 1 : 0.4)))
-                }
-                .disabled(!canAdd)
-                if let addStatus {
-                    Label(addStatus.text, systemImage: addStatus.ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(addStatus.ok ? .green : .red)
-                }
-            }
-            .padding()
-            .background(RoundedRectangle(cornerRadius: 14).fill(EmberColors.lightPlum))
-        }
-    }
-
-    private var canAdd: Bool {
-        !isAddingFriend && !friendCodeInput.trimmingCharacters(in: .whitespaces).isEmpty
-    }
-
-    private func addFriendByCode() {
-        let code = friendCodeInput
-        isAddingFriend = true
-        addStatus = nil
-        AnalyticsService.track("Profile.addFriend")
-        Task {
-            do {
-                try await friendsManager.addFriend(code: code)
-                await MainActor.run {
-                    isAddingFriend = false
-                    addStatus = (true, "Friend added!")
-                    friendCodeInput = ""
-                }
-            } catch {
-                await MainActor.run {
-                    isAddingFriend = false
-                    addStatus = (false, error.localizedDescription)
-                }
-            }
         }
     }
 
