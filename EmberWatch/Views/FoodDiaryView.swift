@@ -512,7 +512,7 @@ struct FoodEntryRow: View {
                         .multilineTextAlignment(.leading)
                     
                     HStack(spacing: 12) {
-                        Label("\(Int(entry.calories)) cal", systemImage: "flame.fill")
+                        Text("\(Int(entry.calories)) cal")
                         Text(entry.amountDisplayLabel)
                             .font(.caption)
                             .foregroundColor(EmberColors.ember)
