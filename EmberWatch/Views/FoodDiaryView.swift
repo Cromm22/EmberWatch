@@ -505,15 +505,6 @@ struct FoodEntryRow: View {
     var body: some View {
         Button(action: { onTap?() }) {
             HStack(spacing: 16) {
-                Image(systemName: mealTypeIcon)
-                    .font(.title2)
-                    .foregroundColor(EmberColors.ember)
-                    .frame(width: 44, height: 44)
-                    .background(
-                        Circle()
-                            .fill(EmberColors.dusk)
-                    )
-                
                 VStack(alignment: .leading, spacing: 4) {
                     Text(entry.name)
                         .font(.headline)
@@ -550,10 +541,6 @@ struct FoodEntryRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Tap to edit amount. Swipe left to delete.")
-    }
-    
-    private var mealTypeIcon: String {
-        MealType(rawValue: entry.resolvedMealType)?.icon ?? "fork.knife"
     }
 }
 
