@@ -201,27 +201,6 @@ struct ProfileSettingsView: View {
                                 .foregroundColor(EmberColors.cream.opacity(0.55))
                         }
                         .padding(.horizontal)
-                        
-                        // Info box
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "info.circle.fill")
-                                    .foregroundColor(EmberColors.ember)
-                                Text("Privacy Note")
-                                    .font(.headline)
-                                    .foregroundColor(EmberColors.cream)
-                            }
-                            
-                            Text("Email and phone are stored in CloudKit and used only for friend discovery. You only need to provide one — either is enough.")
-                                .font(.subheadline)
-                                .foregroundColor(EmberColors.cream.opacity(0.7))
-                        }
-                        .padding()
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(EmberColors.lightPlum)
-                        )
-                        .padding(.horizontal)
 
                         FriendsAndShareSection()
                             .padding(.horizontal, 16)
