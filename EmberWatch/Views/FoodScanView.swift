@@ -74,7 +74,6 @@ struct FoodScanSheet: View {
     @State private var pendingError: FoodScanError?
     @State private var showError = false
     @State private var showCamera = false
-    @State private var didAutoOpenCamera = false
     @State private var analyzeTask: Task<Void, Never>?
 
     private enum Phase: Equatable {
@@ -166,21 +165,9 @@ struct FoodScanSheet: View {
             )
             .ignoresSafeArea()
         }
-        .onAppear {
-            autoOpenCameraIfNeeded()
-        }
         .interactiveDismissDisabled(phase == .analyzing)
         .onDisappear {
             analyzeTask?.cancel()
-        }
-    }
-
-    private func autoOpenCameraIfNeeded() {
-        guard !didAutoOpenCamera else { return }
-        guard UIImagePickerController.isSourceTypeAvailable(.camera) else { return }
-        didAutoOpenCamera = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            showCamera = true
         }
     }
 
