@@ -11,7 +11,6 @@ struct ProfileSettingsView: View {
     @AppStorage("profile.email") private var savedEmail: String = ""
     @AppStorage("profile.phone") private var savedPhone: String = ""
     
-    @State private var emailInput: String = ""
     @ObservedObject private var analytics = AnalyticsService.shared
     @State private var showingAnalytics = false
     @State private var showingFeedback = false
@@ -20,7 +19,6 @@ struct ProfileSettingsView: View {
     @AppStorage(CompanionSettings.frequency) private var messageFrequency = 1
     @AppStorage("profile.realName") private var savedRealName: String = ""
     @State private var realNameInput: String = ""
-    @State private var phoneInput: String = ""
     @State private var isSaving: Bool = false
     @State private var showingBuildPicker = false
     @State private var showingCompanionPicker = false
@@ -203,52 +201,6 @@ struct ProfileSettingsView: View {
                                 .foregroundColor(EmberColors.cream.opacity(0.55))
                         }
                         .padding(.horizontal)
-
-                        // Email field
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Email")
-                                .font(.headline)
-                                .foregroundColor(EmberColors.cream)
-                            
-                            TextField("Optional", text: $emailInput)
-                                .keyboardType(.emailAddress)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .font(.body)
-                                .foregroundColor(EmberColors.cream)
-                                .padding()
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(EmberColors.lightPlum)
-                                )
-                            
-                            Text("We'll normalize this as lowercase")
-                                .font(.caption)
-                                .foregroundColor(EmberColors.cream.opacity(0.55))
-                        }
-                        .padding(.horizontal)
-                        
-                        // Phone field
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Phone")
-                                .font(.headline)
-                                .foregroundColor(EmberColors.cream)
-                            
-                            TextField("Optional", text: $phoneInput)
-                                .keyboardType(.phonePad)
-                                .font(.body)
-                                .foregroundColor(EmberColors.cream)
-                                .padding()
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(EmberColors.lightPlum)
-                                )
-                            
-                            Text("Only digits are used for matching")
-                                .font(.caption)
-                                .foregroundColor(EmberColors.cream.opacity(0.55))
-                        }
-                        .padding(.horizontal)
                         
                         // Info box
                         VStack(alignment: .leading, spacing: 8) {
@@ -309,9 +261,7 @@ struct ProfileSettingsView: View {
                 }
             }
             .onAppear {
-                emailInput = savedEmail
                 realNameInput = savedRealName
-                phoneInput = savedPhone
             }
             .sheet(isPresented: $showingBuildPicker, onDismiss: { AnalyticsService.endScreen("ProfileSettings.buildPicker") }) {
                 BuildChoiceSheet(isPresented: $showingBuildPicker, allowsSkip: false)
@@ -334,21 +284,14 @@ struct ProfileSettingsView: View {
     private func save() {
         isSaving = true
         
-        // Trim inputs
-        let email = emailInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        let phone = phoneInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        // Save locally
-        savedEmail = email
         let realName = realNameInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        savedPhone = phone
         
         // Update CloudKit
         Task {
             await friendsManager.setMyRealName(realName)
             await friendsManager.updateMyContactInfo(
-                email: email.isEmpty ? nil : email,
-                phone: phone.isEmpty ? nil : phone
+                email: savedEmail.isEmpty ? nil : savedEmail,
+                phone: savedPhone.isEmpty ? nil : savedPhone
             )
             
             await MainActor.run {
