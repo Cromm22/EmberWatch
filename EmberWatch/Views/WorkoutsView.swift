@@ -75,6 +75,9 @@ struct WorkoutsView: View {
     /// Workout to edit
     @State private var workoutToEdit: WorkoutData?
     @State private var showingHealthConnect = false
+    @State private var showingCopyFrom = false
+    @State private var copyToastMessage: String?
+    @ObservedObject private var workoutFavorites = WorkoutFavoritesStore.shared
     
     private enum QuickAddField: Hashable {
         case distance, time, calories
@@ -119,6 +122,7 @@ struct WorkoutsView: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         caloriesSummaryCard
+                        activityHeader
                         
                         if healthKitManager.workouts.isEmpty && !healthKitManager.isLoading {
                             emptyStateView
@@ -134,20 +138,40 @@ struct WorkoutsView: View {
                 }
             }
             .overlay(alignment: .bottom) {
-                if let banner = levelManager.levelUpBanner {
-                    CelebrationToastAnchor {
-                        CelebrationToastCard(
-                            accent: EmberColors.gold,
-                            secondaryAccent: EmberColors.ember
-                        ) {
-                            Text(banner)
-                                .font(.headline)
-                                .foregroundColor(EmberColors.ink)
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                VStack(spacing: 10) {
+                    if let copyToastMessage {
+                        Text(copyToastMessage)
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                            .foregroundColor(EmberColors.cream)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .background(
+                                Capsule()
+                                    .fill(EmberColors.dusk2.opacity(0.95))
+                                    .overlay(
+                                        Capsule()
+                                            .strokeBorder(EmberColors.ember.opacity(0.45), lineWidth: 1)
+                                    )
+                            )
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                            .allowsHitTesting(false)
                     }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    if let banner = levelManager.levelUpBanner {
+                        CelebrationToastAnchor {
+                            CelebrationToastCard(
+                                accent: EmberColors.gold,
+                                secondaryAccent: EmberColors.ember
+                            ) {
+                                Text(banner)
+                                    .font(.headline)
+                                    .foregroundColor(EmberColors.ink)
+                                    .multilineTextAlignment(.leading)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: levelManager.levelUpBanner)
@@ -214,6 +238,14 @@ struct WorkoutsView: View {
                 HealthConnectView(showsDismissButton: true)
                     .environmentObject(healthKitManager)
             }
+            .sheet(isPresented: $showingCopyFrom, onDismiss: { AnalyticsService.endScreen("Workouts.copyFrom") }) {
+                CopyWorkoutsSheet { count in
+                    showCopyToast(count == 0 ? "Nothing to copy" : "Copied \(count) workout\(count == 1 ? "" : "s")")
+                }
+                .environmentObject(healthKitManager)
+                .environmentObject(levelManager)
+                .presentationDetents([.medium, .large])
+            }
         }
         .navigationViewStyle(.stack)
     }
@@ -221,6 +253,27 @@ struct WorkoutsView: View {
     /// Read-only XP hook after HealthKit/local workouts are already in `healthKitManager.workouts`.
     private func observeLoggedWorkouts() {
         levelManager.observeWorkouts(healthKitManager.workouts)
+    }
+
+    private func showCopyToast(_ message: String) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            copyToastMessage = message
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+            withAnimation(.easeInOut(duration: 0.25)) {
+                if copyToastMessage == message {
+                    copyToastMessage = nil
+                }
+            }
+        }
+    }
+
+    private func logFavorite(_ favorite: FavoriteWorkout) {
+        healthKitManager.addLocalWorkout(favorite.asLocalWorkout)
+        observeLoggedWorkouts()
+        emberTalkManager.showWorkoutPhrase()
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        AnalyticsService.track("Workouts.favoriteLog")
     }
     
     private func updateFlamePulse() {
@@ -272,6 +325,23 @@ struct WorkoutsView: View {
                     .padding(.horizontal, 4)
             }
             
+            if !workoutFavorites.favorites.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Favorites")
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
+                        .foregroundColor(EmberColors.cream.opacity(0.85))
+                        .padding(.horizontal, 4)
+
+                    ForEach(workoutFavorites.favorites) { favorite in
+                        FavoriteWorkoutRow(favorite: favorite) {
+                            logFavorite(favorite)
+                        }
+                    }
+                }
+                .padding(.bottom, 4)
+            }
+
             VStack(spacing: 10) {
                 ForEach(quickAddExercises) { exercise in
                     quickAddRow(exercise)
@@ -311,34 +381,41 @@ struct WorkoutsView: View {
         let isExpanded = expandedQuickAddID == exercise.id
         
         return VStack(alignment: .leading, spacing: 0) {
-            Button {
-                toggleQuickAdd(exercise)
-            } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: exercise.icon)
-                        .font(.title2)
-                        .foregroundColor(EmberColors.ember)
-                        .frame(width: 44, height: 44)
-                        .background(
-                            Circle()
-                                .fill(EmberColors.dusk)
-                        )
-                    
-                    Text(exercise.name)
-                        .font(.headline)
-                        .foregroundColor(EmberColors.cream)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    
-                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(EmberColors.cream.opacity(0.5))
+            HStack(spacing: 0) {
+                Button {
+                    toggleQuickAdd(exercise)
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: exercise.icon)
+                            .font(.title2)
+                            .foregroundColor(EmberColors.ember)
+                            .frame(width: 44, height: 44)
+                            .background(
+                                Circle()
+                                    .fill(EmberColors.dusk)
+                            )
+
+                        Text(exercise.name)
+                            .font(.headline)
+                            .foregroundColor(EmberColors.cream)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                        Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(EmberColors.cream.opacity(0.5))
+                    }
+                    .padding(.leading, 14)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+
+                FavoriteStarButton(isOn: workoutFavorites.isFavorite(favoriteTarget(for: exercise))) {
+                    workoutFavorites.toggle(favoriteTarget(for: exercise))
+                }
+                .padding(.trailing, 10)
             }
-            .buttonStyle(.plain)
             
             if isExpanded {
                 quickAddDrawer(for: exercise)
@@ -437,6 +514,11 @@ struct WorkoutsView: View {
             .buttonStyle(.plain)
             .disabled(!canLogQuickAdd(for: exercise))
             .padding(.top, 4)
+
+            FavoriteToggleCapsule(isOn: workoutFavorites.isFavorite(makeQuickAddWorkout(exercise))) {
+                workoutFavorites.toggle(makeQuickAddWorkout(exercise))
+            }
+            .frame(maxWidth: .infinity)
         }
     }
     
@@ -547,17 +629,30 @@ struct WorkoutsView: View {
         caloriesText = ""
     }
     
-    private func logQuickAdd(_ exercise: QuickAddExercise) {
-        focusedQuickField = nil
-        
+    private func templateWorkout(for exercise: QuickAddExercise) -> WorkoutData {
+        WorkoutData(
+            workoutType: exercise.type,
+            duration: TimeInterval(30 * 60),
+            caloriesBurned: 0,
+            startDate: Date(),
+            customName: exercise.name.capitalizedWordsPreservingAcronyms,
+            isLocal: true
+        )
+    }
+
+    private func favoriteTarget(for exercise: QuickAddExercise) -> WorkoutData {
+        expandedQuickAddID == exercise.id ? makeQuickAddWorkout(exercise) : templateWorkout(for: exercise)
+    }
+
+    private func makeQuickAddWorkout(_ exercise: QuickAddExercise) -> WorkoutData {
         let minutes = max(1, Int(timeText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 30)
         let caloriesTrimmed = caloriesText.trimmingCharacters(in: .whitespacesAndNewlines)
         let calories = Double(caloriesTrimmed) ?? 0
-        
+
         let metric = metricField(for: exercise)
         let distanceTrimmed = distanceText.trimmingCharacters(in: .whitespacesAndNewlines)
         let rawDistance = Double(distanceTrimmed).flatMap { $0 > 0 ? $0 : nil }
-        
+
         let distanceValue: Double?
         let unit: WorkoutDistanceUnit
         switch metric {
@@ -574,8 +669,8 @@ struct WorkoutsView: View {
             distanceValue = rawDistance
             unit = rowingUnit
         }
-        
-        let workout = WorkoutData(
+
+        return WorkoutData(
             workoutType: exercise.type,
             duration: TimeInterval(minutes * 60),
             caloriesBurned: max(0, calories),
@@ -585,23 +680,50 @@ struct WorkoutsView: View {
             distanceUnit: unit,
             isLocal: true
         )
-        
+    }
+
+    private func logQuickAdd(_ exercise: QuickAddExercise) {
+        focusedQuickField = nil
+
         // Local list only — does not write HealthKit / Active Energy.
-        healthKitManager.addLocalWorkout(workout)
+        healthKitManager.addLocalWorkout(makeQuickAddWorkout(exercise))
         // XP observer only — does not change the local workout list or HealthKit.
         levelManager.observeWorkouts(healthKitManager.workouts)
-        
+
         emberTalkManager.showWorkoutPhrase()
-        
+
         withAnimation(.easeInOut(duration: 0.28)) {
             expandedQuickAddID = nil
             resetQuickAddFields()
         }
-        
+
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
     
     // MARK: - Summary / list
+
+    private var activityHeader: some View {
+        HStack(spacing: 8) {
+            Text("Today's activity")
+                .font(.title3)
+                .fontWeight(.semibold)
+                .foregroundColor(EmberColors.cream)
+            Spacer()
+            Button {
+                showingCopyFrom = true
+                AnalyticsService.track("Workouts.copyFrom", opensScreen: true)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar.badge.clock")
+                    Text("Copy")
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(EmberColors.ember)
+            }
+            .accessibilityLabel("Copy workouts from a previous day")
+        }
+        .padding(.horizontal, 4)
+    }
     
     private var caloriesSummaryCard: some View {
         VStack(spacing: 8) {
@@ -659,15 +781,34 @@ struct WorkoutsView: View {
     
     private var workoutsList: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Today's activity")
-                .font(.title3)
-                .fontWeight(.semibold)
-                .foregroundColor(EmberColors.cream)
-                .padding(.horizontal, 4)
-            
             ForEach(healthKitManager.workouts) { workout in
-                WorkoutDetailRow(workout: workout) {
+                WorkoutDetailRow(
+                    workout: workout,
+                    isFavorite: workoutFavorites.isFavorite(workout),
+                    onToggleFavorite: { workoutFavorites.toggle(workout) }
+                ) {
                     workoutToEdit = workout
+                }
+                .contextMenu {
+                    Button {
+                        workoutFavorites.toggle(workout)
+                    } label: {
+                        Label(
+                            workoutFavorites.isFavorite(workout) ? "Remove from Favorites" : "Add to Favorites",
+                            systemImage: workoutFavorites.isFavorite(workout) ? "star.slash" : "star"
+                        )
+                    }
+                }
+                .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                    Button {
+                        workoutFavorites.toggle(workout)
+                    } label: {
+                        Label(
+                            workoutFavorites.isFavorite(workout) ? "Unfavorite" : "Favorite",
+                            systemImage: workoutFavorites.isFavorite(workout) ? "star.slash" : "star.fill"
+                        )
+                    }
+                    .tint(EmberColors.gold)
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
@@ -732,21 +873,21 @@ struct WorkoutsView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(EmberColors.ember)
             } else {
-                Button("Not seeing Apple Watch data?") {
+                Button("Not seeing your device's data?") {
                     showingHealthConnect = true; AnalyticsService.track("Workouts.healthConnect", opensScreen: true)
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(EmberColors.ember)
             }
         }
-        .padding(.top, 40)
+        .padding(.top, 16)
     }
     
     private var emptyStateSymbol: String {
         switch healthKitManager.authorizationStatus {
         case .authorized: return "figure.walk"
         case .denied: return "heart.slash"
-        case .notDetermined: return "applewatch"
+        case .notDetermined: return "heart.circle"
         }
     }
     
@@ -754,18 +895,18 @@ struct WorkoutsView: View {
         switch healthKitManager.authorizationStatus {
         case .authorized: return "No workouts today"
         case .denied: return "Health access is off"
-        case .notDetermined: return "Connect Apple Watch"
+        case .notDetermined: return "Connect Apple Health"
         }
     }
     
     private var emptyStateSubtitle: String {
         switch healthKitManager.authorizationStatus {
         case .authorized:
-            return "Apple Watch workouts appear here after they sync to Health."
+            return "Workouts from your watch or fitness tracker appear here after they sync to Apple Health."
         case .denied:
             return "Settings → Health → Data Access & Devices → Tevle → turn on Workouts, Active Energy, and Exercise Minutes."
         case .notDetermined:
-            return "Allow Health access so Tevle can read Apple Watch workouts and Move calories."
+            return "Allow Health access so Tevle can read workouts and Move calories from your watch or fitness tracker."
         }
     }
 }
@@ -794,61 +935,63 @@ private extension String {
 
 struct WorkoutDetailRow: View {
     let workout: WorkoutData
+    var isFavorite: Bool = false
+    var onToggleFavorite: (() -> Void)? = nil
     var onTap: (() -> Void)? = nil
     
     var body: some View {
-        Group {
-            if workout.isLocal {
-                Button(action: {
-                    onTap?()
-                }) {
-                    content
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Tap to edit. Swipe left to delete.")
-            } else {
-                content
-                    .accessibilityHint("Swipe left to delete.")
-            }
-        }
+        content
+            .accessibilityHint(workout.isLocal ? "Tap to edit. Swipe left to delete." : "Swipe left to delete.")
     }
     
     private var content: some View {
         VStack(spacing: 0) {
             HStack(spacing: 16) {
-                Image(systemName: workout.iconName)
-                    .font(.title2)
-                    .foregroundColor(EmberColors.ember)
-                    .frame(width: 44, height: 44)
-                    .background(
-                        Circle()
-                            .fill(EmberColors.dusk)
-                    )
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(workout.displayName)
-                        .font(.headline)
-                        .foregroundColor(EmberColors.cream)
-                    
-                    HStack(spacing: 6) {
-                        Text(workout.formattedStartTime)
-                            .font(.caption)
-                            .foregroundColor(EmberColors.cream.opacity(0.6))
-                        if workout.isLocal {
-                            Text("· Quick Add")
-                                .font(.caption)
-                                .foregroundColor(EmberColors.ember.opacity(0.85))
-                        } else if let sourceName = workout.sourceName, !sourceName.isEmpty {
-                            Text("· \(sourceName)")
+                HStack(spacing: 16) {
+                    Image(systemName: workout.iconName)
+                        .font(.title2)
+                        .foregroundColor(EmberColors.ember)
+                        .frame(width: 44, height: 44)
+                        .background(
+                            Circle()
+                                .fill(EmberColors.dusk)
+                        )
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(workout.displayName)
+                            .font(.headline)
+                            .foregroundColor(EmberColors.cream)
+
+                        HStack(spacing: 6) {
+                            Text(workout.formattedStartTime)
                                 .font(.caption)
                                 .foregroundColor(EmberColors.cream.opacity(0.6))
-                                .lineLimit(1)
+                            if workout.isLocal {
+                                Text("· Quick Add")
+                                    .font(.caption)
+                                    .foregroundColor(EmberColors.ember.opacity(0.85))
+                            } else if let sourceName = workout.sourceName, !sourceName.isEmpty {
+                                Text("· \(sourceName)")
+                                    .font(.caption)
+                                    .foregroundColor(EmberColors.cream.opacity(0.6))
+                                    .lineLimit(1)
+                            }
                         }
                     }
+
+                    Spacer(minLength: 0)
                 }
-                
-                Spacer()
-                
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if workout.isLocal {
+                        onTap?()
+                    }
+                }
+
+                FavoriteStarButton(isOn: isFavorite) {
+                    onToggleFavorite?()
+                }
+
                 if workout.isLocal {
                     Image(systemName: "chevron.right")
                         .font(.caption2)
@@ -882,6 +1025,12 @@ struct WorkoutDetailRow: View {
                 }
             }
             .padding()
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if workout.isLocal {
+                    onTap?()
+                }
+            }
         }
         .background(
             RoundedRectangle(cornerRadius: 16)
@@ -1150,6 +1299,340 @@ struct WorkoutStatItem: View {
             }
             
             Spacer()
+        }
+    }
+}
+
+/// One-tap re-log of a saved type / duration / calories snapshot.
+struct FavoriteWorkoutRow: View {
+    let favorite: FavoriteWorkout
+    var onLog: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button {
+                WorkoutFavoritesStore.shared.remove(favorite)
+            } label: {
+                Image(systemName: "star.fill")
+                    .font(.caption)
+                    .foregroundColor(EmberColors.gold)
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(EmberColors.dusk))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove \(favorite.displayName) from favorites")
+
+            Button(action: onLog) {
+                HStack(spacing: 10) {
+                    Image(systemName: favorite.iconName)
+                        .font(.caption)
+                        .foregroundColor(EmberColors.ember)
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(EmberColors.dusk))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(favorite.displayName)
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                            .foregroundColor(EmberColors.cream)
+                            .lineLimit(1)
+                        Text(favoriteDetail)
+                            .font(.caption)
+                            .foregroundColor(EmberColors.cream.opacity(0.65))
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "plus.circle.fill")
+                        .font(.body)
+                        .foregroundColor(EmberColors.ember)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Log favorite \(favorite.displayName), \(favorite.formattedDuration)")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 12).fill(EmberColors.lightPlum))
+        .contextMenu {
+            Button(role: .destructive) {
+                WorkoutFavoritesStore.shared.remove(favorite)
+            } label: {
+                Label("Remove from Favorites", systemImage: "star.slash")
+            }
+        }
+    }
+
+    private var favoriteDetail: String {
+        var parts = [favorite.formattedDuration, "\(Int(favorite.caloriesBurned)) cal"]
+        if let distance = favorite.asLocalWorkout.formattedDistance {
+            parts.append(distance)
+        }
+        return parts.joined(separator: " · ")
+    }
+}
+
+private struct CopyDayOption: Identifiable, Hashable {
+    let day: Date
+    let workoutCount: Int
+    var id: Date { day }
+}
+
+/// Copy previous-day workouts onto today as manual entries (not HealthKit writes).
+struct CopyWorkoutsSheet: View {
+    var onDone: (Int) -> Void
+    @EnvironmentObject var healthKitManager: HealthKitManager
+    @EnvironmentObject var levelManager: LevelManager
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var selectedDay: Date
+    @State private var grouped: [Date: [WorkoutData]] = [:]
+    @State private var selectedIDs: Set<UUID> = []
+    @State private var isLoading = true
+
+    private let calendar = Calendar.current
+
+    init(onDone: @escaping (Int) -> Void) {
+        self.onDone = onDone
+        let yesterday = Calendar.current.date(
+            byAdding: .day,
+            value: -1,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? Date()
+        _selectedDay = State(initialValue: yesterday)
+    }
+
+    private var yesterday: Date {
+        calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: Date())) ?? Date()
+    }
+
+    private var workoutsForSelectedDay: [WorkoutData] {
+        grouped[calendar.startOfDay(for: selectedDay)] ?? []
+    }
+
+    private var dayOptions: [CopyDayOption] {
+        let yesterdayStart = calendar.startOfDay(for: yesterday)
+        var options = [CopyDayOption(day: yesterdayStart, workoutCount: grouped[yesterdayStart]?.count ?? 0)]
+        let others = grouped.keys
+            .filter { !calendar.isDate($0, inSameDayAs: yesterdayStart) }
+            .sorted(by: >)
+        for day in others {
+            options.append(CopyDayOption(day: day, workoutCount: grouped[day]?.count ?? 0))
+        }
+        return options
+    }
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                EmberColors.dusk
+                    .ignoresSafeArea()
+
+                VStack(spacing: 14) {
+                    dayPicker
+                    workoutList
+                    footnote
+                    copyButton
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
+            }
+            .navigationTitle("Copy from")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.light, for: .navigationBar)
+            .toolbarBackground(EmberColors.dusk, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Close") { dismiss() }
+                        .foregroundColor(EmberColors.ember)
+                }
+            }
+            .onAppear(perform: load)
+            .onChange(of: selectedDay) { _, day in
+                selectedIDs = Set((grouped[calendar.startOfDay(for: day)] ?? []).map(\.id))
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+
+    private var dayPicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(dayOptions) { option in
+                    let isSelected = calendar.isDate(option.day, inSameDayAs: selectedDay)
+                    Button {
+                        selectedDay = option.day
+                    } label: {
+                        VStack(spacing: 2) {
+                            Text(dayTitle(option.day))
+                                .font(.subheadline.weight(.semibold))
+                            Text(option.workoutCount == 0 ? "None" : "\(option.workoutCount)")
+                                .font(.caption2)
+                        }
+                        .foregroundColor(isSelected ? EmberColors.ink : EmberColors.cream)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(
+                            Capsule()
+                                .fill(isSelected ? EmberColors.ember : EmberColors.lightPlum)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+        .accessibilityLabel("Choose a previous day")
+    }
+
+    private var workoutList: some View {
+        Group {
+            if isLoading {
+                Spacer()
+                ProgressView()
+                    .tint(EmberColors.ember)
+                Spacer()
+            } else if workoutsForSelectedDay.isEmpty {
+                Spacer()
+                VStack(spacing: 8) {
+                    Image(systemName: "figure.walk")
+                        .font(.system(size: 36))
+                        .foregroundColor(EmberColors.cream.opacity(0.4))
+                    Text("No workouts on this day")
+                        .font(.subheadline)
+                        .foregroundColor(EmberColors.cream.opacity(0.6))
+                    Text("Pick another recent day, or log a Quick Add to copy later.")
+                        .font(.caption)
+                        .foregroundColor(EmberColors.cream.opacity(0.45))
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, 24)
+                Spacer()
+            } else {
+                HStack {
+                    Text("\(workoutsForSelectedDay.count) workout\(workoutsForSelectedDay.count == 1 ? "" : "s")")
+                        .font(.subheadline)
+                        .foregroundColor(EmberColors.cream.opacity(0.7))
+                    Spacer()
+                    Button(selectedIDs.count == workoutsForSelectedDay.count ? "Deselect all" : "Select all") {
+                        if selectedIDs.count == workoutsForSelectedDay.count {
+                            selectedIDs.removeAll()
+                        } else {
+                            selectedIDs = Set(workoutsForSelectedDay.map(\.id))
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(EmberColors.ember)
+                }
+
+                ScrollView {
+                    VStack(spacing: 8) {
+                        ForEach(workoutsForSelectedDay) { workout in
+                            copyRow(workout)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func copyRow(_ workout: WorkoutData) -> some View {
+        let isOn = selectedIDs.contains(workout.id)
+        return Button {
+            if isOn {
+                selectedIDs.remove(workout.id)
+            } else {
+                selectedIDs.insert(workout.id)
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundColor(isOn ? EmberColors.ember : EmberColors.cream.opacity(0.35))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(workout.displayName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(EmberColors.cream)
+                    Text(copyRowDetail(workout))
+                        .font(.caption)
+                        .foregroundColor(EmberColors.cream.opacity(0.6))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(EmberColors.lightPlum)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func copyRowDetail(_ workout: WorkoutData) -> String {
+        var parts = [workout.formattedDuration, "\(Int(workout.caloriesBurned)) cal"]
+        if workout.isLocal {
+            parts.append("Quick Add")
+        } else if let source = workout.sourceName, !source.isEmpty {
+            parts.append(source)
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private var footnote: some View {
+        Text("Copies become manual entries for today. They are not written to Apple Health.")
+            .font(.caption)
+            .foregroundColor(EmberColors.cream.opacity(0.5))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+    }
+
+    private var copyButton: some View {
+        let chosenCount = selectedIDs.count
+        return Button {
+            let chosen = workoutsForSelectedDay.filter { selectedIDs.contains($0.id) }
+            let count = healthKitManager.copyWorkoutsAsLocal(chosen)
+            levelManager.observeWorkouts(healthKitManager.workouts)
+            AnalyticsService.track("Workouts.copyFromLog")
+            onDone(count)
+            dismiss()
+        } label: {
+            Text(chosenCount == 0 ? "Copy selected" : "Copy \(chosenCount) workout\(chosenCount == 1 ? "" : "s")")
+                .font(.headline)
+                .foregroundColor(EmberColors.ink)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(chosenCount == 0 ? EmberColors.ember.opacity(0.35) : EmberColors.ember)
+                )
+        }
+        .buttonStyle(.plain)
+        .disabled(chosenCount == 0)
+    }
+
+    private func dayTitle(_ day: Date) -> String {
+        if calendar.isDate(day, inSameDayAs: yesterday) {
+            return "Yesterday"
+        }
+        return day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
+
+    private func load() {
+        let end = calendar.startOfDay(for: Date())
+        let start = calendar.date(byAdding: .day, value: -30, to: end) ?? end
+        isLoading = true
+        healthKitManager.fetchWorkouts(from: start, to: end) { rows in
+            var map: [Date: [WorkoutData]] = [:]
+            for row in rows {
+                let day = calendar.startOfDay(for: row.startDate)
+                map[day, default: []].append(row)
+            }
+            grouped = map
+            selectedDay = yesterday
+            selectedIDs = Set((map[calendar.startOfDay(for: yesterday)] ?? []).map(\.id))
+            isLoading = false
         }
     }
 }

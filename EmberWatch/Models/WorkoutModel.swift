@@ -1,7 +1,7 @@
 import Foundation
 import HealthKit
 
-enum WorkoutDistanceUnit: String {
+enum WorkoutDistanceUnit: String, Codable {
     case miles
     case kilometers
     case laps
@@ -35,9 +35,9 @@ struct WorkoutData: Identifiable {
     /// Interpreted with `distanceUnit` (miles, km, or lap count).
     let distanceMiles: Double?
     let distanceUnit: WorkoutDistanceUnit
-    /// True for EmberWatch Quick Add / manual entries (not from HealthKit).
+    /// True for Tevle Quick Add / manual entries (not from HealthKit).
     let isLocal: Bool
-    /// HealthKit source name (e.g. "Chris’s Apple Watch") when not local.
+    /// HealthKit source name (e.g. "Chris’s Apple Watch" or "Fitbit") when not local.
     let sourceName: String?
     
     init(
@@ -177,6 +177,120 @@ struct WorkoutData: Identifiable {
             return String(format: "%.1f mi", distanceMiles)
         }
     }
+
+    /// Identity for favorites: type, name, duration, calories, and distance.
+    var snapshotKey: String {
+        let name = (customName ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let minutes = Int((duration / 60).rounded())
+        let cals = Int(caloriesBurned.rounded())
+        let dist = distanceMiles ?? 0
+        return "\(workoutType.rawValue)|\(name)|\(minutes)|\(cals)|\(dist)|\(distanceUnit.rawValue)"
+    }
+
+    /// New manual entry on `day`, keeping the original time of day. Never writes HealthKit.
+    func copiedAsLocal(onto day: Date, calendar: Calendar = .current) -> WorkoutData {
+        let time = calendar.dateComponents([.hour, .minute, .second], from: startDate)
+        let start = calendar.date(
+            bySettingHour: time.hour ?? 12,
+            minute: time.minute ?? 0,
+            second: time.second ?? 0,
+            of: day
+        ) ?? day
+        return WorkoutData(
+            id: UUID(),
+            workoutType: workoutType,
+            duration: duration,
+            caloriesBurned: caloriesBurned,
+            startDate: start,
+            customName: customName,
+            distanceMiles: distanceMiles,
+            distanceUnit: distanceUnit,
+            isLocal: true,
+            sourceName: nil
+        )
+    }
+}
+
+extension WorkoutData: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case id, workoutType, duration, caloriesBurned, startDate
+        case customName, distanceMiles, distanceUnit, isLocal, sourceName
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let rawType = try container.decode(UInt.self, forKey: .workoutType)
+        self.init(
+            id: try container.decode(UUID.self, forKey: .id),
+            workoutType: HKWorkoutActivityType(rawValue: rawType) ?? .other,
+            duration: try container.decode(TimeInterval.self, forKey: .duration),
+            caloriesBurned: try container.decode(Double.self, forKey: .caloriesBurned),
+            startDate: try container.decode(Date.self, forKey: .startDate),
+            customName: try container.decodeIfPresent(String.self, forKey: .customName),
+            distanceMiles: try container.decodeIfPresent(Double.self, forKey: .distanceMiles),
+            distanceUnit: try container.decodeIfPresent(WorkoutDistanceUnit.self, forKey: .distanceUnit) ?? .miles,
+            isLocal: try container.decodeIfPresent(Bool.self, forKey: .isLocal) ?? true,
+            sourceName: try container.decodeIfPresent(String.self, forKey: .sourceName)
+        )
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(workoutType.rawValue, forKey: .workoutType)
+        try container.encode(duration, forKey: .duration)
+        try container.encode(caloriesBurned, forKey: .caloriesBurned)
+        try container.encode(startDate, forKey: .startDate)
+        try container.encodeIfPresent(customName, forKey: .customName)
+        try container.encodeIfPresent(distanceMiles, forKey: .distanceMiles)
+        try container.encode(distanceUnit, forKey: .distanceUnit)
+        try container.encode(isLocal, forKey: .isLocal)
+        try container.encodeIfPresent(sourceName, forKey: .sourceName)
+    }
+}
+
+/// Saved Quick Add snapshot: type, duration, calories, and optional distance.
+struct FavoriteWorkout: Identifiable, Codable, Hashable {
+    let id: UUID
+    let snapshotKey: String
+    let workoutTypeRaw: UInt
+    let customName: String?
+    let duration: TimeInterval
+    let caloriesBurned: Double
+    let distanceMiles: Double?
+    let distanceUnit: WorkoutDistanceUnit
+
+    init(id: UUID = UUID(), from workout: WorkoutData) {
+        self.id = id
+        self.snapshotKey = workout.snapshotKey
+        self.workoutTypeRaw = workout.workoutType.rawValue
+        self.customName = workout.customName ?? workout.displayName
+        self.duration = workout.duration
+        self.caloriesBurned = workout.caloriesBurned
+        self.distanceMiles = workout.distanceMiles
+        self.distanceUnit = workout.distanceUnit
+    }
+
+    var workoutType: HKWorkoutActivityType {
+        HKWorkoutActivityType(rawValue: workoutTypeRaw) ?? .other
+    }
+
+    var asLocalWorkout: WorkoutData {
+        WorkoutData(
+            workoutType: workoutType,
+            duration: duration,
+            caloriesBurned: caloriesBurned,
+            startDate: Date(),
+            customName: customName,
+            distanceMiles: distanceMiles,
+            distanceUnit: distanceUnit,
+            isLocal: true
+        )
+    }
+
+    var displayName: String { asLocalWorkout.displayName }
+    var iconName: String { asLocalWorkout.iconName }
+    var formattedDuration: String { asLocalWorkout.formattedDuration }
 }
 
 extension HKWorkoutActivityType {

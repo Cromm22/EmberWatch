@@ -183,3 +183,52 @@ struct FavoriteToggleCapsule: View {
         .accessibilityLabel(isOn ? "Remove from favorites" : "Add to favorites")
     }
 }
+
+// MARK: - Workout favorites
+
+/// Locally persisted favorite workouts (per device). Snapshots of type + duration +
+/// calories (+ distance) for one-tap Quick Add. Same UserDefaults persistence as
+/// manual workout history.
+@MainActor
+final class WorkoutFavoritesStore: ObservableObject {
+    static let shared = WorkoutFavoritesStore()
+
+    @Published private(set) var favorites: [FavoriteWorkout] = []
+    private let key = "favorites.workouts.v1"
+
+    private init() {
+        if let data = UserDefaults.standard.data(forKey: key),
+           let saved = try? JSONDecoder().decode([FavoriteWorkout].self, from: data) {
+            favorites = saved
+        }
+    }
+
+    func isFavorite(_ workout: WorkoutData) -> Bool {
+        let k = workout.snapshotKey
+        return favorites.contains { $0.snapshotKey == k }
+    }
+
+    /// Adds the snapshot, or removes the existing favorite with the same snapshot key.
+    func toggle(_ workout: WorkoutData) {
+        let k = workout.snapshotKey
+        if let i = favorites.firstIndex(where: { $0.snapshotKey == k }) {
+            favorites.remove(at: i)
+        } else {
+            favorites.insert(FavoriteWorkout(from: workout), at: 0)
+        }
+        AnalyticsService.track("Workouts.favoriteToggle")
+        save()
+    }
+
+    func remove(_ favorite: FavoriteWorkout) {
+        favorites.removeAll { $0.snapshotKey == favorite.snapshotKey }
+        AnalyticsService.track("Workouts.favoriteRemove")
+        save()
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(favorites) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+}
