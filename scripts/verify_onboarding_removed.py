@@ -256,8 +256,20 @@ def test_source_has_no_onboarding_gate() -> None:
 def test_profile_goals_and_permissions_remain() -> None:
     profile = read(SWIFT_ROOT / "Views" / "ProfileSettingsView.swift")
     goals = read(SWIFT_ROOT / "Views" / "GoalsView.swift")
-    if "BuildChoiceSheet" not in profile or "CompanionChoiceSheet" not in profile:
-        raise AssertionError("Profile must still let users change hero/companion")
+    for needle in ("Feedback", "Check-ins", "Your name", "FriendsAndShareSection", '"Save"'):
+        if needle not in profile:
+            raise AssertionError(f"Profile must still show {needle}")
+    for removed in (
+        "Contact Information",
+        "AnalyticsDashboardView",
+        "showingAnalytics",
+        "BuildChoiceSheet",
+        "CompanionChoiceSheet",
+        'Text("Build")',
+        'Text("Ember")',
+    ):
+        if removed in profile:
+            raise AssertionError(f"Profile should no longer show {removed}")
     if "BuildChoiceSheet" not in goals:
         raise AssertionError("Goals must still let users change hero")
 

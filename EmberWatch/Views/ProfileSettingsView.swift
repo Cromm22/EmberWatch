@@ -2,17 +2,11 @@ import SwiftUI
 
 struct ProfileSettingsView: View {
     @EnvironmentObject var friendsManager: FriendsManager
-    @EnvironmentObject var characterManager: CharacterManager
-    @EnvironmentObject var companionManager: CompanionManager
-    @EnvironmentObject var avatarManager: AvatarManager
-    @EnvironmentObject var levelManager: LevelManager
     @EnvironmentObject var feedbackManager: FeedbackManager
     
     @AppStorage("profile.email") private var savedEmail: String = ""
     @AppStorage("profile.phone") private var savedPhone: String = ""
     
-    @ObservedObject private var analytics = AnalyticsService.shared
-    @State private var showingAnalytics = false
     @State private var showingFeedback = false
     @AppStorage(CompanionSettings.morningEnabled) private var morningGreeting = true
     @AppStorage(CompanionSettings.proactiveEnabled) private var proactiveMessages = true
@@ -20,8 +14,6 @@ struct ProfileSettingsView: View {
     @AppStorage("profile.realName") private var savedRealName: String = ""
     @State private var realNameInput: String = ""
     @State private var isSaving: Bool = false
-    @State private var showingBuildPicker = false
-    @State private var showingCompanionPicker = false
     @State private var saveToast: String?
     
     var body: some View {
@@ -32,23 +24,10 @@ struct ProfileSettingsView: View {
                 
                 ScrollView {
                     VStack(spacing: 24) {
-                        // Header info
-                        VStack(spacing: 8) {
-                            Image(systemName: "person.crop.circle.fill")
-                                .font(.system(size: 50))
-                                .foregroundColor(EmberColors.ember)
-                            
-                            Text("Contact Information")
-                                .font(.title3.weight(.semibold))
-                                .foregroundColor(EmberColors.cream)
-                            
-                            Text("Used to find you when friends pick you from Contacts. Invite codes still work.")
-                                .font(.subheadline)
-                                .foregroundColor(EmberColors.cream.opacity(0.7))
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-                        }
-                        .padding(.top, 12)
+                        Image(systemName: "person.crop.circle.fill")
+                            .font(.system(size: 50))
+                            .foregroundColor(EmberColors.ember)
+                            .padding(.top, 12)
 
                         Button {
                             showingFeedback = true
@@ -103,83 +82,6 @@ struct ProfileSettingsView: View {
                         .tint(EmberColors.ember)
                         .padding()
                         .background(RoundedRectangle(cornerRadius: 12).fill(EmberColors.lightPlum))
-                        .padding(.horizontal)
-
-                        if analytics.isAdmin {
-                            Button {
-                                showingAnalytics = true
-                            } label: {
-                                Label("Analytics", systemImage: "chart.bar.xaxis")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(EmberColors.ember)
-                            }
-                            .sheet(isPresented: $showingAnalytics) { AnalyticsDashboardView() }
-                        }
-
-                        Button {
-                            showingBuildPicker = true; AnalyticsService.track("ProfileSettings.buildPicker", opensScreen: true)
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: characterManager.selectedBuild?.iconName ?? "shield.fill")
-                                    .font(.title3)
-                                    .foregroundColor(EmberColors.ember)
-                                    .frame(width: 28)
-                                
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Build")
-                                        .font(.headline)
-                                        .foregroundColor(EmberColors.cream)
-                                    Text(characterManager.selectedBuild?.displayName ?? "Choose your hero")
-                                        .font(.subheadline)
-                                        .foregroundColor(EmberColors.cream.opacity(0.7))
-                                }
-                                
-                                Spacer()
-                                
-                                Text("Change")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(EmberColors.ember)
-                            }
-                            .padding()
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(EmberColors.lightPlum)
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal)
-
-                        Button {
-                            showingCompanionPicker = true; AnalyticsService.track("ProfileSettings.companionPicker", opensScreen: true)
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: companionManager.resolvedSpecies.iconName)
-                                    .font(.title3)
-                                    .foregroundColor(EmberColors.ember)
-                                    .frame(width: 28)
-
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Ember")
-                                        .font(.headline)
-                                        .foregroundColor(EmberColors.cream)
-                                    Text(companionManager.selectedSpecies?.displayName ?? "Choose your Ember")
-                                        .font(.subheadline)
-                                        .foregroundColor(EmberColors.cream.opacity(0.7))
-                                }
-
-                                Spacer()
-
-                                Text("Change")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(EmberColors.ember)
-                            }
-                            .padding()
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(EmberColors.lightPlum)
-                            )
-                        }
-                        .buttonStyle(.plain)
                         .padding(.horizontal)
                         
                         // Real name field
@@ -241,16 +143,6 @@ struct ProfileSettingsView: View {
             }
             .onAppear {
                 realNameInput = savedRealName
-            }
-            .sheet(isPresented: $showingBuildPicker, onDismiss: { AnalyticsService.endScreen("ProfileSettings.buildPicker") }) {
-                BuildChoiceSheet(isPresented: $showingBuildPicker, allowsSkip: false)
-                    .environmentObject(characterManager)
-            }
-            .sheet(isPresented: $showingCompanionPicker, onDismiss: { AnalyticsService.endScreen("ProfileSettings.companionPicker") }) {
-                CompanionChoiceSheet(isPresented: $showingCompanionPicker, allowsSkip: false)
-                    .environmentObject(companionManager)
-                    .environmentObject(avatarManager)
-                    .environmentObject(levelManager)
             }
             .sheet(isPresented: $showingFeedback, onDismiss: { AnalyticsService.endScreen("Profile.feedback") }) {
                 FeedbackSheetView(isPresented: $showingFeedback)
