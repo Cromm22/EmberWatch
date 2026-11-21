@@ -100,7 +100,7 @@ struct AddFriendView: View {
                             Text("From Contacts")
                                 .font(.headline)
                                 .foregroundColor(EmberColors.cream)
-                            Text("Find friends already using EmberWatch")
+                            Text("Find friends already using Tevle")
                                 .font(.caption)
                                 .foregroundColor(EmberColors.cream.opacity(0.7))
                         }
@@ -182,7 +182,7 @@ struct AddFriendView: View {
                     .font(.title2.weight(.bold))
                     .foregroundColor(EmberColors.cream)
                 
-                Text("Select a contact to check if they're on EmberWatch. We'll only look up the contact you choose—your full address book stays private.")
+                Text("Select a contact to check if they're on Tevle. We'll only look up the contact you choose—your full address book stays private.")
                     .font(.subheadline)
                     .foregroundColor(EmberColors.cream.opacity(0.7))
                     .multilineTextAlignment(.center)
@@ -424,7 +424,7 @@ struct AddFriendView: View {
             await MainActor.run {
                 isLoading = false
                 let contactName = CNContactFormatter.string(from: contact, style: .fullName) ?? "This contact"
-                errorMessage = "\(contactName) isn't on EmberWatch yet. Try sharing your invite code with them!"
+                errorMessage = "\(contactName) isn't on Tevle yet. Try sharing your invite code with them!"
             }
         }
     }

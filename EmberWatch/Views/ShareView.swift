@@ -48,7 +48,7 @@ struct FriendsAndShareSection: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(EmberColors.ember)
-                ShareLink(item: "Add me on EmberWatch! My friend code is \(friendsManager.myFriendCode)") {
+                ShareLink(item: "Add me on Tevle! My friend code is \(friendsManager.myFriendCode)") {
                     Image(systemName: "square.and.arrow.up")
                         .font(.subheadline.weight(.semibold))
                 }
@@ -140,7 +140,7 @@ struct ShareCard: View {
                 Image(systemName: "flame.fill")
                     .foregroundColor(EmberColors.ember)
                 
-                Text("EmberWatch")
+                Text("Tevle")
                     .font(.headline)
                     .foregroundColor(EmberColors.cream)
             }
