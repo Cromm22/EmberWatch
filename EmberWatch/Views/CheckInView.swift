@@ -212,7 +212,7 @@ enum CheckInAI {
         enc.outputFormatting = [.sortedKeys]
         let json = (try? enc.encode(snapshot)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         let system = """
-        \(voice.personaPrompt) Your name is \(heroName). You are a supportive personal health buddy inside the EmberWatch app.
+        \(voice.personaPrompt) Your name is \(heroName). You are a supportive personal health buddy inside the Tevle app.
         Tone: about 80% encouragement, 15% practical coaching, 5% light humor. Keep replies under 90 words.
         Use the user's real data below; quote numbers when helpful. Today's data (JSON): \(json)
         Safety rules: no medical diagnoses or claims; suggest seeing a professional for medical concerns.

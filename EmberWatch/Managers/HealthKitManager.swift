@@ -391,12 +391,12 @@ class HealthKitManager: ObservableObject {
             if markAccessFromResult {
                 authorizationStatus = .notDetermined
             }
-            lastErrorMessage = "Allow EmberWatch to read Workouts, Active Energy, and Exercise Minutes in Apple Health."
+            lastErrorMessage = "Allow Tevle to read Workouts, Active Energy, and Exercise Minutes in Apple Health."
         case .errorAuthorizationDenied, .errorRequiredAuthorizationDenied:
             if markAccessFromResult {
                 authorizationStatus = .denied
             }
-            lastErrorMessage = "Health access is off. Enable Workouts + Active Energy for EmberWatch in the Health app."
+            lastErrorMessage = "Health access is off. Enable Workouts + Active Energy for Tevle in the Health app."
         case .errorDatabaseInaccessible:
             lastErrorMessage = "Unlock your iPhone to read Apple Watch data from Health."
         default:
