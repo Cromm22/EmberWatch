@@ -103,7 +103,9 @@ struct FoodScanSheet: View {
                 FoodScanCaptureView(
                     onImage: { beginAnalysis($0) },
                     onTakePhoto: { showCamera = true },
-                    onCancel: { isPresented = false }
+                    onCancel: { isPresented = false },
+                    extraNote: "Taking a picture of food on a scale will return more accurate results.",
+                    accessoryImageName: "ScanFoodScaleIcon"
                 )
             case .analyzing:
                 FoodScanAnalyzingView(
@@ -126,7 +128,9 @@ struct FoodScanSheet: View {
                     FoodScanCaptureView(
                         onImage: { beginAnalysis($0) },
                         onTakePhoto: { showCamera = true },
-                        onCancel: { isPresented = false }
+                        onCancel: { isPresented = false },
+                        extraNote: "Taking a picture of food on a scale will return more accurate results.",
+                        accessoryImageName: "ScanFoodScaleIcon"
                     )
                 }
             case .manual:
@@ -265,8 +269,10 @@ private struct FoodScanCaptureView: View {
     let onCancel: () -> Void
     var title: String = "Scan Food"
     var message: String = "Take a photo of your meal or choose one from Photos. We’ll estimate the items and macros."
+    var extraNote: String? = nil
     var footnote: String = "Estimates may be inaccurate"
     var iconName: String = "camera.viewfinder"
+    var accessoryImageName: String? = nil
 
     @State private var photoItem: PhotosPickerItem?
     @State private var loadFailed = false
@@ -280,18 +286,38 @@ private struct FoodScanCaptureView: View {
             ZStack {
                 EmberColors.dusk.ignoresSafeArea()
                 VStack(spacing: 20) {
-                    Image(systemName: iconName)
-                        .font(.system(size: 48))
-                        .foregroundColor(EmberColors.ember)
+                    if let accessoryImageName {
+                        HStack(alignment: .center, spacing: 16) {
+                            Image(systemName: iconName)
+                                .font(.system(size: 48))
+                                .foregroundColor(EmberColors.ember)
+                            Image(accessoryImageName)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 48, height: 48)
+                        }
+                    } else {
+                        Image(systemName: iconName)
+                            .font(.system(size: 48))
+                            .foregroundColor(EmberColors.ember)
+                    }
                     Text(title)
                         .font(.title2)
                         .fontWeight(.semibold)
                         .foregroundColor(EmberColors.cream)
-                    Text(message)
-                        .font(.subheadline)
-                        .foregroundColor(EmberColors.cream.opacity(0.7))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
+                    VStack(spacing: 8) {
+                        Text(message)
+                            .font(.subheadline)
+                            .foregroundColor(EmberColors.cream.opacity(0.7))
+                            .multilineTextAlignment(.center)
+                        if let extraNote {
+                            Text(extraNote)
+                                .font(.subheadline)
+                                .foregroundColor(EmberColors.cream.opacity(0.7))
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                    .padding(.horizontal, 24)
 
                     if cameraAvailable {
                         Button(action: onTakePhoto) {
