@@ -377,12 +377,6 @@ struct FoodSearchResultRow: View {
     
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "leaf.fill")
-                .font(.title3)
-                .foregroundColor(EmberColors.ember)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(EmberColors.dusk))
-            
             VStack(alignment: .leading, spacing: 4) {
                 Text(product.name)
                     .font(.headline)
