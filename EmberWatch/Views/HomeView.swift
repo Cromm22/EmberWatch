@@ -331,19 +331,19 @@ struct HomeView: View {
             }
         } label: {
             HStack(alignment: .center, spacing: 12) {
-                Image(systemName: "applewatch")
+                Image(systemName: "heart.circle.fill")
                     .font(.title2)
                     .foregroundColor(EmberColors.ember)
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(healthKitManager.authorizationStatus == .denied
                          ? "Health access is off"
-                         : "Connect Apple Watch")
+                         : "Connect Apple Health")
                         .font(.headline)
                         .foregroundColor(EmberColors.cream)
                     Text(healthKitManager.authorizationStatus == .denied
                          ? "Enable Workouts and Active Energy in Health so Move calories count."
-                         : "Allow Health access to sync Watch workouts and Move calories.")
+                         : "Allow Health access to sync workouts and Move calories from your watch or tracker.")
                         .font(.caption)
                         .foregroundColor(EmberColors.cream.opacity(0.65))
                         .multilineTextAlignment(.leading)
@@ -363,7 +363,7 @@ struct HomeView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Connect Apple Health to include Watch workouts")
+        .accessibilityHint("Connect Apple Health to include workouts from your watch or tracker")
     }
     
     private var emberAvatarCard: some View {

@@ -11,88 +11,89 @@ struct HealthConnectView: View {
                 EmberColors.dusk
                     .ignoresSafeArea()
                 
-                VStack(spacing: 32) {
-                    Spacer()
-                    
-                    VStack(spacing: 16) {
-                        Image(systemName: "applewatch")
-                            .font(.system(size: 80))
-                            .foregroundColor(EmberColors.ember)
-                            .shadow(color: EmberColors.ember.opacity(0.5), radius: 15)
-                        
-                        Text("Apple Health")
-                            .font(.title)
-                            .fontWeight(.bold)
-                            .foregroundColor(EmberColors.cream)
-                        
-                        Text("Sync Apple Watch workouts, Move calories (Active Energy), and Exercise Minutes")
-                            .font(.body)
-                            .foregroundColor(EmberColors.muted)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 32)
-                    }
-                    
-                    statusCard
-                    
-                    if healthKitManager.authorizationStatus != .authorized {
-                        Button(action: {
-                            if healthKitManager.authorizationStatus == .denied {
-                                healthKitManager.openHealthSettings()
-                            } else {
-                                healthKitManager.requestAuthorization()
-                            }
-                        }) {
-                            HStack {
-                                Image(systemName: healthKitManager.authorizationStatus == .denied ? "gear" : "lock.shield")
-                                Text(healthKitManager.authorizationStatus == .denied ? "Open Health Settings" : "Allow Health Access")
-                            }
-                            .font(.headline)
-                            .foregroundColor(EmberColors.ink)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(
-                                LinearGradient(
-                                    colors: [EmberColors.ember, EmberColors.gold],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: 16))
-                            )
-                        }
-                        .padding(.horizontal, 32)
+                ScrollView {
+                    VStack(spacing: 24) {
+                        VStack(spacing: 16) {
+                            Image(systemName: "heart.circle.fill")
+                                .font(.system(size: 72))
+                                .foregroundColor(EmberColors.ember)
+                                .shadow(color: EmberColors.ember.opacity(0.5), radius: 15)
 
-                        if healthKitManager.authorizationStatus == .denied {
-                            Text("Settings → Health → Data Access & Devices → Tevle → enable Workouts, Active Energy, and Exercise Minutes")
-                                .font(.caption)
+                            Text("Apple Health")
+                                .font(.title)
+                                .fontWeight(.bold)
+                                .foregroundColor(EmberColors.cream)
+
+                            Text("Sync workouts, Move calories (Active Energy), and Exercise Minutes from Apple Watch, Fitbit, Garmin, and other devices that write to Apple Health.")
+                                .font(.body)
                                 .foregroundColor(EmberColors.muted)
                                 .multilineTextAlignment(.center)
-                                .padding(.horizontal, 32)
+                                .padding(.horizontal, 28)
                         }
-                    } else {
-                        Button(action: {
-                            healthKitManager.fetchTodayWorkouts(markAccessFromResult: true)
-                        }) {
-                            HStack {
-                                Image(systemName: "arrow.clockwise")
-                                Text("Refresh Watch Data")
+                        .padding(.top, 8)
+
+                        statusCard
+
+                        if healthKitManager.authorizationStatus != .authorized {
+                            Button(action: {
+                                if healthKitManager.authorizationStatus == .denied {
+                                    healthKitManager.openHealthSettings()
+                                } else {
+                                    healthKitManager.requestAuthorization()
+                                }
+                            }) {
+                                HStack {
+                                    Image(systemName: healthKitManager.authorizationStatus == .denied ? "gear" : "lock.shield")
+                                    Text(healthKitManager.authorizationStatus == .denied ? "Open Health Settings" : "Allow Health Access")
+                                }
+                                .font(.headline)
+                                .foregroundColor(EmberColors.ink)
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(
+                                    LinearGradient(
+                                        colors: [EmberColors.ember, EmberColors.gold],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                                )
                             }
-                            .font(.headline)
-                            .foregroundColor(EmberColors.darkPlum)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .fill(EmberColors.flame)
-                            )
+                            .padding(.horizontal, 32)
+
+                            if healthKitManager.authorizationStatus == .denied {
+                                Text("Settings → Health → Data Access & Devices → Tevle → enable Workouts, Active Energy, and Exercise Minutes")
+                                    .font(.caption)
+                                    .foregroundColor(EmberColors.muted)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 32)
+                            }
+                        } else {
+                            Button(action: {
+                                healthKitManager.fetchTodayWorkouts(markAccessFromResult: true)
+                            }) {
+                                HStack {
+                                    Image(systemName: "arrow.clockwise")
+                                    Text("Refresh Health Data")
+                                }
+                                .font(.headline)
+                                .foregroundColor(EmberColors.darkPlum)
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .fill(EmberColors.flame)
+                                )
+                            }
+                            .padding(.horizontal, 32)
                         }
-                        .padding(.horizontal, 32)
+
+                        troubleshootingCard
+
+                        infoText
                     }
-                    
-                    Spacer()
-                    
-                    infoText
+                    .padding(.vertical, 12)
                 }
-                .padding()
             }
             .navigationTitle("Health Connect")
             .navigationBarTitleDisplayMode(.large)
@@ -115,6 +116,51 @@ struct HealthConnectView: View {
         }
     }
     
+    private var troubleshootingCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Not seeing your device's data?")
+                .font(.headline)
+                .foregroundColor(EmberColors.cream)
+
+            Text("Tevle reads workouts from Apple Health. It does not pair with watches or trackers over Bluetooth.")
+                .font(.subheadline)
+                .foregroundColor(EmberColors.muted)
+
+            troubleshootingBlock(
+                title: "Apple Watch",
+                body: "Workouts appear after they sync to the Health app on your iPhone. Keep your watch nearby and unlocked so the latest session can transfer."
+            )
+
+            troubleshootingBlock(
+                title: "Fitbit, Garmin, Oura, Whoop, and others",
+                body: "Open that device's app (or a Health sync app) and allow it to write Workouts, Active Energy, and Exercise Minutes to Apple Health. Once those workouts are in Health, they show up here."
+            )
+
+            troubleshootingBlock(
+                title: "Still missing?",
+                body: "Pull to refresh on Workouts, or tap Refresh Health Data. In Settings → Health → Data Access & Devices, confirm Tevle can read Workouts and that your device's app can write them."
+            )
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(EmberColors.lightPlum)
+        )
+        .padding(.horizontal, 32)
+    }
+
+    private func troubleshootingBlock(title: String, body: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(EmberColors.cream)
+            Text(body)
+                .font(.caption)
+                .foregroundColor(EmberColors.muted)
+        }
+    }
+
     private var statusCard: some View {
         VStack(spacing: 12) {
             HStack {

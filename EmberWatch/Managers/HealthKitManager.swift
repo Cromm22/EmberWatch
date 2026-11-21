@@ -15,14 +15,17 @@ class HealthKitManager: ObservableObject {
     /// Prefer Active Energy (Watch Move) for remaining calories — not workout-only sum.
     @Published var totalCaloriesBurned: Double = 0
     @Published var workoutCaloriesBurned: Double = 0
-    /// Apple Watch Exercise ring minutes for today, when Health access is granted.
+    /// Exercise ring minutes for today, when Health access is granted.
     @Published var exerciseMinutes: Double = 0
     @Published var authorizationStatus: AuthorizationStatus = .notDetermined
     @Published var isLoading: Bool = false
     @Published var lastErrorMessage: String?
 
-    /// Quick Add / manual workouts for today — merged into `workouts`, never written to HealthKit.
+    /// Quick Add / manual workouts — merged into today's `workouts`, never written to HealthKit.
+    /// Kept for 30 days so they can be copied onto a later day.
     private var localWorkouts: [WorkoutData] = []
+    private let localWorkoutsStorageKey = "emberwatch.localWorkouts.v1"
+    private static let localWorkoutRetentionDays = 30
 
     private let workoutType = HKObjectType.workoutType()
     private let activeEnergyType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
@@ -41,6 +44,7 @@ class HealthKitManager: ObservableObject {
     private var isRequestingAuthorization = false
 
     init() {
+        loadLocalWorkouts()
         bootstrap()
     }
 
@@ -72,7 +76,7 @@ class HealthKitManager: ObservableObject {
         }
     }
 
-    /// Show the Health permission sheet when needed; otherwise refresh today's Watch / HealthKit data.
+    /// Show the Health permission sheet when needed; otherwise refresh today's HealthKit data.
     func ensureAuthorization() {
         guard HKHealthStore.isHealthDataAvailable() else {
             authorizationStatus = .denied
@@ -135,7 +139,7 @@ class HealthKitManager: ObservableObject {
     func fetchWorkouts(from start: Date, to end: Date, completion: @escaping ([WorkoutData]) -> Void) {
         guard HKHealthStore.isHealthDataAvailable() else {
             DispatchQueue.main.async { [weak self] in
-                self?.pruneLocalWorkoutsToToday()
+                self?.pruneOldLocalWorkouts()
                 let locals = self?.localWorkouts.filter { $0.startDate >= start && $0.startDate < end } ?? []
                 completion(locals)
             }
@@ -148,7 +152,7 @@ class HealthKitManager: ObservableObject {
                     completion([])
                     return
                 }
-                self.pruneLocalWorkoutsToToday()
+                self.pruneOldLocalWorkouts()
                 let locals = self.localWorkouts.filter { $0.startDate >= start && $0.startDate < end }
                 let localIDs = Set(locals.map(\.id))
                 completion(locals + rows.filter { !localIDs.contains($0.id) })
@@ -223,18 +227,29 @@ class HealthKitManager: ObservableObject {
         }
     }
 
-    /// Append a Quick Add workout to today's list without writing to HealthKit
+    /// Append a Quick Add workout without writing to HealthKit
     /// and without changing Active Energy (`totalCaloriesBurned`).
     func addLocalWorkout(_ workout: WorkoutData) {
-        pruneLocalWorkoutsToToday()
+        pruneOldLocalWorkouts()
         localWorkouts.insert(workout, at: 0)
+        persistLocalWorkouts()
         Task { @MainActor in HeroAnimationCenter.play(HeroAnimationCenter.workout) }
-        var merged = localWorkouts
-        let localIDs = Set(localWorkouts.map(\.id))
-        merged.append(contentsOf: workouts.filter { !localIDs.contains($0.id) && !$0.isLocal })
-        workouts = merged
-        workoutCaloriesBurned = workouts.reduce(0) { $0 + $1.caloriesBurned }
+        publishTodayMerged()
         // Intentionally do NOT touch totalCaloriesBurned — Active Energy stays source of truth.
+    }
+
+    /// Copy previous-day workouts as new manual entries on `day`.
+    /// HealthKit samples are not duplicated; copies are local Quick Add rows only.
+    @discardableResult
+    func copyWorkoutsAsLocal(_ source: [WorkoutData], onto day: Date = Date()) -> Int {
+        guard !source.isEmpty else { return 0 }
+        pruneOldLocalWorkouts()
+        let copies = source.map { $0.copiedAsLocal(onto: day) }
+        localWorkouts.insert(contentsOf: copies, at: 0)
+        persistLocalWorkouts()
+        publishTodayMerged()
+        Task { @MainActor in HeroAnimationCenter.play(HeroAnimationCenter.workout) }
+        return copies.count
     }
 
     /// Update a local workout's fields (only affects Quick Add / manual entries).
@@ -242,25 +257,19 @@ class HealthKitManager: ObservableObject {
         guard workout.isLocal else { return }
         if let index = localWorkouts.firstIndex(where: { $0.id == workout.id }) {
             localWorkouts[index] = workout
-            var merged = localWorkouts
-            let localIDs = Set(localWorkouts.map(\.id))
-            merged.append(contentsOf: workouts.filter { !localIDs.contains($0.id) && !$0.isLocal })
-            workouts = merged
-            workoutCaloriesBurned = workouts.reduce(0) { $0 + $1.caloriesBurned }
+            persistLocalWorkouts()
+            publishTodayMerged()
         }
     }
 
     /// Delete a workout from today's list.
-    /// - For local workouts: removes from in-memory store
+    /// - For local workouts: removes from the persisted local store
     /// - For HealthKit workouts: deletes the HK sample (requires write permission)
     func deleteWorkout(_ workout: WorkoutData, completion: ((Bool, Error?) -> Void)? = nil) {
         if workout.isLocal {
             localWorkouts.removeAll { $0.id == workout.id }
-            var merged = localWorkouts
-            let localIDs = Set(localWorkouts.map(\.id))
-            merged.append(contentsOf: workouts.filter { !localIDs.contains($0.id) && !$0.isLocal })
-            workouts = merged
-            workoutCaloriesBurned = workouts.reduce(0) { $0 + $1.caloriesBurned }
+            persistLocalWorkouts()
+            publishTodayMerged()
             completion?(true, nil)
         } else {
             // HealthKit workout — delete the HK sample
@@ -298,15 +307,58 @@ class HealthKitManager: ObservableObject {
         }
     }
 
-    private func pruneLocalWorkoutsToToday() {
-        let start = Calendar.current.startOfDay(for: Date())
-        localWorkouts = localWorkouts.filter { $0.startDate >= start }
+    private func loadLocalWorkouts() {
+        guard let data = UserDefaults.standard.data(forKey: localWorkoutsStorageKey) else { return }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        if let saved = try? decoder.decode([WorkoutData].self, from: data) {
+            localWorkouts = saved
+            pruneOldLocalWorkouts(persistIfChanged: false)
+        }
+    }
+
+    private func persistLocalWorkouts() {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(localWorkouts) {
+            UserDefaults.standard.set(data, forKey: localWorkoutsStorageKey)
+        }
+    }
+
+    private func pruneOldLocalWorkouts(persistIfChanged: Bool = true) {
+        let calendar = Calendar.current
+        let startToday = calendar.startOfDay(for: Date())
+        guard let cutoff = calendar.date(byAdding: .day, value: -Self.localWorkoutRetentionDays, to: startToday) else {
+            return
+        }
+        let before = localWorkouts.count
+        localWorkouts = localWorkouts.filter { $0.startDate >= cutoff }
+        if persistIfChanged, localWorkouts.count != before {
+            persistLocalWorkouts()
+        }
+    }
+
+    /// Manual workouts whose start falls on `day`.
+    func localWorkouts(on day: Date) -> [WorkoutData] {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: day)
+        let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start
+        return localWorkouts.filter { $0.startDate >= start && $0.startDate < end }
+    }
+
+    private func publishTodayMerged() {
+        let locals = localWorkouts(on: Date())
+        let localIDs = Set(locals.map(\.id))
+        let hk = workouts.filter { !$0.isLocal && !localIDs.contains($0.id) }
+        workouts = locals + hk
+        workoutCaloriesBurned = workouts.reduce(0) { $0 + $1.caloriesBurned }
     }
 
     private func mergeWithLocal(_ hkRows: [WorkoutData]) -> [WorkoutData] {
-        pruneLocalWorkoutsToToday()
-        let localIDs = Set(localWorkouts.map(\.id))
-        return localWorkouts + hkRows.filter { !localIDs.contains($0.id) }
+        pruneOldLocalWorkouts()
+        let locals = localWorkouts(on: Date())
+        let localIDs = Set(locals.map(\.id))
+        return locals + hkRows.filter { !localIDs.contains($0.id) }
     }
 
     private func dayBounds() -> (start: Date, end: Date) {
@@ -398,7 +450,7 @@ class HealthKitManager: ObservableObject {
             }
             lastErrorMessage = "Health access is off. Enable Workouts + Active Energy for Tevle in the Health app."
         case .errorDatabaseInaccessible:
-            lastErrorMessage = "Unlock your iPhone to read Apple Watch data from Health."
+            lastErrorMessage = "Unlock your iPhone to read workout data from Health."
         default:
             lastErrorMessage = error.localizedDescription
         }
@@ -538,7 +590,7 @@ class HealthKitManager: ObservableObject {
         }
     }
 
-    /// Newer Watch workouts often leave `totalEnergyBurned` / statistics empty; sum associated samples.
+    /// Newer Health workouts often leave `totalEnergyBurned` / statistics empty; sum associated samples.
     private func fetchActiveEnergy(for workout: HKWorkout, completion: @escaping (Double) -> Void) {
         let predicate = HKQuery.predicateForObjects(from: workout)
         let query = HKStatisticsQuery(
