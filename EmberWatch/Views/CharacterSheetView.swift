@@ -346,7 +346,7 @@ private struct CharacterSheetBuildCard: View {
                     }
                 }
             } else {
-                Text("Choose a hero from Goals or Profile. Stats still grow from your habits.")
+                Text("Choose a hero from Home. Stats still grow from your habits.")
                     .font(.subheadline)
                     .foregroundColor(EmberColors.muted)
                     .fixedSize(horizontal: false, vertical: true)

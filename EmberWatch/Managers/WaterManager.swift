@@ -34,8 +34,6 @@ class WaterManager: ObservableObject {
         }
     }
 
-    private let mlPerOz = 29.5735
-
     private static func makeTodayKey() -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
@@ -105,14 +103,6 @@ class WaterManager: ObservableObject {
 
     var goalOz: Double {
         goalFlOz
-    }
-
-    var totalMl: Int {
-        Int(totalOz * mlPerOz)
-    }
-
-    var goalMl: Int {
-        Int(goalFlOz * mlPerOz)
     }
 
     var progress: Double {

@@ -121,7 +121,6 @@ struct HomeView: View {
                     .environmentObject(healthKitManager)
                     .environmentObject(foodDataManager)
                     .environmentObject(workoutGoalManager)
-                    .environmentObject(characterManager)
             }
             .sheet(isPresented: $showingHeroDetail, onDismiss: { AnalyticsService.endScreen("Home.heroDetail") }) {
                 if let build = characterManager.selectedBuild {
@@ -720,11 +719,6 @@ struct HomeView: View {
                     .minimumScaleFactor(0.75)
             }
             
-            Text("\(waterManager.totalMl) mL")
-                .font(.caption)
-                .foregroundColor(EmberColors.cream.opacity(0.7))
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            
             let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: min(8, waterManager.glassesGoal))
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(0..<waterManager.glassesGoal, id: \.self) { index in
@@ -1195,7 +1189,7 @@ struct WaterGoalSettingsView: View {
                         
                         if let n = Int(flOzInput), n > 0 {
                             let cups = Int(ceil(Double(n) / WaterManager.ozPerGlass))
-                            Text("≈ \(cups) cups · \(Int(WaterManager.ozPerGlass)) fl oz each / \(Int(Double(n) * 29.5735)) mL")
+                            Text("≈ \(cups) cups · \(Int(WaterManager.ozPerGlass)) fl oz each")
                                 .font(.caption)
                                 .foregroundColor(EmberColors.cream.opacity(0.55))
                         }
