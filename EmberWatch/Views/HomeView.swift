@@ -14,6 +14,7 @@ struct HomeView: View {
     @EnvironmentObject var workoutGoalManager: WorkoutGoalManager
     @EnvironmentObject var characterManager: CharacterManager
     @EnvironmentObject var companionManager: CompanionManager
+    @EnvironmentObject var router: TevleRouter
     @Binding var selectedTab: Int
     @State private var showingGoalSettings = false
     @State private var showingGoals = false
@@ -49,40 +50,14 @@ struct HomeView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                EmberColors.dusk
+                TevlePalette.canvas
                     .ignoresSafeArea()
                 
-                ScrollView {
-                    VStack(spacing: 20) {
-                        if morningGreetingEnabled && !greetingDismissed {
-                            MorningGreetingView(dismissed: $greetingDismissed)
-                        }
-
-                        remainingCaloriesCard
-                        
-                        quickStatsCard // Macros
-                        
-                        if healthKitManager.authorizationStatus != .authorized {
-                            healthConnectBanner
-                        }
-                        
-                        weightCard
-                        
-                        HomeQuickActionRow(
-                            onLogFood: { AnalyticsService.track("Home.quickLogFood"); selectedTab = 1 }, // Food diary tab
-                            onLogWorkout: { AnalyticsService.track("Home.quickLogWorkout"); selectedTab = 2 }, // Workout tab
-                            onProgress: { AnalyticsService.track("Home.weeklyProgress"); selectedTab = 3 }, // Progress tab
-                            onGoals: { showingGoals = true; AnalyticsService.track("Home.goals", opensScreen: true) }
-                        )
-                        
-                        waterCard
-                        
-                        dailySummaryCard
+                TodayHomeView(selectedTab: $selectedTab)
+                    .environmentObject(router)
+                    .safeAreaInset(edge: .bottom) {
+                        Color.clear.frame(height: 72)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 16)
-                }
             }
             .overlay(alignment: .bottom) {
                 if let banner = levelManager.streakBanner

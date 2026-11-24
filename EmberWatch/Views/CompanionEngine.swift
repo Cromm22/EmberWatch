@@ -384,34 +384,9 @@ struct CompanionReactionOverlay: View {
     }
 
     private func celebration(_ msg: CompanionMessage) -> some View {
-        VStack(spacing: 12) {
-            Image(heroImage)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 96, height: 96)
-            Text("Personal best!")
-                .font(.title2.bold())
-                .foregroundColor(EmberColors.ember)
-            Text(msg.text)
-                .font(.headline)
-                .foregroundColor(.black)
-                .multilineTextAlignment(.center)
-            HStack(spacing: 12) {
-                Button("Skip") { center.dismiss() }
-                    .foregroundColor(Color.black.opacity(0.6))
-                Button("Check In") {
-                    AnalyticsService.track("Companion.bubbleTap")
-                    center.openCheckIn(context: msg.text)
-                }
-                .fontWeight(.semibold)
-                .foregroundColor(.white)
-                .padding(.horizontal, 16).padding(.vertical, 8)
-                .background(Capsule().fill(EmberColors.ember))
-            }
+        CelebrationWinView(line: msg.text) {
+            center.dismiss()
         }
-        .padding(24)
-        .background(RoundedRectangle(cornerRadius: 24).fill(Color.white).shadow(color: .black.opacity(0.18), radius: 20, y: 8))
-        .padding(32)
-        .onTapGesture { center.dismiss() }
+        .ignoresSafeArea()
     }
 }

@@ -255,7 +255,7 @@ class AvatarManager: ObservableObject {
         }
     }
     
-    /// Custom companion name shown on Home (replaces "Your Ember" when set).
+    /// Custom Ember name shown on Home (replaces "Your Ember" when set).
     @Published var emberName: String {
         didSet {
             UserDefaults.standard.set(emberName, forKey: "emberName")

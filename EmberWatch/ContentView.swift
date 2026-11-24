@@ -15,11 +15,12 @@ struct ContentView: View {
     @EnvironmentObject var workoutGoalManager: WorkoutGoalManager
     @EnvironmentObject var characterManager: CharacterManager
     @EnvironmentObject var companionManager: CompanionManager
+    @EnvironmentObject var weightManager: WeightManager
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = 0
+    @StateObject private var router = TevleRouter()
     @ObservedObject private var companionCenter = CompanionCenter.shared
-    private static let analyticsTabNames: [Int: String] = [0: "Home", 1: "Food", 2: "Workout", 3: "Quests", 4: "Profile"]
-    @State private var showEmberChatFAB = false
+    private static let analyticsTabNames: [Int: String] = [0: "Today", 1: "Food", 2: "Progress", 3: "Ember"]
     @State private var showLevelUpCelebration = false
     @State private var celebrationLevel: Int = 0
     @State private var showEvolutionCelebration = false
@@ -33,12 +34,96 @@ struct ContentView: View {
             CompanionReactionOverlay(heroImage: characterManager.selectedBuild?.heroImageName ?? "EmberHero")
         }
         .sheet(isPresented: $companionCenter.showCheckIn) {
-            CheckInView()
+            CheckInView(embedded: false)
                 .environmentObject(foodDataManager)
                 .environmentObject(waterManager)
                 .environmentObject(calorieGoalManager)
                 .environmentObject(healthKitManager)
                 .environmentObject(characterManager)
+        }
+        .environmentObject(router)
+        .sheet(isPresented: $router.showLogSheet) {
+            WeeklyHealthReviewView(
+                onFood: {
+                    router.showLogSheet = false
+                    selectedTab = TevleTab.food.rawValue
+                },
+                onWater: {
+                    presentAfterLogSheet { router.showWater = true }
+                },
+                onWorkout: {
+                    presentAfterLogSheet { router.showWorkouts = true }
+                },
+                onWeight: {
+                    presentAfterLogSheet { router.showWeight = true }
+                },
+                onEmber: {
+                    router.showLogSheet = false
+                    selectedTab = TevleTab.ember.rawValue
+                }
+            )
+            .environmentObject(router)
+        }
+        .sheet(isPresented: $router.showSettings) {
+            ProfileSettingsView()
+                .environmentObject(friendsManager)
+                .environmentObject(feedbackManager)
+                .environmentObject(healthKitManager)
+                .environmentObject(foodDataManager)
+                .environmentObject(calorieGoalManager)
+                .environmentObject(avatarManager)
+                .environmentObject(levelManager)
+                .environmentObject(sparksManager)
+                .environmentObject(companionManager)
+                .environmentObject(characterManager)
+                .environmentObject(weightManager)
+                .environmentObject(workoutGoalManager)
+                .environmentObject(router)
+        }
+        .sheet(isPresented: $router.showNutrition) {
+            NutritionView()
+                .environmentObject(foodDataManager)
+                .environmentObject(calorieGoalManager)
+                .environmentObject(healthKitManager)
+        }
+        .sheet(isPresented: $router.showWorkouts) {
+            WorkoutsView()
+                .environmentObject(healthKitManager)
+                .environmentObject(levelManager)
+                .environmentObject(emberTalkManager)
+        }
+        .sheet(isPresented: $router.showWeeklyReview) {
+            WeeklyReviewView()
+                .environmentObject(foodDataManager)
+                .environmentObject(calorieGoalManager)
+                .environmentObject(healthKitManager)
+                .environmentObject(waterManager)
+                .environmentObject(weightManager)
+        }
+        .sheet(isPresented: $router.showGoals) {
+            GoalsView(isPresented: $router.showGoals)
+                .environmentObject(calorieGoalManager)
+                .environmentObject(weightManager)
+                .environmentObject(healthKitManager)
+                .environmentObject(foodDataManager)
+                .environmentObject(workoutGoalManager)
+        }
+        .sheet(isPresented: $router.showWater) {
+            WaterGoalSettingsView(isPresented: $router.showWater)
+                .environmentObject(waterManager)
+        }
+        .sheet(isPresented: $router.showWeight) {
+            WeightSettingsView(isPresented: $router.showWeight)
+                .environmentObject(weightManager)
+        }
+        .sheet(isPresented: $router.showHealthConnect) {
+            HealthConnectView(showsDismissButton: true)
+                .environmentObject(healthKitManager)
+        }
+        .fullScreenCover(isPresented: $router.showCelebration) {
+            CelebrationWinView(line: router.celebrationLine) {
+                router.showCelebration = false
+            }
         }
         .onChange(of: foodDataManager.todayFoodEntries.map(\.id)) { _, _ in
             syncCompanionVoice()
@@ -150,6 +235,11 @@ struct ContentView: View {
         }
     }
 
+    private func presentAfterLogSheet(_ action: @escaping () -> Void) {
+        router.showLogSheet = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: action)
+    }
+
     private func syncCompanionVoice() {
         companionCenter.voice = CompanionVoice.from(characterManager.selectedBuild)
         companionCenter.heroName = characterManager.selectedBuild.map { HeroNameStore.shared.name(for: $0) } ?? "Orbit"
@@ -169,14 +259,11 @@ struct ContentView: View {
     }
     
     private var mainTabs: some View {
-        ZStack(alignment: .bottomTrailing) {
-            EmberColors.dusk.ignoresSafeArea()
+        ZStack(alignment: .bottom) {
+            TevlePalette.canvas.ignoresSafeArea()
             
             TabView(selection: $selectedTab) {
                 HomeView(selectedTab: $selectedTab)
-                    .tabItem {
-                        Label("Home", systemImage: "flame.fill")
-                    }
                     .tag(0)
                     .environmentObject(healthKitManager)
                     .environmentObject(foodDataManager)
@@ -189,89 +276,61 @@ struct ContentView: View {
                     .environmentObject(workoutGoalManager)
                     .environmentObject(characterManager)
                     .environmentObject(companionManager)
+                    .environmentObject(weightManager)
+                    .environmentObject(router)
+                    .toolbar(.hidden, for: .tabBar)
                 
-                FoodDiaryView()
-                    .tabItem {
-                        Label("Food", systemImage: "fork.knife")
-                    }
-                    .badge(friendsManager.incomingMeals.count)
+                AddFoodHubView()
                     .tag(1)
                     .environmentObject(foodDataManager)
                     .environmentObject(healthKitManager)
                     .environmentObject(calorieGoalManager)
                     .environmentObject(emberTalkManager)
-                
-                WorkoutsView()
-                    .tabItem {
-                        Label("Workout", systemImage: "figure.run")
-                    }
-                    .tag(2)
-                    .environmentObject(healthKitManager)
-                    .environmentObject(levelManager)
-                    .environmentObject(emberTalkManager)
-                
-                BoardView()
-                    .tabItem {
-                        Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
-                    }
-                    .tag(3)
-                    .environmentObject(levelManager)
-                    .environmentObject(sparksManager)
                     .environmentObject(friendsManager)
-                    .environmentObject(avatarManager)
-                    .environmentObject(characterManager)
-                    .environmentObject(companionManager)
+                    .environmentObject(router)
+                    .toolbar(.hidden, for: .tabBar)
                 
-                ProfileSettingsView()
-                    .tabItem {
-                        Label("Profile", systemImage: "person")
-                    }
-                    .tag(4)
-                    .environmentObject(healthKitManager)
+                ProgressDashboardView()
+                    .tag(2)
                     .environmentObject(foodDataManager)
                     .environmentObject(calorieGoalManager)
-                    .environmentObject(avatarManager)
+                    .environmentObject(healthKitManager)
+                    .environmentObject(weightManager)
                     .environmentObject(levelManager)
                     .environmentObject(friendsManager)
-                    .environmentObject(sparksManager)
-                    .environmentObject(companionManager)
+                    .environmentObject(avatarManager)
                     .environmentObject(characterManager)
-                    .environmentObject(feedbackManager)
+                    .environmentObject(companionManager)
+                    .environmentObject(sparksManager)
+                    .environmentObject(router)
+                    .toolbar(.hidden, for: .tabBar)
+                
+                CheckInView(embedded: true)
+                    .tag(3)
+                    .environmentObject(foodDataManager)
+                    .environmentObject(waterManager)
+                    .environmentObject(calorieGoalManager)
+                    .environmentObject(healthKitManager)
+                    .environmentObject(characterManager)
+                    .toolbar(.hidden, for: .tabBar)
             }
-            .tint(EmberColors.ember)
-            
-            if showEmberChatFAB {
-                EmberChatFAB(heroImageName: characterManager.selectedBuild?.heroImageName ?? "EmberHero")
-                    .padding(.bottom, 56)
-                    .transition(.opacity)
-            }
+            .tint(TevlePalette.sage)
             
             EmberTalkOverlay()
                 .environmentObject(emberTalkManager)
                 .frame(maxWidth: .infinity)
-        }
-        .task {
-            // Defer FAB until after tab content has a chance to mount.
-            try? await Task.sleep(nanoseconds: 150_000_000)
-            showEmberChatFAB = true
+            
+            TevleTabBar(
+                selectedTab: $selectedTab,
+                incomingFoodCount: friendsManager.incomingMeals.count,
+                onLog: {
+                    router.showLogSheet = true
+                    AnalyticsService.track("Tab.log", opensScreen: true)
+                }
+            )
         }
         .onAppear {
-            let appearance = UITabBarAppearance()
-            appearance.configureWithOpaqueBackground()
-            appearance.backgroundColor = UIColor(EmberColors.dusk)
-            
-            appearance.stackedLayoutAppearance.normal.iconColor = UIColor(EmberColors.muted)
-            appearance.stackedLayoutAppearance.normal.titleTextAttributes = [
-                .foregroundColor: UIColor(EmberColors.muted)
-            ]
-            
-            appearance.stackedLayoutAppearance.selected.iconColor = UIColor(EmberColors.ember)
-            appearance.stackedLayoutAppearance.selected.titleTextAttributes = [
-                .foregroundColor: UIColor(EmberColors.ember)
-            ]
-            
-            UITabBar.appearance().standardAppearance = appearance
-            UITabBar.appearance().scrollEdgeAppearance = appearance
+            UITabBar.appearance().isHidden = true
         }
     }
 
@@ -317,26 +376,26 @@ struct ContentView: View {
 }
 
 struct EmberColors {
-    // Light theme backgrounds
-    static let dusk = Color(hex: "#ffffff")
-    static let dusk2 = Color(hex: "#f5f5f5")
-    static let plum = Color(hex: "#f0f0f0")
+    // Warm cream canvas (Tevle mock)
+    static let dusk = Color(hex: "#F6F0E6")
+    static let dusk2 = Color(hex: "#EFE6D8")
+    static let plum = Color(hex: "#F3EDE3")
     
-    // Brand colors (keep ember orange)
-    static let ember = Color(hex: "#ff7a3c")
-    static let emberAccent = Color(hex: "#f97316")
-    static let gold = Color(hex: "#ffc107")
+    // Peach Ember accent + forest primary
+    static let ember = Color(hex: "#E89A5C")
+    static let emberAccent = Color(hex: "#E08A4F")
+    static let gold = Color(hex: "#E8B86D")
+    static let sage = Color(hex: "#2F4A3C")
     
-    // Text colors (inverted for light theme)
-    static let cream = Color(hex: "#1a1a1a")
-    static let creamAlt = Color(hex: "#2a2a2a")
-    static let muted = Color(hex: "#666666")
-    static let ink = Color(hex: "#ffffff")
+    // Text on cream (legacy names kept)
+    static let cream = Color(hex: "#2C2A26")
+    static let creamAlt = Color(hex: "#3A3834")
+    static let muted = Color(hex: "#8D877C")
+    static let ink = Color(hex: "#FBF8F2")
     
-    // Back-compat aliases used by existing views
     static let darkPlum = dusk
     static let flame = ember
-    static let lightPlum = dusk2
+    static let lightPlum = Color(hex: "#FBF7F1")
 }
 
 extension Color {
