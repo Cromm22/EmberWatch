@@ -34,8 +34,8 @@ struct AddFoodHubView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
-                    .padding(.bottom, 100)
                 }
+                .tevleTabBarContentInset()
             }
             .navigationBarHidden(true)
             .sheet(isPresented: $showingAddFood, onDismiss: { AnalyticsService.endScreen("FoodDiary.addFood") }) {

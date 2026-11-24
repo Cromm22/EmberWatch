@@ -25,6 +25,7 @@ struct ContentView: View {
     @State private var celebrationLevel: Int = 0
     @State private var showEvolutionCelebration = false
     @State private var evolutionStage: CompanionStage = .baby
+    @State private var isKeyboardVisible = false
     
     var body: some View {
         ZStack {
@@ -149,6 +150,7 @@ struct ContentView: View {
                     showLevelUpCelebration = false
                 }
                 .safeAreaPadding(.bottom)
+                .padding(.bottom, TevleTabBarLayout.contentClearance)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if showEvolutionCelebration {
                 EvolutionCelebrationView(
@@ -159,6 +161,7 @@ struct ContentView: View {
                     companionManager.clearPendingEvolution()
                 }
                 .safeAreaPadding(.bottom)
+                .padding(.bottom, TevleTabBarLayout.contentClearance)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let banner = levelManager.xpToast ?? sparksManager.toast {
                 CelebrationToastAnchor(sitsOutsideTabView: true) {
@@ -328,7 +331,13 @@ struct ContentView: View {
                     AnalyticsService.track("Tab.log", opensScreen: true)
                 }
             )
+            .opacity(isKeyboardVisible ? 0 : 1)
+            .allowsHitTesting(!isKeyboardVisible)
+            .accessibilityHidden(isKeyboardVisible)
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
+        .environment(\.tevleTabBarClearance, isKeyboardVisible ? 0 : TevleTabBarLayout.contentClearance)
+        .onTevleKeyboardVisibility($isKeyboardVisible)
         .onAppear {
             UITabBar.appearance().isHidden = true
         }

@@ -70,8 +70,8 @@ struct ProgressDashboardView: View {
                         moreLinks
                     }
                     .padding(16)
-                    .padding(.bottom, 100)
                 }
+                .tevleTabBarContentInset()
             }
             .navigationBarHidden(true)
             .onAppear { reload() }

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Router
 
@@ -388,6 +389,78 @@ private struct TevleBubbleTail: Shape {
 
 // MARK: - Tab bar
 
+/// Metrics for the overlay tab bar, including the raised Log (+) button.
+/// The home indicator is a separate system safe-area inset; this is the extra
+/// clearance tab content needs above that so the last row can rest fully above
+/// the bar.
+enum TevleTabBarLayout {
+    static let logButtonSize: CGFloat = 54
+    static let logButtonLift: CGFloat = 10
+    static let itemIconHeight: CGFloat = 24
+    static let itemSpacing: CGFloat = 4
+    static let labelHeight: CGFloat = 13
+    static let barPaddingTop: CGFloat = 10
+    static let barPaddingBottom: CGFloat = 6
+    static let contentGap: CGFloat = 8
+
+    static var rowHeight: CGFloat {
+        max(itemIconHeight, logButtonSize) + itemSpacing + labelHeight
+    }
+
+    /// Height of the bar chrome above the home indicator, raised + included.
+    static var barHeight: CGFloat {
+        rowHeight + barPaddingTop + barPaddingBottom + logButtonLift
+    }
+
+    /// Extra bottom safe-area for tab roots and embedded Ember chat.
+    /// Do not apply on sheets — they cover the bar.
+    static var contentClearance: CGFloat { barHeight + contentGap }
+}
+
+private struct TevleTabBarClearanceKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Extra bottom inset matching the overlay tab bar. `0` on sheets / keyboard.
+    var tevleTabBarClearance: CGFloat {
+        get { self[TevleTabBarClearanceKey.self] }
+        set { self[TevleTabBarClearanceKey.self] = newValue }
+    }
+}
+
+private struct TevleTabBarContentInsetModifier: ViewModifier {
+    @Environment(\.tevleTabBarClearance) private var clearance
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Rectangle()
+                .fill(Color.clear)
+                .frame(height: clearance)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+extension View {
+    /// Extra bottom safe area so scroll views and pinned footers clear
+    /// `TevleTabBar`, including the raised Log button. No-op when clearance is 0.
+    func tevleTabBarContentInset() -> some View {
+        modifier(TevleTabBarContentInsetModifier())
+    }
+
+    func onTevleKeyboardVisibility(_ isVisible: Binding<Bool>) -> some View {
+        self
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                isVisible.wrappedValue = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                isVisible.wrappedValue = false
+            }
+    }
+}
+
 struct TevleTabBar: View {
     @Binding var selectedTab: Int
     var incomingFoodCount: Int = 0
@@ -402,8 +475,8 @@ struct TevleTabBar: View {
             tabButton(tab: .ember, title: "Ember", systemImage: "flame.fill")
         }
         .padding(.horizontal, 10)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .padding(.top, TevleTabBarLayout.barPaddingTop)
+        .padding(.bottom, TevleTabBarLayout.barPaddingBottom)
         .background(
             Rectangle()
                 .fill(Color.white.opacity(0.96))
@@ -414,11 +487,11 @@ struct TevleTabBar: View {
 
     private var logButton: some View {
         Button(action: onLog) {
-            VStack(spacing: 4) {
+            VStack(spacing: TevleTabBarLayout.itemSpacing) {
                 ZStack {
                     Circle()
                         .fill(TevlePalette.sage)
-                        .frame(width: 54, height: 54)
+                        .frame(width: TevleTabBarLayout.logButtonSize, height: TevleTabBarLayout.logButtonSize)
                         .shadow(color: TevlePalette.sage.opacity(0.28), radius: 8, y: 3)
                     Image(systemName: "plus")
                         .font(.system(size: 22, weight: .bold))
@@ -432,7 +505,7 @@ struct TevleTabBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Log")
-        .offset(y: -10)
+        .offset(y: -TevleTabBarLayout.logButtonLift)
     }
 
     private func tabButton(tab: TevleTab, title: String, systemImage: String, badge: Int = 0) -> some View {
@@ -440,12 +513,12 @@ struct TevleTabBar: View {
         return Button {
             selectedTab = tab.rawValue
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: TevleTabBarLayout.itemSpacing) {
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: systemImage)
                         .font(.system(size: 20, weight: selected ? .semibold : .regular))
                         .foregroundColor(selected ? TevlePalette.sage : TevlePalette.secondary)
-                        .frame(height: 24)
+                        .frame(height: TevleTabBarLayout.itemIconHeight)
                     if badge > 0 {
                         Text("\(min(badge, 9))")
                             .font(.system(size: 9, weight: .bold))
