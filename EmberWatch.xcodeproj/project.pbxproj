@@ -91,6 +91,15 @@
 		EQVIEW000000000000000002 /* EquipmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQVIEW000000000000000001 /* EquipmentView.swift */; };
 		F0ODSCAN0000000000000002 /* FoodScanService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0ODSCAN0000000000000001 /* FoodScanService.swift */; };
 		F0ODSCANV000000000000002 /* FoodScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0ODSCANV000000000000001 /* FoodScanView.swift */; };
+		TEVTHEME00000000000002 /* TevleTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = TEVTHEME00000000000001 /* TevleTheme.swift */; };
+		TODAYHOME000000000002 /* TodayHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = TODAYHOME000000000001 /* TodayHomeView.swift */; };
+		ADDFOODHUB00000000002 /* AddFoodHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADDFOODHUB00000000001 /* AddFoodHubView.swift */; };
+		NUTRVIEW0000000000002 /* NutritionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = NUTRVIEW0000000000001 /* NutritionView.swift */; };
+		PROGDASH0000000000002 /* ProgressDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = PROGDASH0000000000001 /* ProgressDashboardView.swift */; };
+		WEEKHLTH0000000000002 /* WeeklyHealthReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WEEKHLTH0000000000001 /* WeeklyHealthReviewView.swift */; };
+		WEEKREV00000000000002 /* WeeklyReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WEEKREV00000000000001 /* WeeklyReviewView.swift */; };
+		CELEBWIN0000000000002 /* CelebrationWinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CELEBWIN0000000000001 /* CelebrationWinView.swift */; };
+		COACHSTY0000000000002 /* CoachingStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = COACHSTY0000000000001 /* CoachingStyle.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -180,6 +189,15 @@
 		EQVIEW000000000000000001 /* EquipmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentView.swift; sourceTree = "<group>"; };
 		F0ODSCAN0000000000000001 /* FoodScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodScanService.swift; sourceTree = "<group>"; };
 		F0ODSCANV000000000000001 /* FoodScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodScanView.swift; sourceTree = "<group>"; };
+		TEVTHEME00000000000001 /* TevleTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TevleTheme.swift; sourceTree = "<group>"; };
+		TODAYHOME000000000001 /* TodayHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayHomeView.swift; sourceTree = "<group>"; };
+		ADDFOODHUB00000000001 /* AddFoodHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodHubView.swift; sourceTree = "<group>"; };
+		NUTRVIEW0000000000001 /* NutritionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionView.swift; sourceTree = "<group>"; };
+		PROGDASH0000000000001 /* ProgressDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressDashboardView.swift; sourceTree = "<group>"; };
+		WEEKHLTH0000000000001 /* WeeklyHealthReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyHealthReviewView.swift; sourceTree = "<group>"; };
+		WEEKREV00000000000001 /* WeeklyReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyReviewView.swift; sourceTree = "<group>"; };
+		CELEBWIN0000000000001 /* CelebrationWinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CelebrationWinView.swift; sourceTree = "<group>"; };
+		COACHSTY0000000000001 /* CoachingStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingStyle.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -283,6 +301,14 @@
 				COMPGEAR0000000000000001 /* CompanionGearOverlay.swift */,
 				COMPPKR00000000000000001 /* CompanionPickerView.swift */,
 				EQVIEW000000000000000001 /* EquipmentView.swift */,
+				TEVTHEME00000000000001 /* TevleTheme.swift */,
+				TODAYHOME000000000001 /* TodayHomeView.swift */,
+				ADDFOODHUB00000000001 /* AddFoodHubView.swift */,
+				NUTRVIEW0000000000001 /* NutritionView.swift */,
+				PROGDASH0000000000001 /* ProgressDashboardView.swift */,
+				WEEKHLTH0000000000001 /* WeeklyHealthReviewView.swift */,
+				WEEKREV00000000000001 /* WeeklyReviewView.swift */,
+				CELEBWIN0000000000001 /* CelebrationWinView.swift */,
 				EVOCEL000000000000000001 /* EvolutionCelebrationView.swift */,
 				LUCEL44F7B0C7808A4056AB /* LevelUpCelebrationView.swift */,
 			);
@@ -338,6 +364,7 @@
 				8FFD5926647D460D8448F0BD /* FriendsManager.swift */,
 				SHMGR0000000000000000001 /* SearchHistoryManager.swift */,
 				9B0D1032C8C44EAC8B0F675C /* EmberTalkManager.swift */,
+				COACHSTY0000000000001 /* CoachingStyle.swift */,
 				SPCHREC00000000000000001 /* SpeechRecognizer.swift */,
 			);
 			path = Managers;
@@ -429,6 +456,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				TEVTHEME00000000000002 /* TevleTheme.swift in Sources */,
+				TODAYHOME000000000002 /* TodayHomeView.swift in Sources */,
+				ADDFOODHUB00000000002 /* AddFoodHubView.swift in Sources */,
+				NUTRVIEW0000000000002 /* NutritionView.swift in Sources */,
+				PROGDASH0000000000002 /* ProgressDashboardView.swift in Sources */,
+				WEEKHLTH0000000000002 /* WeeklyHealthReviewView.swift in Sources */,
+				WEEKREV00000000000002 /* WeeklyReviewView.swift in Sources */,
+				CELEBWIN0000000000002 /* CelebrationWinView.swift in Sources */,
+				COACHSTY0000000000002 /* CoachingStyle.swift in Sources */,
 				3A0000030000000000000001 /* ContentView.swift in Sources */,
 				3A0000010000000000000001 /* EmberWatchApp.swift in Sources */,
 				3A0000050000000000000001 /* HomeView.swift in Sources */,

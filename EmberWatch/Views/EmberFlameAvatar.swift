@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Native port of the web Ember SVG companion (Avatar.tsx).
+/// Native Ember flame mascot (Avatar.tsx).
 struct EmberFlameAvatar: View {
     var level: Int = 1
     var size: CGFloat = 220

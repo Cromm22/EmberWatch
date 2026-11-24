@@ -37,76 +37,53 @@ struct CheckInView: View {
     @State private var messages: [CheckInMessage] = []
     @State private var input = ""
     @State private var thinking = false
+    @State private var pickedPrompt: String?
+    var embedded: Bool = false
 
     private static let historyKey = "checkin.history.v1"
-    private static let starters = ["How am I doing?", "What should I eat?", "Motivate me", "I'm tired today"]
+    private static let starters = ["A simple plan", "Some motivation", "A healthier recipe", "Just checking in"]
 
     private var voice: CompanionVoice { CompanionVoice.from(characterManager.selectedBuild) }
-    private var heroName: String { characterManager.selectedBuild.map { HeroNameStore.shared.name(for: $0) } ?? "Orbit" }
-    private var heroImage: String { characterManager.selectedBuild?.heroImageName ?? "EmberHero" }
+    private var heroName: String { "Ember" }
 
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
+                header
                 ScrollViewReader { proxy in
                     ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 10) {
+                        LazyVStack(alignment: .leading, spacing: 14) {
                             if messages.isEmpty {
-                                bubble(CheckInMessage(fromUser: false, text: "Hi! I'm \(heroName). Ask me anything about your day."))
+                                emberBubble(openingLine)
+                                promptList
                             }
                             ForEach(messages) { bubble($0).id($0.id) }
                             if thinking {
-                                HStack { ProgressView(); Text("\(heroName) is thinking…").font(.caption).foregroundColor(.secondary) }
-                                    .id("thinking")
+                                HStack(spacing: 8) {
+                                    EmberFlameAvatar(level: 3, size: 28)
+                                        .frame(width: 32, height: 36)
+                                    ProgressView()
+                                    Text("Ember is thinking…")
+                                        .font(.caption)
+                                        .foregroundColor(TevlePalette.secondary)
+                                }
+                                .id("thinking")
                             }
                         }
-                        .padding()
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                        .padding(.bottom, 16)
                     }
                     .onChange(of: messages.count) { _, _ in
                         if let last = messages.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
                     }
                 }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(Self.starters, id: \.self) { s in
-                            Button(s) { send(s, starter: true) }
-                                .font(.caption.weight(.semibold))
-                                .foregroundColor(EmberColors.ember)
-                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                .background(Capsule().stroke(EmberColors.ember.opacity(0.6)))
-                                .disabled(thinking)
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.vertical, 6)
-                }
-                HStack(spacing: 8) {
-                    TextField("Message \(heroName)", text: $input, axis: .vertical)
-                        .lineLimit(1...4)
-                        .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
-                    Button {
-                        send(input, starter: false)
-                    } label: {
-                        Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundColor(EmberColors.ember)
-                    }
-                    .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || thinking)
-                }
-                .padding()
+                composer
             }
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) { EmptyView() }
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Button("Clear history", role: .destructive) {
-                            messages = []
-                            saveHistory()
-                        }
-                    } label: { Image(systemName: "ellipsis.circle") }
-                }
+            .background(TevleScreenBackground())
+            .navigationBarHidden(true)
+            .safeAreaInset(edge: .bottom) {
+                if embedded { Color.clear.frame(height: 72) }
             }
             .onAppear {
                 loadHistory()
@@ -117,20 +94,154 @@ struct CheckInView: View {
                 }
             }
         }
+        .navigationViewStyle(.stack)
+    }
+
+    private var header: some View {
+        HStack(spacing: 10) {
+            if !embedded {
+                Button { dismiss() } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(TevlePalette.ink)
+                }
+                .accessibilityLabel("Close")
+            }
+            EmberFlameAvatar(level: 4, size: 36)
+                .frame(width: 40, height: 44)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Ember")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundColor(TevlePalette.ink)
+                Text("Always here for you")
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(TevlePalette.secondary)
+            }
+            Spacer()
+            Menu {
+                Button("Clear history", role: .destructive) {
+                    messages = []
+                    saveHistory()
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .foregroundColor(TevlePalette.secondary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
+    private var openingLine: String {
+        let remaining = Int(calorieGoalManager.calculateRemainingCalories(
+            burned: healthKitManager.totalCaloriesBurned,
+            consumed: foodDataManager.totalCaloriesConsumed
+        ))
+        if foodDataManager.todayFoodEntries.isEmpty {
+            return "I'm here whenever you're ready. What would help you most right now?"
+        }
+        if remaining < 0 {
+            return "Today didn't go quite as planned, and that's okay. One difficult day doesn't erase your progress. What would help you most right now?"
+        }
+        return "You're showing up. What would help you most right now?"
+    }
+
+    private var promptList: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Self.starters, id: \.self) { option in
+                Button {
+                    pickedPrompt = option
+                    send(option, starter: true)
+                } label: {
+                    HStack(spacing: 10) {
+                        Circle()
+                            .strokeBorder(pickedPrompt == option ? TevlePalette.sage : TevlePalette.track, lineWidth: 2)
+                            .background(Circle().fill(pickedPrompt == option ? TevlePalette.sage : Color.clear))
+                            .frame(width: 18, height: 18)
+                        Text(option)
+                            .font(.system(size: 15, weight: .medium, design: .rounded))
+                            .foregroundColor(TevlePalette.ink)
+                        Spacer()
+                    }
+                    .padding(.vertical, 6)
+                }
+                .buttonStyle(.plain)
+                .disabled(thinking)
+            }
+        }
+        .padding(14)
+        .background(TevleCardBackground(corner: 18))
+    }
+
+    private var composer: some View {
+        HStack(spacing: 10) {
+            TextField("Type a message...", text: $input, axis: .vertical)
+                .lineLimit(1...4)
+                .font(.system(size: 15, design: .rounded))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(Color.white)
+                        .overlay(Capsule(style: .continuous).strokeBorder(TevlePalette.cardBorder, lineWidth: 1))
+                )
+            Button {
+                send(input, starter: false)
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(TevlePalette.sage))
+            }
+            .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || thinking)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(TevlePalette.canvas)
+    }
+
+    private func emberBubble(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            EmberFlameAvatar(level: 3, size: 28)
+                .frame(width: 32, height: 36)
+            Text(text)
+                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .foregroundColor(TevlePalette.ink)
+                .padding(12)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color.white)
+                )
+            Spacer(minLength: 36)
+        }
     }
 
     private func bubble(_ m: CheckInMessage) -> some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            if m.fromUser { Spacer(minLength: 40) } else {
-                Image(heroImage).resizable().scaledToFit().frame(width: 28, height: 28)
+        HStack(alignment: .top, spacing: 8) {
+            if m.fromUser {
+                Spacer(minLength: 40)
+                Text(m.text)
+                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .foregroundColor(TevlePalette.card)
+                    .padding(12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(TevlePalette.sage)
+                    )
+            } else {
+                EmberFlameAvatar(level: 3, size: 28)
+                    .frame(width: 32, height: 36)
+                Text(m.text)
+                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .foregroundColor(TevlePalette.ink)
+                    .padding(12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(Color.white)
+                    )
+                Spacer(minLength: 36)
             }
-            Text(m.text)
-                .font(.subheadline)
-                .foregroundColor(m.fromUser ? .white : .black)
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 14).fill(m.fromUser ? EmberColors.ember : Color(red: 0.93, green: 0.96, blue: 1.0)))
-                .fixedSize(horizontal: false, vertical: true)
-            if !m.fromUser { Spacer(minLength: 40) }
         }
     }
 
@@ -212,7 +323,8 @@ enum CheckInAI {
         enc.outputFormatting = [.sortedKeys]
         let json = (try? enc.encode(snapshot)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         let system = """
-        \(voice.personaPrompt) Your name is \(heroName). You are a supportive personal health buddy inside the Tevle app.
+        \(voice.personaPrompt) Your name is Ember. You are a supportive personal health buddy inside the Tevle app. Never call yourself a companion.
+        Coaching style: \(CoachingStyle.current.promptHint)
         Tone: about 80% encouragement, 15% practical coaching, 5% light humor. Keep replies under 90 words.
         Use the user's real data below; quote numbers when helpful. Today's data (JSON): \(json)
         Safety rules: no medical diagnoses or claims; suggest seeing a professional for medical concerns.
