@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Shared layout for celebration toasts that sit above the tab bar.
 enum CelebrationToastLayout {
-    /// Standard `UITabBar` item-row height. The home indicator is handled by safe-area padding.
-    static let tabBarHeight: CGFloat = 49
+    /// Overlay tab bar height including the raised Log button. Home indicator is separate.
+    static var tabBarHeight: CGFloat { TevleTabBarLayout.contentClearance }
     static let gapAboveTabBar: CGFloat = 10
     static let horizontalPadding: CGFloat = 16
     

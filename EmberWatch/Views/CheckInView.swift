@@ -80,11 +80,9 @@ struct CheckInView: View {
                 }
                 composer
             }
+            .tevleTabBarContentInset()
             .background(TevleScreenBackground())
             .navigationBarHidden(true)
-            .safeAreaInset(edge: .bottom) {
-                if embedded { Color.clear.frame(height: 72) }
-            }
             .onAppear {
                 loadHistory()
                 if let ctx = center.checkInContext {

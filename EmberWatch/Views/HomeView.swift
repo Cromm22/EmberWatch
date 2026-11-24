@@ -55,14 +55,11 @@ struct HomeView: View {
                 
                 TodayHomeView(selectedTab: $selectedTab)
                     .environmentObject(router)
-                    .safeAreaInset(edge: .bottom) {
-                        Color.clear.frame(height: 72)
-                    }
             }
             .overlay(alignment: .bottom) {
                 if let banner = levelManager.streakBanner
                     ?? levelManager.levelUpBanner {
-                    CelebrationToastAnchor {
+                    CelebrationToastAnchor(sitsOutsideTabView: true) {
                         CelebrationToastCard(
                             accent: banner.contains("Crystal") ? EmberColors.ember : EmberColors.gold,
                             secondaryAccent: EmberColors.ember
