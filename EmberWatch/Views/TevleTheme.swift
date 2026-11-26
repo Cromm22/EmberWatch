@@ -17,9 +17,11 @@ final class TevleRouter: ObservableObject {
     @Published var showWeight = false
     @Published var showHealthConnect = false
     @Published var showCelebration = false
+    @Published var celebrationHeadline: String = "A healthy choice is a win!"
     @Published var celebrationLine: String = ""
 
-    func presentCelebration(line: String) {
+    func presentCelebration(headline: String? = nil, line: String) {
+        celebrationHeadline = headline ?? "A healthy choice is a win!"
         celebrationLine = line
         showCelebration = true
     }
