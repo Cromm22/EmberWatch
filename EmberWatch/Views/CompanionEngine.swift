@@ -321,8 +321,11 @@ struct CompanionReactionOverlay: View {
     var heroImage: String
     @State private var showCheck = false
 
+    // `heroImage` kept so existing call sites compile; Ember is drawn as the vector mascot.
+
     var body: some View {
-        ZStack {
+        let _ = heroImage
+        return ZStack {
             if showCheck {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 44))
@@ -359,11 +362,14 @@ struct CompanionReactionOverlay: View {
             center.openCheckIn(context: msg.text)
         } label: {
             HStack(spacing: 10) {
-                Image(heroImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(EmberColors.ember.opacity(0.12)))
+                EmberFlameAvatar(
+                    level: 3,
+                    size: 32,
+                    showsAura: false,
+                    animate: false
+                )
+                .frame(width: 36, height: 40)
+                .background(Circle().fill(EmberColors.ember.opacity(0.12)))
                 Text(msg.text)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.black)

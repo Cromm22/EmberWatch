@@ -85,15 +85,17 @@ struct HeroDetailView: View {
 
     @ViewBuilder
     private var art: some View {
-        if let name = hero.heroImageName {
-            Image(name)
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: .infinity)
-                .frame(height: 290)
-                .padding(.horizontal, 24)
-                .padding(.top, 4)
-                .accessibilityLabel(hero.displayName)
+        if hero.heroImageName != nil {
+            EmberFlameAvatar(
+                level: levelManager.level,
+                size: 220,
+                extraGlow: false
+            )
+            .frame(maxWidth: .infinity)
+            .frame(height: 290)
+            .padding(.horizontal, 24)
+            .padding(.top, 4)
+            .accessibilityLabel(hero.displayName)
         }
     }
 

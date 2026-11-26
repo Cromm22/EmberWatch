@@ -28,7 +28,11 @@ struct TodayHomeView: View {
             VStack(alignment: .leading, spacing: 18) {
                 topBar
                 greetingBlock
-                TevleLandscapeHeader(speech: emberSpeech, onCheckIn: {
+                TevleLandscapeHeader(
+                    speech: emberSpeech,
+                    emberLevel: levelManager.level,
+                    emberStyle: avatarManager.selectedStyle,
+                    onCheckIn: {
                     selectedTab = TevleTab.ember.rawValue
                     AnalyticsService.track("Home.checkIn")
                 })
@@ -285,8 +289,8 @@ struct TodayHomeView: View {
 
     private var consistencyBanner: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "flame.fill")
-                .foregroundColor(TevlePalette.peach)
+            EmberFlameAvatar(level: 3, size: 28, showsAura: false, animate: false)
+                .frame(width: 32, height: 36)
             VStack(alignment: .leading, spacing: 2) {
                 Text("You're building consistency")
                     .font(.system(size: 15, weight: .bold, design: .rounded))

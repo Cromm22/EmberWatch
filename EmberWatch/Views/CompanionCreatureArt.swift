@@ -12,7 +12,12 @@ struct CompanionCreatureLayer: View {
         let scaled = size * stage.bodyScale
         Group {
             if let art = species.artAssetName {
-                CompanionArtImage(assetName: art, size: scaled)
+                CompanionArtImage(
+                    assetName: art,
+                    size: scaled,
+                    palette: palette,
+                    blaze: stage >= .adult
+                )
             } else {
             switch species {
             case .babyDragon:
@@ -28,7 +33,12 @@ struct CompanionCreatureLayer: View {
             case .cyberCat:
                 CyberCatCreature(size: scaled, stage: stage, palette: palette)
             case .golem:
-                CompanionArtImage(assetName: "EmberHero", size: scaled)
+                CompanionArtImage(
+                    assetName: "EmberHero",
+                    size: scaled,
+                    palette: palette,
+                    blaze: stage >= .adult
+                )
             }
             }
         }
@@ -138,21 +148,38 @@ struct CompanionRobotImage: View {
     var size: CGFloat
 
     var body: some View {
-        CompanionArtImage(assetName: "EmberHero", size: size)
+        CompanionArtImage(assetName: "EmberHero", size: size, palette: nil, blaze: false)
     }
 }
 
 /// Transparent PNG companion art, aspect-fit inside a square frame.
+/// `EmberHero` uses the icon cutout; colorways and prestige skins tint it.
 struct CompanionArtImage: View {
     var assetName: String
     var size: CGFloat
+    var palette: CompanionPalette? = nil
+    var blaze: Bool = false
 
     var body: some View {
-        Image(assetName)
-            .resizable()
-            .scaledToFit()
+        if assetName == "EmberHero" {
+            EmberFlameAvatar(
+                level: blaze ? 8 : 3,
+                size: size,
+                extraGlow: false,
+                showsAura: false,
+                paletteOverride: palette,
+                forceBlaze: blaze,
+                animate: size >= 48
+            )
             .frame(width: size, height: size)
             .accessibilityHidden(true)
+        } else {
+            Image(assetName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        }
     }
 }
 

@@ -149,7 +149,9 @@ private struct CharacterSheetIdentityCard: View {
                 imageName: heroName,
                 width: 88,
                 cornerRadius: 12,
-                accessibilityName: build.displayName
+                accessibilityName: build.displayName,
+                emberLevel: levelManager.level,
+                emberStyle: avatarManager.selectedStyle
             )
         } else {
             CompanionAvatarView(

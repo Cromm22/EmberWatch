@@ -215,53 +215,31 @@ struct CompanionFace: View {
     var body: some View {
         let eyeW: CGFloat = size * 0.072
         let eyeH: CGFloat = size * 0.078
-        let pupil: CGFloat = size * 0.032
-        let highlight: CGFloat = size * 0.018
         let mouthW: CGFloat = size * 0.16
         ZStack {
-            CompanionEye(
-                eyeW: eyeW,
-                eyeH: eyeH,
-                pupil: pupil,
-                highlight: highlight
-            )
-            .offset(x: -eyeSpread, y: eyeY)
-            CompanionEye(
-                eyeW: eyeW,
-                eyeH: eyeH,
-                pupil: pupil,
-                highlight: highlight
-            )
-            .offset(x: eyeSpread, y: eyeY)
+            EmberSleepyLid()
+                .stroke(
+                    Color(hex: EmberFlameFaceColor.olive),
+                    style: StrokeStyle(lineWidth: max(1.8, size * 0.028), lineCap: .round)
+                )
+                .frame(width: eyeW * 2.4, height: eyeH * 1.35)
+                .offset(x: -eyeSpread, y: eyeY)
+            EmberSleepyLid()
+                .stroke(
+                    Color(hex: EmberFlameFaceColor.olive),
+                    style: StrokeStyle(lineWidth: max(1.8, size * 0.028), lineCap: .round)
+                )
+                .frame(width: eyeW * 2.4, height: eyeH * 1.35)
+                .offset(x: eyeSpread, y: eyeY)
             CompanionSmile(width: mouthW)
-                .stroke(Color(hex: "#2a1208"), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                .stroke(
+                    Color(hex: EmberFlameFaceColor.olive),
+                    style: StrokeStyle(lineWidth: max(1.8, size * 0.028), lineCap: .round)
+                )
                 .frame(width: mouthW, height: size * 0.06)
                 .offset(y: mouthY)
         }
         .accessibilityHidden(true)
-    }
-}
-
-private struct CompanionEye: View {
-    let eyeW: CGFloat
-    let eyeH: CGFloat
-    let pupil: CGFloat
-    let highlight: CGFloat
-
-    var body: some View {
-        ZStack {
-            Ellipse()
-                .fill(Color(hex: "#fff8ee"))
-                .frame(width: eyeW, height: eyeH)
-            Circle()
-                .fill(Color(hex: "#2a1208"))
-                .frame(width: pupil, height: pupil)
-                .offset(y: pupil * 0.18)
-            Circle()
-                .fill(Color.white)
-                .frame(width: highlight, height: highlight)
-                .offset(x: highlight * 0.6, y: -highlight * 0.7)
-        }
     }
 }
 

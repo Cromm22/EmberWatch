@@ -20,6 +20,17 @@ struct AvatarStyle: Identifiable, Codable {
         case wide
         case sleepy
         case excited
+
+        /// Map Sparks shop emotes onto the sleepy-icon face.
+        static func fromEmote(_ id: String?) -> EyeStyle? {
+            switch id {
+            case "emote.sleepy": return .sleepy
+            case "emote.cheer", "emote.sparkle", "emote.heart": return .excited
+            case "emote.flex": return .wide
+            case "emote.wave": return .normal
+            default: return nil
+            }
+        }
     }
     
     /// Exactly 20. Only `classic` uses amber/orange ember hues.
@@ -27,13 +38,13 @@ struct AvatarStyle: Identifiable, Codable {
         AvatarStyle(
             id: "classic",
             name: "Classic Ember",
-            outerColors: ["#ffe08a", "#ff9a3c", "#ff6a1a", "#d9480f"],
-            innerColors: ["#fff6c8", "#ffd27a", "#ff9f43"],
-            coreColors: ["#fffef5", "#ffe08a", "#ffb347"],
-            auraColor: "#ff7a3c",
+            outerColors: ["#ffe08a", "#ffb347", "#f08a2a", "#e07020"],
+            innerColors: ["#fff6c8", "#ffd27a", "#ffb347"],
+            coreColors: ["#fff8dc", "#ffe08a", "#ffc14d"],
+            auraColor: "#ff9a3c",
             sparkColors: ["#ffe08a", "#ffd27a"],
             hasCirclet: false, hasSideSparks: false, hasHorns: false, forceBlaze: false,
-            eyeStyle: .normal
+            eyeStyle: .sleepy
         ),
         AvatarStyle(
             id: "glacier",

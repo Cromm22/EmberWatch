@@ -18,15 +18,14 @@ struct EmberTalkOverlay: View {
                                     .frame(width: 44, height: 44)
                                     .blur(radius: 8)
                                     .opacity(glowOpacity)
-                                
-                                Circle()
-                                    .fill(EmberColors.ink.opacity(0.18))
-                                    .frame(width: 36, height: 36)
-                                
-                                Image(systemName: categoryIcon(phrase.category))
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundColor(EmberColors.ink)
-                                    .shadow(color: categoryColor(phrase.category).opacity(0.35), radius: 2, y: 1)
+
+                                EmberFlameAvatar(
+                                    level: 4,
+                                    size: 34,
+                                    showsAura: false,
+                                    animate: false
+                                )
+                                .frame(width: 38, height: 42)
                             }
                             .scaleEffect(iconScale)
                             
@@ -67,19 +66,6 @@ struct EmberTalkOverlay: View {
             iconScale = 1.0
             glowOpacity = 1.0
             textOpacity = 1.0
-        }
-    }
-    
-    private func categoryIcon(_ category: EmberTalkCategory) -> String {
-        switch category {
-        case .greeting:
-            return "sun.max.fill"
-        case .water:
-            return "drop.fill"
-        case .food:
-            return "leaf.fill"
-        case .workout:
-            return "bolt.fill"
         }
     }
     

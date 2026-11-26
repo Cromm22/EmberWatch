@@ -241,6 +241,8 @@ enum TevleUserName {
 struct TevleLandscapeHeader: View {
     let speech: String
     var emberSize: CGFloat = 86
+    var emberLevel: Int = 4
+    var emberStyle: AvatarStyle = AvatarStyle.presets[0]
     var onCheckIn: () -> Void
 
     var body: some View {
@@ -248,7 +250,7 @@ struct TevleLandscapeHeader: View {
             ZStack(alignment: .bottom) {
                 landscape
                 HStack(alignment: .center, spacing: 10) {
-                    EmberFlameAvatar(level: 4, size: emberSize, extraGlow: false)
+                    EmberFlameAvatar(level: emberLevel, size: emberSize, style: emberStyle, extraGlow: false)
                         .frame(width: emberSize, height: emberSize * 1.15)
                         .accessibilityLabel("Ember")
                     speechBubble
@@ -482,7 +484,7 @@ struct TevleTabBar: View {
             tabButton(tab: .food, title: "Food", systemImage: "fork.knife", badge: incomingFoodCount)
             logButton
             tabButton(tab: .progress, title: "Progress", systemImage: "chart.line.uptrend.xyaxis")
-            tabButton(tab: .ember, title: "Ember", systemImage: "flame.fill")
+            emberTabButton
         }
         .padding(.horizontal, 10)
         .padding(.top, TevleTabBarLayout.barPaddingTop)
@@ -547,6 +549,31 @@ struct TevleTabBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var emberTabButton: some View {
+        let selected = selectedTab == TevleTab.ember.rawValue
+        return Button {
+            selectedTab = TevleTab.ember.rawValue
+        } label: {
+            VStack(spacing: TevleTabBarLayout.itemSpacing) {
+                EmberFlameAvatar(
+                    level: 4,
+                    size: 22,
+                    showsAura: false,
+                    animate: false
+                )
+                .frame(width: 24, height: TevleTabBarLayout.itemIconHeight)
+                .opacity(selected ? 1 : 0.72)
+                Text("Ember")
+                    .font(.system(size: 11, weight: selected ? .semibold : .medium, design: .rounded))
+                    .foregroundColor(selected ? TevlePalette.sage : TevlePalette.secondary)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Ember")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

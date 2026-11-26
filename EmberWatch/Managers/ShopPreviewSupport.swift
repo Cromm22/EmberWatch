@@ -315,7 +315,7 @@ struct HomeHeroLook {
         hasChosenCompanion = true
     }
 
-    /// Basic colorways paint `EmberFlameAvatar`. Hide hero / companion so
+    /// Basic colorways tint the EmberHero cutout. Hide hero / companion so
     /// the skin is visible.
     private mutating func revealFlameBody() {
         heroImageName = nil

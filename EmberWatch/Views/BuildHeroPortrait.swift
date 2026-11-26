@@ -12,28 +12,46 @@ struct BuildHeroPortrait: View {
     /// Plays the Spine rig when one exists for this hero. Off for snapshots
     /// (Share card), which can't capture a Metal view.
     var animated: Bool = true
+    var emberLevel: Int = 4
+    var emberStyle: AvatarStyle = AvatarStyle.presets[0]
+    var extraGlow: Bool = false
+    var emberEyeOverride: AvatarStyle.EyeStyle? = nil
 
     @State private var spineReady = false
 
     var body: some View {
-        Image(imageName)
-            .resizable()
-            .scaledToFit()
-            // 0.001, not 0: SwiftUI drops hit-testing on fully transparent
-            // views, and the Spine overlay ignores hits, so at 0 the hero
-            // stopped receiving taps once the rig was ready.
-            .opacity(spineReady ? 0.001 : 1)
-            .overlay {
-                if animated, let rig = HeroSpineRig.rig(for: imageName) {
-                    HeroSpineView(rig: rig, onReady: { spineReady = true })
-                }
+        Group {
+            if imageName == "EmberHero" {
+                EmberFlameAvatar(
+                    level: emberLevel,
+                    size: width,
+                    style: emberStyle,
+                    extraGlow: extraGlow,
+                    showsAura: extraGlow,
+                    eyeOverride: emberEyeOverride,
+                    animate: animated && width >= 40
+                )
+            } else {
+                Image(imageName)
+                    .resizable()
+                    .scaledToFit()
+                    // 0.001, not 0: SwiftUI drops hit-testing on fully transparent
+                    // views, and the Spine overlay ignores hits, so at 0 the hero
+                    // stopped receiving taps once the rig was ready.
+                    .opacity(spineReady ? 0.001 : 1)
+                    .overlay {
+                        if animated, let rig = HeroSpineRig.rig(for: imageName) {
+                            HeroSpineView(rig: rig, onReady: { spineReady = true })
+                        }
+                    }
             }
-            .frame(width: width, height: portraitHeight)
-            .id(imageName)
-            .onChange(of: imageName) { _, _ in spineReady = false }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .accessibilityLabel(accessibilityName)
+        }
+        .frame(width: width, height: portraitHeight)
+        .id(imageName)
+        .onChange(of: imageName) { _, _ in spineReady = false }
+        .clipShape(RoundedRectangle(cornerRadius: imageName == "EmberHero" ? 0 : cornerRadius, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .accessibilityLabel(accessibilityName)
     }
 
     private var portraitHeight: CGFloat {
@@ -41,6 +59,7 @@ struct BuildHeroPortrait: View {
     }
 
     private var imageAspectRatio: CGFloat {
+        if imageName == "EmberHero" { return 1 }
         let fallback: CGFloat = 0.41
         guard let image = UIImage(named: imageName) else { return fallback }
         let size = image.size
@@ -63,18 +82,10 @@ struct HeroSpineRig: Equatable {
     var greeting: String? = nil
 
     static func rig(for heroImageName: String) -> HeroSpineRig? {
-        let rig: HeroSpineRig
-        switch heroImageName {
-        case "EmberHero":
-            rig = HeroSpineRig(atlas: "ember.atlas", skeleton: "ember.json", animation: "idle", greeting: "flex")
-        default:
-            return nil
-        }
-        guard Bundle.main.url(forResource: rig.atlas, withExtension: nil) != nil,
-              Bundle.main.url(forResource: rig.skeleton, withExtension: nil) != nil else {
-            return nil
-        }
-        return rig
+        // Ember is the sleepy icon mascot (vector). The old Spine 3D flame
+        // is kept in the bundle but is no longer the in-app character.
+        _ = heroImageName
+        return nil
     }
 }
 
@@ -186,6 +197,7 @@ struct PlayerPortraitView: View {
     var prestigeSkinId: String? = nil
     var level: Int
     var style: AvatarStyle
+    var emoteId: String? = nil
 
     var body: some View {
         portraitBody
@@ -198,7 +210,11 @@ struct PlayerPortraitView: View {
                 imageName: heroImageName,
                 width: size,
                 cornerRadius: heroCornerRadius,
-                accessibilityName: heroAccessibilityName
+                accessibilityName: heroAccessibilityName,
+                emberLevel: level,
+                emberStyle: style,
+                extraGlow: extraGlow,
+                emberEyeOverride: AvatarStyle.EyeStyle.fromEmote(emoteId)
             )
             .overlay(alignment: .bottomTrailing) {
                 if showsHeroCompanion {
@@ -224,7 +240,8 @@ struct PlayerPortraitView: View {
                 level: level,
                 size: size,
                 style: style,
-                extraGlow: extraGlow
+                extraGlow: extraGlow,
+                eyeOverride: AvatarStyle.EyeStyle.fromEmote(emoteId)
             )
         }
     }
