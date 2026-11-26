@@ -413,8 +413,8 @@ enum TevleTabBarLayout {
     }
 
     /// Extra bottom safe-area for tab roots.
-    /// Ember chat applies this as stable composer padding (not the toggling
-    /// environment inset) so the header does not jump when the keyboard appears.
+    /// Ember chat applies this only as composer padding inside a bottom
+    /// `safeAreaInset`, so the header is not resized with the keyboard.
     /// Do not apply on sheets — they cover the bar.
     static var contentClearance: CGFloat { barHeight + contentGap }
 }
@@ -461,145 +461,11 @@ extension View {
                 isVisible.wrappedValue = false
             }
     }
-
-    /// Extra height the keyboard currently covers above this view's bottom safe area.
-    /// Tracks interactive dismiss via `keyboardLayoutGuide` (unlike will-show/hide).
-    func onTevleKeyboardOverlap(_ overlap: Binding<CGFloat>) -> some View {
-        background {
-            TevleKeyboardOverlapReader(overlap: overlap)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
-    }
 }
 
 enum TevleKeyboard {
     static func dismiss() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    }
-}
-
-/// Reads `keyboardLayoutGuide` so chat composers can follow the keyboard,
-/// including interactive scroll-to-dismiss, without offsetting the whole screen.
-private struct TevleKeyboardOverlapReader: UIViewRepresentable {
-    @Binding var overlap: CGFloat
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(overlap: $overlap)
-    }
-
-    func makeUIView(context: Context) -> TevleKeyboardGuideView {
-        let view = TevleKeyboardGuideView()
-        view.onOverlapChange = { newValue, duration in
-            context.coordinator.setOverlap(newValue, duration: duration)
-        }
-        return view
-    }
-
-    func updateUIView(_ uiView: TevleKeyboardGuideView, context: Context) {
-        context.coordinator.overlap = $overlap
-        uiView.onOverlapChange = { newValue, duration in
-            context.coordinator.setOverlap(newValue, duration: duration)
-        }
-    }
-
-    final class Coordinator {
-        var overlap: Binding<CGFloat>
-
-        init(overlap: Binding<CGFloat>) {
-            self.overlap = overlap
-        }
-
-        func setOverlap(_ newValue: CGFloat, duration: TimeInterval) {
-            guard abs(overlap.wrappedValue - newValue) > 0.5 else { return }
-            let apply = { [weak self] in
-                guard let self else { return }
-                if duration > 0.01 {
-                    withAnimation(.easeOut(duration: duration)) {
-                        self.overlap.wrappedValue = newValue
-                    }
-                } else {
-                    self.overlap.wrappedValue = newValue
-                }
-            }
-            if Thread.isMainThread {
-                apply()
-            } else {
-                DispatchQueue.main.async(execute: apply)
-            }
-        }
-    }
-}
-
-private final class TevleKeyboardGuideView: UIView {
-    var onOverlapChange: ((CGFloat, TimeInterval) -> Void)?
-    private var didInstallGuide = false
-    private var tokens: [NSObjectProtocol] = []
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        isUserInteractionEnabled = false
-        backgroundColor = .clear
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    deinit {
-        tokens.forEach { NotificationCenter.default.removeObserver($0) }
-    }
-
-    override func didMoveToWindow() {
-        super.didMoveToWindow()
-        installGuideIfNeeded()
-        publishOverlap(duration: 0)
-    }
-
-    private func installGuideIfNeeded() {
-        guard window != nil, !didInstallGuide else { return }
-        didInstallGuide = true
-        // A 1pt probe attached to the keyboard guide relayouts as it moves,
-        // including interactive scroll-to-dismiss. Not pinned to our bottom,
-        // so a hidden keyboard below this view cannot invert the constraint.
-        let probe = UIView()
-        probe.isHidden = true
-        probe.isUserInteractionEnabled = false
-        probe.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(probe)
-        NSLayoutConstraint.activate([
-            probe.leadingAnchor.constraint(equalTo: leadingAnchor),
-            probe.widthAnchor.constraint(equalToConstant: 1),
-            probe.heightAnchor.constraint(equalToConstant: 1),
-            probe.topAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor)
-        ])
-
-        let center = NotificationCenter.default
-        let names = [
-            UIResponder.keyboardWillChangeFrameNotification,
-            UIResponder.keyboardDidChangeFrameNotification,
-            UIResponder.keyboardWillHideNotification
-        ]
-        for name in names {
-            tokens.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
-                let duration = (note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0
-                self?.publishOverlap(duration: duration)
-            })
-        }
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        publishOverlap(duration: 0)
-    }
-
-    private func publishOverlap(duration: TimeInterval) {
-        guard bounds.height > 1 else { return }
-        let keyboardTop = keyboardLayoutGuide.layoutFrame.minY
-        // How much of *this* view the keyboard covers. Hidden keyboard: 0.
-        onOverlapChange?(max(0, bounds.maxY - keyboardTop), duration)
     }
 }
 

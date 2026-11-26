@@ -38,8 +38,8 @@ struct CheckInView: View {
     @State private var input = ""
     @State private var thinking = false
     @State private var pickedPrompt: String?
-    @State private var keyboardOverlap: CGFloat = 0
     @FocusState private var isComposerFocused: Bool
+    @Environment(\.tevleTabBarClearance) private var tabBarClearance
     var embedded: Bool = false
     var onClose: (() -> Void)? = nil
 
@@ -51,43 +51,23 @@ struct CheckInView: View {
 
     var body: some View {
         NavigationView {
-            GeometryReader { geo in
-                VStack(spacing: 0) {
-                    header
-                    messageList
-                    composer
+            messageList
+                .background {
+                    TevleScreenBackground()
+                        .ignoresSafeArea()
+                        .ignoresSafeArea(.keyboard)
                 }
-                .padding(.bottom, composerBottomPadding)
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background {
-                TevleScreenBackground()
-                    .ignoresSafeArea()
-                    .ignoresSafeArea(.keyboard)
-            }
-            .ignoresSafeArea(.keyboard)
-            .onTevleKeyboardOverlap($keyboardOverlap)
-            .navigationBarHidden(true)
-            .onAppear {
-                loadHistory()
-                if let ctx = center.checkInContext {
-                    messages.append(CheckInMessage(fromUser: false, text: ctx))
-                    center.checkInContext = nil
-                    saveHistory()
+                .navigationBarHidden(true)
+                .onAppear {
+                    loadHistory()
+                    if let ctx = center.checkInContext {
+                        messages.append(CheckInMessage(fromUser: false, text: ctx))
+                        center.checkInContext = nil
+                        saveHistory()
+                    }
                 }
-            }
         }
         .navigationViewStyle(.stack)
-        .ignoresSafeArea(.keyboard)
-    }
-
-    /// Tab-bar clearance stays constant (PR #182 zeros `tevleTabBarClearance` on
-    /// keyboard, which used to shift the whole chat). Keyboard lift is layered
-    /// on top so the composer rises without dropping the inset first.
-    private var composerBottomPadding: CGFloat {
-        let barClearance = embedded ? TevleTabBarLayout.contentClearance : 0
-        return max(barClearance, keyboardOverlap)
     }
 
     private var header: some View {
@@ -166,6 +146,16 @@ struct CheckInView: View {
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.bottom)
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                header
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                composer
+                    // Only the composer uses tab-bar clearance. It goes to 0
+                    // with the keyboard (Log bar hides) so the field can sit
+                    // on the keyboard instead of leaving a gap.
+                    .padding(.bottom, tabBarClearance)
+            }
             .onAppear { scrollToLatest(proxy) }
             .onChange(of: messages.count) { _, _ in scrollToLatest(proxy) }
             .onChange(of: thinking) { _, _ in scrollToLatest(proxy) }
@@ -258,7 +248,7 @@ struct CheckInView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(TevlePalette.canvas.ignoresSafeArea(.keyboard))
+        .background(TevlePalette.canvas)
     }
 
     private func emberBubble(_ text: String) -> some View {
