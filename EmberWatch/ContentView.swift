@@ -110,8 +110,9 @@ struct ContentView: View {
                 .environmentObject(workoutGoalManager)
         }
         .sheet(isPresented: $router.showWater) {
-            WaterGoalSettingsView(isPresented: $router.showWater)
+            WaterLogView(isPresented: $router.showWater)
                 .environmentObject(waterManager)
+                .environmentObject(emberTalkManager)
         }
         .sheet(isPresented: $router.showWeight) {
             WeightSettingsView(isPresented: $router.showWeight)

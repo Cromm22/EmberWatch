@@ -501,7 +501,7 @@ struct HomeView: View {
         case .movementGoal:
             selectedTab = 2
         case .recoveryGoal:
-            showingWaterGoal = true; AnalyticsService.track("Home.waterGoal", opensScreen: true)
+            router.showWater = true; AnalyticsService.track("Home.water", opensScreen: true)
         }
     }
     
@@ -1136,41 +1136,38 @@ struct WaterGoalSettingsView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                EmberColors.dusk.ignoresSafeArea()
+                TevleScreenBackground()
                 
                 VStack(spacing: 24) {
                     VStack(spacing: 8) {
                         Text("Daily Water Goal")
-                            .font(.headline)
-                            .foregroundColor(EmberColors.cream)
+                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundColor(TevlePalette.ink)
                         
                         TextField("fl oz", text: $flOzInput)
                             .keyboardType(.numberPad)
                             .font(.system(size: 48, weight: .bold, design: .rounded))
-                            .foregroundColor(EmberColors.ember)
+                            .foregroundColor(TevlePalette.sage)
                             .multilineTextAlignment(.center)
                             .padding()
-                            .background(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .fill(EmberColors.lightPlum)
-                            )
+                            .background(TevleCardBackground(corner: 16))
                         
                         Text("fl oz / day")
                             .font(.subheadline)
-                            .foregroundColor(EmberColors.cream.opacity(0.7))
+                            .foregroundColor(TevlePalette.secondary)
                         
                         if let n = Int(flOzInput), n > 0 {
                             let cups = Int(ceil(Double(n) / WaterManager.ozPerGlass))
                             Text("≈ \(cups) cups · \(Int(WaterManager.ozPerGlass)) fl oz each")
                                 .font(.caption)
-                                .foregroundColor(EmberColors.cream.opacity(0.55))
+                                .foregroundColor(TevlePalette.secondary)
                         }
                     }
                     .padding()
                     
                     Text("Cups still log 8 fl oz servings. Goal is stored in fl oz (default 125).")
                         .font(.subheadline)
-                        .foregroundColor(EmberColors.cream.opacity(0.7))
+                        .foregroundColor(TevlePalette.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
                     
@@ -1180,13 +1177,10 @@ struct WaterGoalSettingsView: View {
             }
             .navigationTitle("Water Goal")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarColorScheme(.light, for: .navigationBar)
-            .toolbarBackground(EmberColors.dusk, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") { isPresented = false }
-                        .foregroundColor(EmberColors.cream)
+                        .foregroundColor(TevlePalette.sage)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
@@ -1195,13 +1189,15 @@ struct WaterGoalSettingsView: View {
                         }
                         isPresented = false
                     }
-                    .foregroundColor(EmberColors.ember)
+                    .foregroundColor(TevlePalette.sage)
+                    .fontWeight(.semibold)
                 }
             }
             .onAppear {
                 flOzInput = String(Int(waterManager.goalFlOz))
             }
         }
+        .navigationViewStyle(.stack)
     }
 }
 
