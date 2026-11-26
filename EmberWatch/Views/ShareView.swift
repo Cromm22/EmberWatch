@@ -160,7 +160,9 @@ struct ShareCard: View {
                 imageName: heroImageName,
                 width: 160,
                 accessibilityName: heroAccessibilityName,
-                animated: false
+                animated: false,
+                emberLevel: level,
+                emberStyle: avatarStyle
             )
         } else if let companionSpecies {
             CompanionAvatarView(

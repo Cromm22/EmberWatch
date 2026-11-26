@@ -511,11 +511,15 @@ struct AvatarPickerView: View {
 
     private var shopPreview: some View {
         HStack(spacing: 12) {
-            Image(companionManager.resolvedSpecies.artAssetName ?? "EmberHero")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 110, height: 110)
-                .accessibilityHidden(true)
+            EmberFlameAvatar(
+                level: levelManager.level,
+                size: 96,
+                style: avatarManager.selectedStyle,
+                extraGlow: sparksManager.hasGlow,
+                showsAura: sparksManager.hasGlow
+            )
+            .frame(width: 110, height: 120)
+            .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
@@ -1001,7 +1005,13 @@ struct AvatarThumbnail: View {
                             y: 2
                         )
 
-                    CompanionCreatureLayer(species: species, stage: .elite, size: 56, prestigeSkinId: nil)
+                    EmberFlameAvatar(
+                        level: 8,
+                        size: 52,
+                        style: style,
+                        showsAura: false,
+                        animate: false
+                    )
 
                     if isSelected && !isLocked {
                         VStack {

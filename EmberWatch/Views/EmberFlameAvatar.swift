@@ -1,134 +1,66 @@
 import SwiftUI
 
-/// Native Ember flame mascot (Avatar.tsx).
+/// Sleepy Ember mascot matching the Tevle app icon: a soft teardrop flame,
+/// left inner sheen, detached upper-right wisp, closed-eye smile, no outline.
 struct EmberFlameAvatar: View {
     var level: Int = 1
     var size: CGFloat = 220
     var style: AvatarStyle = AvatarStyle.presets[0]
     /// Cosmetic "Ember Glow" unlock — stronger aura bloom (status only).
     var extraGlow: Bool = false
-    
+    /// Soft ground aura. Off when nested inside `CompanionAvatarView`.
+    var showsAura: Bool = true
+    /// Optional companion prestige recolor.
+    var paletteOverride: CompanionPalette? = nil
+    /// Optional expression override (shop emotes / mood). Nil uses `style.eyeStyle`.
+    var eyeOverride: AvatarStyle.EyeStyle? = nil
+    /// When set, overrides level-based blaze.
+    var forceBlaze: Bool? = nil
+    var animate: Bool? = nil
+
     @State private var pulse = false
     @State private var sparkle = false
-    
-    private var blaze: Bool { style.forceBlaze || level >= 5 }
-    
-    var body: some View {
-        ZStack {
-            // Soft ember aura under the flame
-            Ellipse()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            Color(hex: style.auraColor).opacity(extraGlow ? 0.85 : 0.55),
-                            Color(hex: style.auraColor).opacity(extraGlow ? 0.35 : 0.15),
-                            Color.clear
-                        ],
-                        center: .center,
-                        startRadius: 10,
-                        endRadius: size * (extraGlow ? 0.72 : 0.55)
-                    )
-                )
-                .frame(width: size * (extraGlow ? 1.15 : 0.9), height: size * (extraGlow ? 0.6 : 0.45))
-                .offset(y: size * 0.28)
-                .blur(radius: extraGlow ? 28 : 18)
-                .scaleEffect(pulse ? 1.08 : 0.92)
-                .opacity(pulse ? 0.9 : 0.65)
-            
-            if extraGlow {
-                Circle()
-                    .stroke(
-                        LinearGradient(
-                            colors: [
-                                EmberColors.ember.opacity(0.7),
-                                EmberColors.gold.opacity(0.35),
-                                Color.clear
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 3
-                    )
-                    .frame(width: size * 0.95, height: size * 1.05)
-                    .blur(radius: 4)
-                    .opacity(pulse ? 0.85 : 0.55)
-            }
-            
-            FlameSVG(blaze: blaze, style: style)
-                .frame(width: size, height: size * 1.15)
-                .scaleEffect(pulse ? 1.03 : 0.97)
-                .shadow(color: Color(hex: style.outerColors[2]).opacity(0.55), radius: 22, y: 8)
-            
-            // Sparks
-            Circle()
-                .fill(Color(hex: style.sparkColors[0]))
-                .frame(width: 7, height: 7)
-                .offset(x: -size * 0.28, y: -size * 0.22)
-                .opacity(sparkle ? 1 : 0.35)
-                .scaleEffect(sparkle ? 1.2 : 0.7)
-            
-            Circle()
-                .fill(Color(hex: style.sparkColors[1]))
-                .frame(width: 5.5, height: 5.5)
-                .offset(x: size * 0.3, y: -size * 0.26)
-                .opacity(sparkle ? 0.4 : 1)
-                .scaleEffect(sparkle ? 0.7 : 1.15)
-            
-            // Side sparks (optional)
-            if style.hasSideSparks {
-                ForEach(0..<3, id: \.self) { index in
-                    Circle()
-                        .fill(Color(hex: style.sparkColors[0]))
-                        .frame(width: 4, height: 4)
-                        .offset(
-                            x: size * (index % 2 == 0 ? -0.35 : 0.35),
-                            y: size * (-0.05 + CGFloat(index) * 0.08)
-                        )
-                        .opacity(sparkle ? 0.8 : 0.3)
-                        .scaleEffect(sparkle ? 1.3 : 0.8)
-                }
-            }
-            
-            // Circlet accessory (optional)
-            if style.hasCirclet {
-                Circle()
-                    .stroke(
-                        LinearGradient(
-                            colors: [
-                                Color(hex: style.sparkColors[0]).opacity(0.8),
-                                Color(hex: style.sparkColors[1]).opacity(0.4)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 2.5
-                    )
-                    .frame(width: size * 0.28, height: size * 0.28)
-                    .offset(y: -size * 0.38)
-                    .rotationEffect(.degrees(sparkle ? 5 : -5))
-            }
 
+    private var blaze: Bool { forceBlaze ?? (style.forceBlaze || level >= 5) }
+    private var shouldAnimate: Bool { animate ?? (size >= 44) }
+    private var showAuraNow: Bool { showsAura && size >= 48 }
+
+    private var resolvedEye: AvatarStyle.EyeStyle { eyeOverride ?? style.eyeStyle }
+
+    var body: some View {
+        let frameW = size
+        let frameH = size * 1.22
+        ZStack {
+            if showAuraNow {
+                aura
+            }
+            EmberFlameArt(
+                size: size,
+                blaze: blaze,
+                style: style,
+                paletteOverride: paletteOverride,
+                eyeStyle: resolvedEye
+            )
+            .scaleEffect(shouldAnimate && pulse ? 1.03 : 1.0)
+            .shadow(
+                color: Color(hex: outerHex(2)).opacity(0.35),
+                radius: size * 0.08,
+                y: size * 0.04
+            )
+
+            if style.hasSideSparks || extraGlow {
+                sparks
+            }
+            if style.hasCirclet {
+                circlet
+            }
             if style.hasHorns {
-                Path { path in
-                    path.move(to: CGPoint(x: size * 0.32, y: size * 0.18))
-                    path.addLine(to: CGPoint(x: size * 0.22, y: -size * 0.02))
-                    path.addLine(to: CGPoint(x: size * 0.38, y: size * 0.12))
-                    path.closeSubpath()
-                }
-                .fill(Color(hex: style.outerColors[2]))
-                .opacity(0.95)
-                Path { path in
-                    path.move(to: CGPoint(x: size * 0.68, y: size * 0.18))
-                    path.addLine(to: CGPoint(x: size * 0.78, y: -size * 0.02))
-                    path.addLine(to: CGPoint(x: size * 0.62, y: size * 0.12))
-                    path.closeSubpath()
-                }
-                .fill(Color(hex: style.outerColors[2]))
-                .opacity(0.95)
+                horns
             }
         }
-        .frame(width: size, height: size * 1.2)
+        .frame(width: frameW, height: frameH)
         .onAppear {
+            guard shouldAnimate else { return }
             withAnimation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true)) {
                 pulse = true
             }
@@ -138,184 +70,412 @@ struct EmberFlameAvatar: View {
         }
         .accessibilityLabel("Ember")
     }
+
+    private var aura: some View {
+        Ellipse()
+            .fill(
+                RadialGradient(
+                    colors: [
+                        Color(hex: auraHex).opacity(extraGlow ? 0.85 : 0.45),
+                        Color(hex: auraHex).opacity(extraGlow ? 0.32 : 0.14),
+                        Color.clear
+                    ],
+                    center: .center,
+                    startRadius: 8,
+                    endRadius: size * (extraGlow ? 0.72 : 0.52)
+                )
+            )
+            .frame(
+                width: size * (extraGlow ? 1.12 : 0.88),
+                height: size * (extraGlow ? 0.58 : 0.42)
+            )
+            .offset(y: size * 0.30)
+            .blur(radius: extraGlow ? 26 : 16)
+            .scaleEffect(pulse ? 1.08 : 0.94)
+            .opacity(pulse ? 0.9 : 0.62)
+            .accessibilityHidden(true)
+    }
+
+    private var sparks: some View {
+        ZStack {
+            Circle()
+                .fill(Color(hex: sparkHex(0)))
+                .frame(width: max(4, size * 0.035), height: max(4, size * 0.035))
+                .offset(x: -size * 0.30, y: -size * 0.18)
+                .opacity(sparkle ? 1 : 0.35)
+            Circle()
+                .fill(Color(hex: sparkHex(1)))
+                .frame(width: max(3, size * 0.026), height: max(3, size * 0.026))
+                .offset(x: size * 0.32, y: -size * 0.22)
+                .opacity(sparkle ? 0.4 : 1)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var circlet: some View {
+        Circle()
+            .stroke(
+                LinearGradient(
+                    colors: [
+                        Color(hex: sparkHex(0)).opacity(0.85),
+                        Color(hex: sparkHex(1)).opacity(0.4)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: max(1.6, size * 0.012)
+            )
+            .frame(width: size * 0.30, height: size * 0.30)
+            .offset(y: -size * 0.34)
+            .rotationEffect(.degrees(sparkle ? 6 : -6))
+            .accessibilityHidden(true)
+    }
+
+    private var horns: some View {
+        ZStack {
+            EmberHornShape(isLeft: true)
+                .fill(Color(hex: outerHex(2)))
+            EmberHornShape(isLeft: false)
+                .fill(Color(hex: outerHex(2)))
+        }
+        .frame(width: size, height: size * 1.22)
+        .opacity(0.92)
+        .accessibilityHidden(true)
+    }
+
+    private func outerHex(_ index: Int) -> String {
+        let colors = resolvedOuter
+        return colors[min(index, colors.count - 1)]
+    }
+
+    private var resolvedOuter: [String] {
+        if let paletteOverride {
+            return [paletteOverride.belly, paletteOverride.body, paletteOverride.accent, paletteOverride.accent]
+        }
+        return style.outerColors
+    }
+
+    private var auraHex: String {
+        paletteOverride?.aura ?? style.auraColor
+    }
+
+    private func sparkHex(_ index: Int) -> String {
+        if let paletteOverride {
+            return index == 0 ? paletteOverride.belly : paletteOverride.body
+        }
+        let colors = style.sparkColors
+        return colors[min(index, colors.count - 1)]
+    }
 }
 
-private struct FlameSVG: View {
+// MARK: - Flame art
+
+/// Vector flame + face in a 200×248 design space.
+struct EmberFlameArt: View {
+    var size: CGFloat
     var blaze: Bool
     var style: AvatarStyle
-    
+    var paletteOverride: CompanionPalette? = nil
+    var eyeStyle: AvatarStyle.EyeStyle
+
     var body: some View {
-        Canvas { context, size in
-            let sx = size.width / 200
-            let sy = size.height / 240
-            
+        let w = size
+        let h = size * 1.24
+        Canvas { context, canvasSize in
+            let sx = canvasSize.width / 200
+            let sy = canvasSize.height / 248
             func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
                 CGPoint(x: x * sx, y: y * sy)
             }
-            
-            // Outer flame gradient
-            let outerRect = CGRect(origin: .zero, size: size)
-            let outerGradient = Gradient(stops: [
-                .init(color: Color(hex: style.outerColors[0]), location: 0),
-                .init(color: Color(hex: style.outerColors[1]), location: 0.38),
-                .init(color: Color(hex: style.outerColors[2]), location: 0.78),
-                .init(color: Color(hex: style.outerColors[3]), location: 1)
+
+            let outer = resolvedOuter
+            let inner = resolvedInner
+            let core = resolvedCore
+
+            let bodyPath = EmberFlameBodyShape(blaze: blaze).path(
+                in: CGRect(origin: .zero, size: canvasSize)
+            )
+            let wispPath = EmberFlameWispShape(blaze: blaze).path(
+                in: CGRect(origin: .zero, size: canvasSize)
+            )
+
+            let bodyGradient = Gradient(stops: [
+                .init(color: Color(hex: core[0]), location: 0),
+                .init(color: Color(hex: inner[0]), location: 0.28),
+                .init(color: Color(hex: outer[1]), location: 0.62),
+                .init(color: Color(hex: outer[2]), location: 1)
             ])
-            
-            if blaze {
-                var left = Path()
-                left.move(to: p(38, 118))
-                left.addCurve(to: p(58, 48), control1: p(18, 92), control2: p(28, 54))
-                left.addCurve(to: p(52, 122), control1: p(48, 78), control2: p(42, 98))
-                left.closeSubpath()
-                context.fill(left, with: .linearGradient(outerGradient, startPoint: p(50, 40), endPoint: p(50, 130)))
-                
-                var right = Path()
-                right.move(to: p(162, 118))
-                right.addCurve(to: p(142, 48), control1: p(182, 92), control2: p(172, 54))
-                right.addCurve(to: p(148, 122), control1: p(152, 78), control2: p(158, 98))
-                right.closeSubpath()
-                context.fill(right, with: .linearGradient(outerGradient, startPoint: p(150, 40), endPoint: p(150, 130)))
-            }
-            
-            // Main body
-            var body = Path()
-            if blaze {
-                body.move(to: p(100, 16))
-                body.addCurve(to: p(168, 148), control1: p(132, 40), control2: p(176, 78))
-                body.addCurve(to: p(100, 232), control1: p(160, 196), control2: p(124, 226))
-                body.addCurve(to: p(32, 148), control1: p(76, 226), control2: p(40, 196))
-                body.addCurve(to: p(100, 16), control1: p(24, 78), control2: p(68, 40))
-            } else {
-                body.move(to: p(100, 28))
-                body.addCurve(to: p(154, 164), control1: p(138, 56), control2: p(168, 108))
-                body.addCurve(to: p(100, 228), control1: p(142, 204), control2: p(116, 224))
-                body.addCurve(to: p(46, 164), control1: p(84, 224), control2: p(58, 204))
-                body.addCurve(to: p(100, 28), control1: p(32, 108), control2: p(62, 56))
-            }
-            context.fill(body, with: .linearGradient(outerGradient, startPoint: p(100, 20), endPoint: p(100, 230)))
-            
-            // Inner flame
-            let innerGradient = Gradient(stops: [
-                .init(color: Color(hex: style.innerColors[0]), location: 0),
-                .init(color: Color(hex: style.innerColors[1]), location: 0.55),
-                .init(color: Color(hex: style.innerColors[2]), location: 1)
-            ])
-            var inner = Path()
-            if blaze {
-                inner.move(to: p(100, 58))
-                inner.addCurve(to: p(140, 158), control1: p(124, 78), control2: p(148, 112))
-                inner.addCurve(to: p(100, 208), control1: p(134, 186), control2: p(112, 204))
-                inner.addCurve(to: p(60, 158), control1: p(88, 204), control2: p(66, 186))
-                inner.addCurve(to: p(100, 58), control1: p(52, 112), control2: p(76, 78))
-            } else {
-                inner.move(to: p(100, 72))
-                inner.addCurve(to: p(132, 158), control1: p(122, 90), control2: p(140, 122))
-                inner.addCurve(to: p(100, 202), control1: p(126, 182), control2: p(110, 198))
-                inner.addCurve(to: p(68, 158), control1: p(90, 198), control2: p(74, 182))
-                inner.addCurve(to: p(100, 72), control1: p(60, 122), control2: p(78, 90))
-            }
-            context.fill(inner, with: .linearGradient(innerGradient, startPoint: p(100, 60), endPoint: p(100, 210)))
-            
-            // Hot core
-            let coreY: CGFloat = blaze ? 150 : 158
-            let coreRx: CGFloat = blaze ? 28 : 22
-            let coreRy: CGFloat = blaze ? 34 : 28
-            let core = Path(ellipseIn: CGRect(
-                x: (100 - coreRx) * sx,
-                y: (coreY - coreRy) * sy,
-                width: coreRx * 2 * sx,
-                height: coreRy * 2 * sy
-            ))
-            let coreGradient = Gradient(stops: [
-                .init(color: Color(hex: style.coreColors[0]), location: 0),
-                .init(color: Color(hex: style.coreColors[1]), location: 0.7),
-                .init(color: Color(hex: style.coreColors[2]).opacity(0.2), location: 1)
-            ])
-            context.fill(core, with: .radialGradient(coreGradient, center: p(100, coreY), startRadius: 0, endRadius: coreRx * sx * 1.4))
-            
-            // Eyes
-            let eyeY: CGFloat = blaze ? 138 : 146
-            drawEye(context: context, cx: 82 * sx, cy: eyeY * sy, scale: sx, eyeStyle: style.eyeStyle)
-            drawEye(context: context, cx: 118 * sx, cy: eyeY * sy, scale: sx, wide: true, eyeStyle: style.eyeStyle)
-            
-            // Smile
-            let mouthY: CGFloat = blaze ? 174 : 174
-            var smile = Path()
-            smile.move(to: p(86, mouthY - 2))
-            smile.addQuadCurve(to: p(114, mouthY - 2), control: p(100, mouthY + 10))
-            context.stroke(
-                smile,
-                with: .color(Color(hex: "#2a1208")),
-                style: StrokeStyle(lineWidth: 3.2 * sx, lineCap: .round)
+            let glowCenter = p(98, 172)
+            let glowRadius = (blaze ? 102 : 94) * sx
+
+            context.fill(
+                bodyPath,
+                with: .radialGradient(bodyGradient, center: glowCenter, startRadius: 0, endRadius: glowRadius)
+            )
+            context.fill(
+                wispPath,
+                with: .linearGradient(
+                    Gradient(colors: [Color(hex: outer[1]), Color(hex: outer[2])]),
+                    startPoint: p(128, 6),
+                    endPoint: p(142, 56)
+                )
+            )
+
+            // Soft left-side inner sheen (the icon's lighter tongue).
+            let sheen = EmberFlameSheenShape().path(in: CGRect(origin: .zero, size: canvasSize))
+            var sheenContext = context
+            sheenContext.clip(to: bodyPath)
+            sheenContext.fill(
+                sheen,
+                with: .linearGradient(
+                    Gradient(colors: [
+                        Color(hex: core[0]).opacity(0.70),
+                        Color(hex: inner[1]).opacity(0.18),
+                        Color.clear
+                    ]),
+                    startPoint: p(70, 70),
+                    endPoint: p(130, 190)
+                )
+            )
+
+            drawFace(context: context, p: p, sx: sx, sy: sy)
+        }
+        .frame(width: w, height: h)
+        .accessibilityHidden(true)
+    }
+
+    private var resolvedOuter: [String] {
+        if let paletteOverride {
+            return [paletteOverride.belly, paletteOverride.body, paletteOverride.accent, paletteOverride.accent]
+        }
+        return style.outerColors
+    }
+
+    private var resolvedInner: [String] {
+        if let paletteOverride {
+            return [paletteOverride.belly, paletteOverride.body, paletteOverride.body]
+        }
+        return style.innerColors
+    }
+
+    private var resolvedCore: [String] {
+        if let paletteOverride {
+            return ["#fff8dc", paletteOverride.belly, paletteOverride.body]
+        }
+        return style.coreColors
+    }
+
+    private func drawFace(
+        context: GraphicsContext,
+        p: (CGFloat, CGFloat) -> CGPoint,
+        sx: CGFloat,
+        sy: CGFloat
+    ) {
+        let face = Color(hex: EmberFlameFaceColor.olive)
+        let stroke = max(2.4 * sx, 1.15)
+        let eyeY: CGFloat = 158
+        let leftX: CGFloat = 71
+        let rightX: CGFloat = 129
+
+        switch eyeStyle {
+        case .sleepy:
+            strokeArc(
+                context: context,
+                from: p(leftX - 15, eyeY + 3),
+                to: p(leftX + 15, eyeY + 3),
+                control: p(leftX, eyeY - 9),
+                color: face,
+                width: stroke * 1.15
+            )
+            strokeArc(
+                context: context,
+                from: p(rightX - 15, eyeY + 3),
+                to: p(rightX + 15, eyeY + 3),
+                control: p(rightX, eyeY - 9),
+                color: face,
+                width: stroke * 1.15
+            )
+        case .normal:
+            fillDot(context: context, at: p(leftX, eyeY), rx: 5.2 * sx, ry: 6.2 * sy, color: face)
+            fillDot(context: context, at: p(rightX, eyeY), rx: 5.2 * sx, ry: 6.2 * sy, color: face)
+        case .wide:
+            fillDot(context: context, at: p(leftX, eyeY), rx: 6.4 * sx, ry: 7.4 * sy, color: face)
+            fillDot(context: context, at: p(rightX, eyeY), rx: 6.4 * sx, ry: 7.4 * sy, color: face)
+            fillDot(context: context, at: p(leftX + 1.6, eyeY - 1.4), rx: 1.6 * sx, ry: 1.6 * sy, color: .white)
+            fillDot(context: context, at: p(rightX + 1.6, eyeY - 1.4), rx: 1.6 * sx, ry: 1.6 * sy, color: .white)
+        case .excited:
+            strokeArc(
+                context: context,
+                from: p(leftX - 14, eyeY + 6),
+                to: p(leftX + 14, eyeY + 6),
+                control: p(leftX, eyeY - 10),
+                color: face,
+                width: stroke
+            )
+            strokeArc(
+                context: context,
+                from: p(rightX - 14, eyeY + 6),
+                to: p(rightX + 14, eyeY + 6),
+                control: p(rightX, eyeY - 10),
+                color: face,
+                width: stroke
             )
         }
+
+        let mouthWidth: CGFloat = eyeStyle == .excited ? 20 : 16
+        let mouthDrop: CGFloat = eyeStyle == .excited ? 14 : 11
+        strokeArc(
+            context: context,
+            from: p(100 - mouthWidth, 186),
+            to: p(100 + mouthWidth, 186),
+            control: p(100, 186 + mouthDrop),
+            color: face,
+            width: stroke * (eyeStyle == .sleepy ? 1.05 : 0.95)
+        )
     }
-    
-    private func drawEye(context: GraphicsContext, cx: CGFloat, cy: CGFloat, scale: CGFloat, wide: Bool = false, eyeStyle: AvatarStyle.EyeStyle) {
-        let rx: CGFloat = 8 * scale
-        let ry: CGFloat = eyeStyle == .sleepy ? 6 * scale : (eyeStyle == .excited ? 9 * scale : 8 * scale)
-        let white = Path(ellipseIn: CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2))
-        context.fill(white, with: .color(Color(hex: "#fff8ee")))
-        
-        let pupilR = eyeStyle == .wide ? 4 * scale : (eyeStyle == .excited ? 4.2 * scale : 3.4 * scale)
-        let px = cx + (wide ? 1.2 * scale : 0)
-        let py = cy + (eyeStyle == .sleepy ? 1.5 * scale : 1 * scale)
-        let pupil = Path(ellipseIn: CGRect(x: px - pupilR, y: py - pupilR, width: pupilR * 2, height: pupilR * 2))
-        context.fill(pupil, with: .color(Color(hex: "#2a1208")))
-        
-        let hl = Path(ellipseIn: CGRect(
-            x: cx + 2.4 * scale - 1.6 * scale,
-            y: cy - 2.2 * scale - 1.6 * scale,
-            width: 3.2 * scale,
-            height: 3.2 * scale
-        ))
-        context.fill(hl, with: .color(.white))
+
+    private func strokeArc(
+        context: GraphicsContext,
+        from: CGPoint,
+        to: CGPoint,
+        control: CGPoint,
+        color: Color,
+        width: CGFloat
+    ) {
+        var path = Path()
+        path.move(to: from)
+        path.addQuadCurve(to: to, control: control)
+        context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
+    }
+
+    private func fillDot(
+        context: GraphicsContext,
+        at center: CGPoint,
+        rx: CGFloat,
+        ry: CGFloat,
+        color: Color
+    ) {
+        let rect = CGRect(x: center.x - rx, y: center.y - ry, width: rx * 2, height: ry * 2)
+        context.fill(Path(ellipseIn: rect), with: .color(color))
     }
 }
 
+enum EmberFlameFaceColor {
+    static let olive = "#5F542B"
+}
 
-/// Stroke-only flame silhouette reused from EmberFlameAvatar body paths (200×240 design space).
-struct EmberFlameOutlineShape: Shape {
-    /// `false` = beginner / compact; `true` = fully grown / imposing (blaze body + side tongues).
+/// Closed sleepy eyelid (n-shape). Shared with companion faces.
+struct EmberSleepyLid: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY + rect.height * 0.18))
+        path.addQuadCurve(
+            to: CGPoint(x: rect.maxX, y: rect.midY + rect.height * 0.18),
+            control: CGPoint(x: rect.midX, y: rect.minY)
+        )
+        return path
+    }
+}
+
+// MARK: - Shapes (200×248)
+
+/// Main teardrop, left-leaning tip, concave under the right wisp.
+struct EmberFlameBodyShape: Shape {
     var blaze: Bool = false
-    
+
     func path(in rect: CGRect) -> Path {
         let sx = rect.width / 200
-        let sy = rect.height / 240
+        let sy = rect.height / 248
+        let tipY: CGFloat = blaze ? 4 : 10
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
         }
-        
         var path = Path()
-        
-        if blaze {
-            // Left tongue
-            path.move(to: p(38, 118))
-            path.addCurve(to: p(58, 48), control1: p(18, 92), control2: p(28, 54))
-            path.addCurve(to: p(52, 122), control1: p(48, 78), control2: p(42, 98))
-            path.closeSubpath()
-            
-            // Right tongue
-            path.move(to: p(162, 118))
-            path.addCurve(to: p(142, 48), control1: p(182, 92), control2: p(172, 54))
-            path.addCurve(to: p(148, 122), control1: p(152, 78), control2: p(158, 98))
-            path.closeSubpath()
-            
-            // Main body
-            path.move(to: p(100, 16))
-            path.addCurve(to: p(168, 148), control1: p(132, 40), control2: p(176, 78))
-            path.addCurve(to: p(100, 232), control1: p(160, 196), control2: p(124, 226))
-            path.addCurve(to: p(32, 148), control1: p(76, 226), control2: p(40, 196))
-            path.addCurve(to: p(100, 16), control1: p(24, 78), control2: p(68, 40))
-        } else {
-            path.move(to: p(100, 28))
-            path.addCurve(to: p(154, 164), control1: p(138, 56), control2: p(168, 108))
-            path.addCurve(to: p(100, 228), control1: p(142, 204), control2: p(116, 224))
-            path.addCurve(to: p(46, 164), control1: p(84, 224), control2: p(58, 204))
-            path.addCurve(to: p(100, 28), control1: p(32, 108), control2: p(62, 56))
+        let tip = p(82, tipY + 6)
+        path.move(to: tip)
+        // Left outer: stays relatively vertical under the tip, then balloons.
+        path.addCurve(to: p(22, 118), control1: p(72, 42), control2: p(44, 82))
+        path.addCurve(to: p(4, 186), control1: p(4, 148), control2: p(-2, 168))
+        path.addCurve(to: p(100, 248), control1: p(12, 224), control2: p(52, 250))
+        path.addCurve(to: p(196, 180), control1: p(150, 248), control2: p(204, 218))
+        path.addCurve(to: p(138, 62), control1: p(192, 136), control2: p(170, 92))
+        path.addCurve(to: tip, control1: p(120, 42), control2: p(100, 22))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Detached leaf-shaped wisp on the upper right.
+struct EmberFlameWispShape: Shape {
+    var blaze: Bool = false
+
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 200
+        let sy = rect.height / 248
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
         }
-        
+        let top: CGFloat = blaze ? 0 : 2
+        var path = Path()
+        path.move(to: p(128, top))
+        path.addCurve(to: p(148, 32), control1: p(134, 8), control2: p(146, 16))
+        path.addCurve(to: p(138, 58), control1: p(150, 44), control2: p(146, 56))
+        path.addCurve(to: p(128, top), control1: p(126, 44), control2: p(124, 18))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Soft inner tongue sheen, clipped to the body.
+private struct EmberFlameSheenShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 200
+        let sy = rect.height / 248
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
+        }
+        var path = Path()
+        path.move(to: p(84, 28))
+        path.addCurve(to: p(118, 120), control1: p(102, 48), control2: p(122, 84))
+        path.addCurve(to: p(64, 196), control1: p(114, 158), control2: p(92, 192))
+        path.addCurve(to: p(36, 120), control1: p(36, 176), control2: p(28, 144))
+        path.addCurve(to: p(84, 28), control1: p(46, 72), control2: p(64, 38))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct EmberHornShape: Shape {
+    var isLeft: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 200
+        let sy = rect.height / 248
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
+        }
+        var path = Path()
+        if isLeft {
+            path.move(to: p(58, 52))
+            path.addLine(to: p(42, 18))
+            path.addLine(to: p(70, 44))
+        } else {
+            path.move(to: p(142, 52))
+            path.addLine(to: p(160, 18))
+            path.addLine(to: p(130, 44))
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Stroke-only silhouette (body + wisp) for level-up / growth art.
+struct EmberFlameOutlineShape: Shape {
+    var blaze: Bool = false
+
+    func path(in rect: CGRect) -> Path {
+        var path = EmberFlameBodyShape(blaze: blaze).path(in: rect)
+        path.addPath(EmberFlameWispShape(blaze: blaze).path(in: rect))
         return path
     }
 }
@@ -323,7 +483,7 @@ struct EmberFlameOutlineShape: Shape {
 /// Beginner outline beside a larger powerful outline — reads as Ember growth.
 struct EmberGrowthOutlineIcon: View {
     private let tealAccent = Color(hex: "#2dd4bf")
-    
+
     var body: some View {
         HStack(alignment: .bottom, spacing: 18) {
             EmberFlameOutlineShape(blaze: false)
@@ -331,8 +491,8 @@ struct EmberGrowthOutlineIcon: View {
                     EmberColors.ember.opacity(0.9),
                     style: StrokeStyle(lineWidth: 2.25, lineCap: .round, lineJoin: .round)
                 )
-                .frame(width: 36, height: 43)
-            
+                .frame(width: 36, height: 44)
+
             EmberFlameOutlineShape(blaze: true)
                 .stroke(
                     LinearGradient(
@@ -342,7 +502,7 @@ struct EmberGrowthOutlineIcon: View {
                     ),
                     style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
                 )
-                .frame(width: 72, height: 86)
+                .frame(width: 72, height: 88)
                 .shadow(color: EmberColors.ember.opacity(0.35), radius: 14, y: 4)
                 .shadow(color: tealAccent.opacity(0.2), radius: 10, y: 2)
         }
@@ -351,9 +511,38 @@ struct EmberGrowthOutlineIcon: View {
     }
 }
 
-#Preview {
+/// Compact Ember for tabs, FABs, and chat bubbles.
+struct EmberHeroArt: View {
+    var size: CGFloat
+    var level: Int = 4
+    var style: AvatarStyle = AvatarStyle.presets[0]
+    var extraGlow: Bool = false
+    var showsAura: Bool = false
+    var paletteOverride: CompanionPalette? = nil
+
+    var body: some View {
+        EmberFlameAvatar(
+            level: level,
+            size: size,
+            style: style,
+            extraGlow: extraGlow,
+            showsAura: showsAura,
+            paletteOverride: paletteOverride,
+            animate: size >= 40
+        )
+    }
+}
+
+#Preview("Classic") {
     ZStack {
-        EmberColors.dusk.ignoresSafeArea()
+        Color(hex: "#F6F0E6").ignoresSafeArea()
         EmberFlameAvatar(level: 1, size: 240)
+    }
+}
+
+#Preview("Blaze") {
+    ZStack {
+        Color(hex: "#F6F0E6").ignoresSafeArea()
+        EmberFlameAvatar(level: 8, size: 240, extraGlow: true)
     }
 }

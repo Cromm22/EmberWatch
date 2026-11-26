@@ -135,13 +135,14 @@ private struct ShopPreviewPortrait: View {
             effectId: look.effectId,
             prestigeSkinId: look.prestigeSkinId,
             level: look.level,
-            style: look.style
+            style: look.style,
+            emoteId: look.emoteId
         )
         .frame(maxWidth: .infinity)
     }
 
     private var portraitSize: CGFloat {
-        if look.heroImageName != nil { return 64 }
+        if look.heroImageName != nil { return 110 }
         return 118
     }
 }

@@ -83,10 +83,8 @@ struct BuildPickerCard: View {
 
     @ViewBuilder
     private var art: some View {
-        if let name = build.heroImageName {
-            Image(name)
-                .resizable()
-                .scaledToFit()
+        if build.heroImageName != nil {
+            EmberFlameAvatar(level: 4, size: 78, showsAura: false, animate: false)
                 .frame(width: 84, height: 104)
                 .accessibilityHidden(true)
         }

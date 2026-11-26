@@ -278,7 +278,8 @@ struct HomeView: View {
             effectId: companionManager.activeEffectId,
             prestigeSkinId: companionManager.activePrestigeSkinId,
             level: levelManager.level,
-            style: avatarManager.selectedStyle
+            style: avatarManager.selectedStyle,
+            emoteId: companionManager.activeEmoteId
         )
     }
 

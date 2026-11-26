@@ -380,7 +380,8 @@ struct EmberChatFAB: View {
     var heroImageName: String = "EmberHero"
 
     var body: some View {
-        Button {
+        let _ = heroImageName
+        return Button {
             AnalyticsService.track("FAB.emberChat", opensScreen: true)
             CompanionCenter.shared.openCheckIn(context: nil)
         } label: {
@@ -388,11 +389,13 @@ struct EmberChatFAB: View {
                 Circle()
                     .fill(Color(hex: "#FAF7F2"))
                     .shadow(color: Color.black.opacity(0.14), radius: 8, y: 3)
-                Image(heroImageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 36, height: 36)
-                    .clipShape(Circle())
+                EmberFlameAvatar(
+                    level: 4,
+                    size: 34,
+                    showsAura: false,
+                    animate: false
+                )
+                .frame(width: 40, height: 44)
                 Circle()
                     .strokeBorder(Color.black.opacity(0.08), lineWidth: 1)
             }
