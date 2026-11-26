@@ -123,7 +123,7 @@ struct ContentView: View {
                 .environmentObject(healthKitManager)
         }
         .fullScreenCover(isPresented: $router.showCelebration) {
-            CelebrationWinView(line: router.celebrationLine) {
+            CelebrationWinView(headline: router.celebrationHeadline, line: router.celebrationLine) {
                 router.showCelebration = false
             }
         }

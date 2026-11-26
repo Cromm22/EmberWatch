@@ -172,11 +172,14 @@ struct TodayHomeView: View {
         }
         AnalyticsService.track("Home.focusToggle.\(id.rawValue)")
         if nowComplete, focusCompletions.consumeCelebration(for: id) {
-            router.presentCelebration(line: Self.focusCelebrationLine)
+            router.presentCelebration(
+                headline: FocusCelebrationHeadlines.next(),
+                line: Self.focusCelebrationLine
+            )
         }
     }
 
-    /// Subtitle under the shared "A healthy choice is a win!" headline.
+    /// Subtitle under the rotating focus-completion headline.
     private static let focusCelebrationLine =
         "You followed through on today's focus and kept your momentum going."
 
