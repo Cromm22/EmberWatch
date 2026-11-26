@@ -151,9 +151,8 @@ struct TodayHomeView: View {
                 subtitle: "\(waterManager.glassesLogged) of \(waterManager.glassesGoal) glasses today",
                 done: waterDone
             ) {
-                if waterManager.logGlass() {
-                    AnalyticsService.track("Home.focusWater")
-                }
+                router.showWater = true
+                AnalyticsService.track("Home.focusWater", opensScreen: true)
             }
         }
         .padding(16)

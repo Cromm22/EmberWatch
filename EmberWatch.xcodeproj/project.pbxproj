@@ -100,6 +100,7 @@
 		WEEKREV00000000000002 /* WeeklyReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WEEKREV00000000000001 /* WeeklyReviewView.swift */; };
 		CELEBWIN0000000000002 /* CelebrationWinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CELEBWIN0000000000001 /* CelebrationWinView.swift */; };
 		COACHSTY0000000000002 /* CoachingStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = COACHSTY0000000000001 /* CoachingStyle.swift */; };
+		WATERLOG0000000000002 /* WaterLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WATERLOG0000000000001 /* WaterLogView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -198,6 +199,7 @@
 		WEEKREV00000000000001 /* WeeklyReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyReviewView.swift; sourceTree = "<group>"; };
 		CELEBWIN0000000000001 /* CelebrationWinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CelebrationWinView.swift; sourceTree = "<group>"; };
 		COACHSTY0000000000001 /* CoachingStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingStyle.swift; sourceTree = "<group>"; };
+		WATERLOG0000000000001 /* WaterLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterLogView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -309,6 +311,7 @@
 				WEEKHLTH0000000000001 /* WeeklyHealthReviewView.swift */,
 				WEEKREV00000000000001 /* WeeklyReviewView.swift */,
 				CELEBWIN0000000000001 /* CelebrationWinView.swift */,
+				WATERLOG0000000000001 /* WaterLogView.swift */,
 				EVOCEL000000000000000001 /* EvolutionCelebrationView.swift */,
 				LUCEL44F7B0C7808A4056AB /* LevelUpCelebrationView.swift */,
 			);
@@ -464,6 +467,7 @@
 				WEEKHLTH0000000000002 /* WeeklyHealthReviewView.swift in Sources */,
 				WEEKREV00000000000002 /* WeeklyReviewView.swift in Sources */,
 				CELEBWIN0000000000002 /* CelebrationWinView.swift in Sources */,
+				WATERLOG0000000000002 /* WaterLogView.swift in Sources */,
 				COACHSTY0000000000002 /* CoachingStyle.swift in Sources */,
 				3A0000030000000000000001 /* ContentView.swift in Sources */,
 				3A0000010000000000000001 /* EmberWatchApp.swift in Sources */,
