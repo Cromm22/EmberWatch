@@ -38,7 +38,10 @@ struct CheckInView: View {
     @State private var input = ""
     @State private var thinking = false
     @State private var pickedPrompt: String?
+    @State private var keyboardOverlap: CGFloat = 0
+    @FocusState private var isComposerFocused: Bool
     var embedded: Bool = false
+    var onClose: (() -> Void)? = nil
 
     private static let historyKey = "checkin.history.v1"
     private static let starters = ["A simple plan", "Some motivation", "A healthier recipe", "Just checking in"]
@@ -48,40 +51,23 @@ struct CheckInView: View {
 
     var body: some View {
         NavigationView {
-            VStack(spacing: 0) {
-                header
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 14) {
-                            if messages.isEmpty {
-                                emberBubble(openingLine)
-                                promptList
-                            }
-                            ForEach(messages) { bubble($0).id($0.id) }
-                            if thinking {
-                                HStack(spacing: 8) {
-                                    EmberFlameAvatar(level: 3, size: 28)
-                                        .frame(width: 32, height: 36)
-                                    ProgressView()
-                                    Text("Ember is thinking…")
-                                        .font(.caption)
-                                        .foregroundColor(TevlePalette.secondary)
-                                }
-                                .id("thinking")
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
-                        .padding(.bottom, 16)
-                    }
-                    .onChange(of: messages.count) { _, _ in
-                        if let last = messages.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
-                    }
+            GeometryReader { geo in
+                VStack(spacing: 0) {
+                    header
+                    messageList
+                    composer
                 }
-                composer
+                .padding(.bottom, composerBottomPadding)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             }
-            .tevleTabBarContentInset()
-            .background(TevleScreenBackground())
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                TevleScreenBackground()
+                    .ignoresSafeArea()
+                    .ignoresSafeArea(.keyboard)
+            }
+            .ignoresSafeArea(.keyboard)
+            .onTevleKeyboardOverlap($keyboardOverlap)
             .navigationBarHidden(true)
             .onAppear {
                 loadHistory()
@@ -93,18 +79,30 @@ struct CheckInView: View {
             }
         }
         .navigationViewStyle(.stack)
+        .ignoresSafeArea(.keyboard)
+    }
+
+    /// Tab-bar clearance stays constant (PR #182 zeros `tevleTabBarClearance` on
+    /// keyboard, which used to shift the whole chat). Keyboard lift is layered
+    /// on top so the composer rises without dropping the inset first.
+    private var composerBottomPadding: CGFloat {
+        let barClearance = embedded ? TevleTabBarLayout.contentClearance : 0
+        return max(barClearance, keyboardOverlap)
     }
 
     private var header: some View {
         HStack(spacing: 10) {
-            if !embedded {
-                Button { dismiss() } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(TevlePalette.ink)
-                }
-                .accessibilityLabel("Close")
+            Button(action: closeChat) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(TevlePalette.ink)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(Color.white.opacity(0.9)))
+                    .overlay(Circle().strokeBorder(TevlePalette.cardBorder, lineWidth: 1))
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close chat")
+            .accessibilityHint(embedded ? "Returns to Today" : "Dismisses the chat")
             EmberFlameAvatar(level: 4, size: 36)
                 .frame(width: 40, height: 44)
             VStack(alignment: .leading, spacing: 1) {
@@ -128,6 +126,69 @@ struct CheckInView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+        .background(TevlePalette.canvas.ignoresSafeArea(.keyboard))
+    }
+
+    private var messageList: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 14) {
+                    if messages.isEmpty {
+                        emberBubble(openingLine)
+                        promptList
+                    }
+                    ForEach(messages) { bubble($0).id($0.id) }
+                    if thinking {
+                        HStack(spacing: 8) {
+                            EmberFlameAvatar(level: 3, size: 28)
+                                .frame(width: 32, height: 36)
+                            ProgressView()
+                            Text("Ember is thinking…")
+                                .font(.caption)
+                                .foregroundColor(TevlePalette.secondary)
+                        }
+                        .id("thinking")
+                    }
+                    Color.clear
+                        .frame(height: 1)
+                        .id("chat-bottom")
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+                .simultaneousGesture(TapGesture().onEnded {
+                    isComposerFocused = false
+                    TevleKeyboard.dismiss()
+                })
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .defaultScrollAnchor(.bottom)
+            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+            .onAppear { scrollToLatest(proxy) }
+            .onChange(of: messages.count) { _, _ in scrollToLatest(proxy) }
+            .onChange(of: thinking) { _, _ in scrollToLatest(proxy) }
+        }
+    }
+
+    private func scrollToLatest(_ proxy: ScrollViewProxy) {
+        // Pin to the sentinel instead of animating `scrollTo` on the last
+        // bubble — that animation was shifting the whole chat when a message
+        // or the typing indicator appeared.
+        DispatchQueue.main.async {
+            proxy.scrollTo("chat-bottom", anchor: .bottom)
+        }
+    }
+
+    private func closeChat() {
+        isComposerFocused = false
+        TevleKeyboard.dismiss()
+        if let onClose {
+            onClose()
+        } else {
+            dismiss()
+        }
     }
 
     private var openingLine: String {
@@ -175,6 +236,7 @@ struct CheckInView: View {
         HStack(spacing: 10) {
             TextField("Type a message...", text: $input, axis: .vertical)
                 .lineLimit(1...4)
+                .focused($isComposerFocused)
                 .font(.system(size: 15, design: .rounded))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
@@ -196,7 +258,7 @@ struct CheckInView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(TevlePalette.canvas)
+        .background(TevlePalette.canvas.ignoresSafeArea(.keyboard))
     }
 
     private func emberBubble(_ text: String) -> some View {

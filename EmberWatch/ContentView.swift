@@ -209,8 +209,11 @@ struct ContentView: View {
         .onChange(of: companionManager.selectedSpecies) { _, _ in
             publishProfile()
         }
-        .onChange(of: selectedTab) { _, tab in
+        .onChange(of: selectedTab) { old, tab in
             AnalyticsService.shared.setTab(Self.analyticsTabNames[tab] ?? "Tab\(tab)")
+            if old == TevleTab.ember.rawValue {
+                TevleKeyboard.dismiss()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { AnalyticsService.shared.didEnterBackground() }
@@ -309,7 +312,9 @@ struct ContentView: View {
                     .environmentObject(router)
                     .toolbar(.hidden, for: .tabBar)
                 
-                CheckInView(embedded: true)
+                CheckInView(embedded: true, onClose: {
+                    selectedTab = TevleTab.today.rawValue
+                })
                     .tag(3)
                     .environmentObject(foodDataManager)
                     .environmentObject(waterManager)
