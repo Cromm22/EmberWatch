@@ -59,7 +59,7 @@ struct BuildHeroPortrait: View {
     }
 
     private var imageAspectRatio: CGFloat {
-        if imageName == "EmberHero" { return 1 / 1.22 }
+        if imageName == "EmberHero" { return 1 }
         let fallback: CGFloat = 0.41
         guard let image = UIImage(named: imageName) else { return fallback }
         let size = image.size

@@ -153,7 +153,7 @@ struct CompanionRobotImage: View {
 }
 
 /// Transparent PNG companion art, aspect-fit inside a square frame.
-/// `EmberHero` renders the vector sleepy mascot so colorways and prestige skins work.
+/// `EmberHero` uses the icon cutout; colorways and prestige skins tint it.
 struct CompanionArtImage: View {
     var assetName: String
     var size: CGFloat
