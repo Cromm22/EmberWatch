@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Today tab, matched to the mock. All numbers come from live managers.
 struct TodayHomeView: View {
@@ -12,6 +13,8 @@ struct TodayHomeView: View {
     @EnvironmentObject var router: TevleRouter
     @Binding var selectedTab: Int
     @AppStorage("profile.realName") private var realName: String = ""
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var focusCompletions = TodayFocusCompletionStore()
 
     var remainingCalories: Double {
         calorieGoalManager.calculateRemainingCalories(
@@ -41,6 +44,12 @@ struct TodayHomeView: View {
         }
         .tevleTabBarContentInset()
         .background(TevleScreenBackground())
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { focusCompletions.noteCalendarChange() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            focusCompletions.noteCalendarChange()
+        }
     }
 
     private var topBar: some View {
@@ -125,61 +134,51 @@ struct TodayHomeView: View {
     private var todayFocus: some View {
         VStack(alignment: .leading, spacing: 12) {
             TevleSectionHeader(title: "Today's focus", subtitle: "Personalized for you")
-            focusRow(
+            TodayFocusRow(
                 icon: "figure.walk",
-                title: walkDone ? "You moved today" : "Take a 15-minute walk",
+                title: "Take a 15-minute walk",
                 subtitle: walkDone
                     ? "\(Int(healthKitManager.exerciseMinutes)) min of exercise"
                     : "Make time for movement",
-                done: walkDone
+                done: focusCompletions.isCompleted(.walk, autoDone: walkDone)
             ) {
-                router.showWorkouts = true
-                AnalyticsService.track("Home.focusWalk", opensScreen: true)
+                toggleFocus(.walk, autoDone: walkDone)
             }
-            focusRow(
+            TodayFocusRow(
                 icon: "fork.knife",
-                title: mealDone ? "Meal logged" : "Log your next meal",
-                subtitle: mealDone ? "Stay aware of your nutrition" : "Stay aware of your nutrition",
-                done: mealDone
+                title: "Log your next meal",
+                subtitle: "Stay aware of your nutrition",
+                done: focusCompletions.isCompleted(.meal, autoDone: mealDone)
             ) {
-                selectedTab = TevleTab.food.rawValue
-                AnalyticsService.track("Home.focusMeal")
+                toggleFocus(.meal, autoDone: mealDone)
             }
-            focusRow(
+            TodayFocusRow(
                 icon: "drop.fill",
-                title: waterDone ? "Hydration goal hit" : "Drink another glass of water",
+                title: "Drink another glass of water",
                 subtitle: "\(waterManager.glassesLogged) of \(waterManager.glassesGoal) glasses today",
-                done: waterDone
+                done: focusCompletions.isCompleted(.water, autoDone: waterDone)
             ) {
-                router.showWater = true
-                AnalyticsService.track("Home.focusWater", opensScreen: true)
+                toggleFocus(.water, autoDone: waterDone)
             }
         }
         .padding(16)
         .background(TevleCardBackground())
     }
 
-    private func focusRow(icon: String, title: String, subtitle: String, done: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(TevlePalette.sage)
-                    .frame(width: 22)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .foregroundColor(TevlePalette.ink)
-                    Text(subtitle)
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundColor(TevlePalette.secondary)
-                }
-                Spacer()
-                TevleCheckCircle(filled: done)
-            }
+    private func toggleFocus(_ id: TodayFocusItemID, autoDone: Bool) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        let nowComplete = withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+            focusCompletions.toggle(id, autoDone: autoDone)
         }
-        .buttonStyle(.plain)
+        AnalyticsService.track("Home.focusToggle.\(id.rawValue)")
+        if nowComplete, focusCompletions.consumeCelebration(for: id) {
+            router.presentCelebration(line: Self.focusCelebrationLine)
+        }
     }
+
+    /// Subtitle under the shared "A healthy choice is a win!" headline.
+    private static let focusCelebrationLine =
+        "You followed through on today's focus and kept your momentum going."
 
     private var dailySnapshot: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -334,5 +333,123 @@ struct TodayHomeView: View {
             .background(TevleCardBackground(corner: 18))
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Today's focus checklist
+
+enum TodayFocusItemID: String, CaseIterable {
+    case walk
+    case meal
+    case water
+}
+
+/// One Today's focus row. The whole row toggles completion; it does not navigate.
+private struct TodayFocusRow: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+    let done: Bool
+    let onToggle: () -> Void
+
+    var body: some View {
+        Button(action: onToggle) {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(done ? TevlePalette.sage.opacity(0.7) : TevlePalette.sage)
+                    .frame(width: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .foregroundColor(done ? TevlePalette.secondary : TevlePalette.ink)
+                        .strikethrough(done, color: TevlePalette.secondary)
+                    Text(subtitle)
+                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .foregroundColor(TevlePalette.secondary)
+                }
+                Spacer(minLength: 0)
+                TevleCheckCircle(filled: done)
+                    .scaleEffect(done ? 1.04 : 1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .animation(.spring(response: 0.32, dampingFraction: 0.78), value: done)
+        }
+        .buttonStyle(TodayFocusRowButtonStyle())
+        .accessibilityLabel(title)
+        .accessibilityValue(done ? "Completed" : "Not completed")
+        .accessibilityHint("Marks this focus item complete or incomplete")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(done ? .isSelected : [])
+    }
+}
+
+private struct TodayFocusRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Per-item, per-day completion for Today's focus.
+/// Live auto-done is the default; a tap stores an override for that local day.
+@MainActor
+final class TodayFocusCompletionStore: ObservableObject {
+    static let keyPrefix = "tevle.focus"
+
+    private let defaults: UserDefaults
+    private let calendar: Calendar
+
+    init(defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+        self.defaults = defaults
+        self.calendar = calendar
+    }
+
+    func isCompleted(_ id: TodayFocusItemID, autoDone: Bool, now: Date = Date()) -> Bool {
+        Self.resolved(override: override(for: id, now: now), autoDone: autoDone)
+    }
+
+    @discardableResult
+    func toggle(_ id: TodayFocusItemID, autoDone: Bool, now: Date = Date()) -> Bool {
+        let next = !isCompleted(id, autoDone: autoDone, now: now)
+        objectWillChange.send()
+        defaults.set(next, forKey: storageKey(id, now: now))
+        return next
+    }
+
+    /// First complete-tap for this item today returns true and records it; later toggles do not.
+    func consumeCelebration(for id: TodayFocusItemID, now: Date = Date()) -> Bool {
+        let key = celebratedKey(id, now: now)
+        if defaults.bool(forKey: key) { return false }
+        defaults.set(true, forKey: key)
+        return true
+    }
+
+    func override(for id: TodayFocusItemID, now: Date = Date()) -> Bool? {
+        let key = storageKey(id, now: now)
+        guard defaults.object(forKey: key) != nil else { return nil }
+        return defaults.bool(forKey: key)
+    }
+
+    func noteCalendarChange() {
+        objectWillChange.send()
+    }
+
+    func storageKey(_ id: TodayFocusItemID, now: Date = Date()) -> String {
+        "\(Self.keyPrefix).\(Self.dayKey(now, calendar: calendar)).\(id.rawValue)"
+    }
+
+    func celebratedKey(_ id: TodayFocusItemID, now: Date = Date()) -> String {
+        "\(Self.keyPrefix).celebrated.\(Self.dayKey(now, calendar: calendar)).\(id.rawValue)"
+    }
+
+    static func resolved(override: Bool?, autoDone: Bool) -> Bool {
+        override ?? autoDone
+    }
+
+    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 }

@@ -337,7 +337,6 @@ struct AddFoodHubView: View {
         )
         foodDataManager.addFoodEntry(newEntry)
         emberTalkManager.showFoodPhrase()
-        router.presentCelebration(line: "You logged your meal and kept your momentum going.")
     }
 
     private func foodGlyph(for name: String) -> some View {
