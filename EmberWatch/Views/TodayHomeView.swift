@@ -15,13 +15,7 @@ struct TodayHomeView: View {
     @AppStorage("profile.realName") private var realName: String = ""
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var focusCompletions = TodayFocusCompletionStore()
-
-    var remainingCalories: Double {
-        calorieGoalManager.calculateRemainingCalories(
-            burned: healthKitManager.totalCaloriesBurned,
-            consumed: foodDataManager.totalCaloriesConsumed
-        )
-    }
+    @State private var checkInMessage: String = CheckInPhrases.next()
 
     var body: some View {
         ScrollView {
@@ -29,7 +23,7 @@ struct TodayHomeView: View {
                 topBar
                 greetingBlock
                 TevleLandscapeHeader(
-                    speech: emberSpeech,
+                    speech: checkInMessage,
                     emberLevel: levelManager.level,
                     emberStyle: avatarManager.selectedStyle,
                     onCheckIn: {
@@ -50,6 +44,11 @@ struct TodayHomeView: View {
         .background(TevleScreenBackground())
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { focusCompletions.noteCalendarChange() }
+        }
+        .onChange(of: selectedTab) { old, tab in
+            if tab == TevleTab.today.rawValue, old != tab {
+                checkInMessage = CheckInPhrases.next()
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             focusCompletions.noteCalendarChange()
@@ -110,19 +109,6 @@ struct TodayHomeView: View {
         }
     }
 
-    private var emberSpeech: String {
-        if levelManager.streakCount >= 3 {
-            return "You made time for yourself \(levelManager.streakCount) days running. Let's build on that today."
-        }
-        if foodDataManager.todayFoodEntries.isEmpty {
-            return "Whenever you're ready, log a meal and I'll keep you company on the details."
-        }
-        if remainingCalories >= 0 {
-            return "Nice start. You're on track — keep it kind and steady."
-        }
-        return "One choice at a time. Today still has room for a win."
-    }
-
     private var walkDone: Bool {
         healthKitManager.exerciseMinutes >= 10 || !healthKitManager.workouts.isEmpty
     }
@@ -135,34 +121,41 @@ struct TodayHomeView: View {
         waterManager.glassesLogged >= waterManager.glassesGoal
     }
 
+    private func autoDone(for id: TodayFocusItemID) -> Bool {
+        switch id {
+        case .walk: return walkDone
+        case .meal: return mealDone
+        case .water: return waterDone
+        case .meditate, .stretch, .sleep, .veggies, .screenBreak, .mobility, .win:
+            return false
+        }
+    }
+
+    private func subtitle(for item: TodayFocusItem) -> String {
+        switch item.id {
+        case .walk:
+            return walkDone
+                ? "\(Int(healthKitManager.exerciseMinutes)) min of exercise"
+                : item.subtitle
+        case .water:
+            return "\(waterManager.glassesLogged) of \(waterManager.glassesGoal) glasses today"
+        default:
+            return item.subtitle
+        }
+    }
+
     private var todayFocus: some View {
         VStack(alignment: .leading, spacing: 12) {
             TevleSectionHeader(title: "Today's focus", subtitle: "Personalized for you")
-            TodayFocusRow(
-                icon: "figure.walk",
-                title: "Take a 15-minute walk",
-                subtitle: walkDone
-                    ? "\(Int(healthKitManager.exerciseMinutes)) min of exercise"
-                    : "Make time for movement",
-                done: focusCompletions.isCompleted(.walk, autoDone: walkDone)
-            ) {
-                toggleFocus(.walk, autoDone: walkDone)
-            }
-            TodayFocusRow(
-                icon: "fork.knife",
-                title: "Log your next meal",
-                subtitle: "Stay aware of your nutrition",
-                done: focusCompletions.isCompleted(.meal, autoDone: mealDone)
-            ) {
-                toggleFocus(.meal, autoDone: mealDone)
-            }
-            TodayFocusRow(
-                icon: "drop.fill",
-                title: "Drink another glass of water",
-                subtitle: "\(waterManager.glassesLogged) of \(waterManager.glassesGoal) glasses today",
-                done: focusCompletions.isCompleted(.water, autoDone: waterDone)
-            ) {
-                toggleFocus(.water, autoDone: waterDone)
+            ForEach(TodayFocusDailyPicks.items()) { item in
+                TodayFocusRow(
+                    icon: item.icon,
+                    title: item.title,
+                    subtitle: subtitle(for: item),
+                    done: focusCompletions.isCompleted(item.id, autoDone: autoDone(for: item.id))
+                ) {
+                    toggleFocus(item.id, autoDone: autoDone(for: item.id))
+                }
             }
         }
         .padding(16)
@@ -343,12 +336,143 @@ struct TodayHomeView: View {
     }
 }
 
+// MARK: - Check-in speech
+
+/// Uplifting Ember lines for the Today check-in card.
+/// Picks at random and never repeats the previous phrase.
+enum CheckInPhrases {
+    static let phrases = [
+        "You're doing better than you think.",
+        "Every small step counts. Proud of you!",
+        "Today is a fresh start. Let's make it a good one.",
+        "Your future self is cheering you on.",
+        "Progress, not perfection.",
+        "You've got this, one choice at a time.",
+        "Showing up is half the win. Nice job being here!",
+        "Be kind to yourself today. You're growing.",
+        "Little habits, big glow-up.",
+        "Ember believes in you!",
+    ]
+
+    static let lastPhraseKey = "tevle.checkin.lastPhrase"
+
+    static func next(defaults: UserDefaults = .standard) -> String {
+        let last = defaults.string(forKey: lastPhraseKey)
+        let pool = phrases.filter { $0 != last }
+        let choice = pool.randomElement() ?? phrases[0]
+        defaults.set(choice, forKey: lastPhraseKey)
+        return choice
+    }
+}
+
 // MARK: - Today's focus checklist
 
 enum TodayFocusItemID: String, CaseIterable {
     case walk
     case meal
     case water
+    case meditate
+    case stretch
+    case sleep
+    case veggies
+    case screenBreak
+    case mobility
+    case win
+}
+
+struct TodayFocusItem: Identifiable, Equatable, Hashable {
+    let id: TodayFocusItemID
+    let icon: String
+    let title: String
+    let subtitle: String
+
+    static let dailyCount = 3
+
+    static let pool: [TodayFocusItem] = [
+        TodayFocusItem(id: .walk, icon: "figure.walk", title: "Take a 15-minute walk", subtitle: "Make time for movement"),
+        TodayFocusItem(id: .meal, icon: "fork.knife", title: "Log a balanced meal", subtitle: "Stay aware of your nutrition"),
+        TodayFocusItem(id: .water, icon: "drop.fill", title: "Drink another glass of water", subtitle: "Stay hydrated"),
+        TodayFocusItem(id: .meditate, icon: "figure.mind.and.body", title: "Meditate for 5 minutes", subtitle: "A short pause for your mind"),
+        TodayFocusItem(id: .stretch, icon: "figure.flexibility", title: "Stretch for 10 minutes", subtitle: "Loosen up and reset"),
+        TodayFocusItem(id: .sleep, icon: "bed.double.fill", title: "Get 7+ hours of sleep tonight", subtitle: "Protect tonight's rest"),
+        TodayFocusItem(id: .veggies, icon: "leaf.fill", title: "Eat a serving of veggies", subtitle: "Add color to your plate"),
+        TodayFocusItem(id: .screenBreak, icon: "iphone.slash", title: "Take a screen-free break", subtitle: "Give your eyes a rest"),
+        TodayFocusItem(id: .mobility, icon: "figure.yoga", title: "Do 10 minutes of mobility or yoga", subtitle: "Move gently and stay limber"),
+        TodayFocusItem(id: .win, icon: "star.fill", title: "Write down one win from today", subtitle: "Notice something that went well"),
+    ]
+
+    static let byID: [TodayFocusItemID: TodayFocusItem] = Dictionary(
+        uniqueKeysWithValues: pool.map { ($0.id, $0) }
+    )
+}
+
+/// Picks 3 focus items for the local day from the pool of 10.
+/// Seeded by date so relaunch and re-render keep the same set; avoids yesterday's exact set when another combination exists.
+enum TodayFocusDailyPicks {
+    static func items(now: Date = Date(), calendar: Calendar = .current) -> [TodayFocusItem] {
+        itemIDs(now: now, calendar: calendar).compactMap { TodayFocusItem.byID[$0] }
+    }
+
+    static func itemIDs(now: Date = Date(), calendar: Calendar = .current) -> [TodayFocusItemID] {
+        let today = calendar.startOfDay(for: now)
+        let todayKey = TodayFocusCompletionStore.dayKey(today, calendar: calendar)
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else {
+            return draw(dayKey: todayKey)
+        }
+        let yesterdayKey = TodayFocusCompletionStore.dayKey(yesterday, calendar: calendar)
+        var yesterdayAvoided: Set<TodayFocusItemID> = []
+        if let dayBefore = calendar.date(byAdding: .day, value: -1, to: yesterday) {
+            yesterdayAvoided = Set(draw(dayKey: TodayFocusCompletionStore.dayKey(dayBefore, calendar: calendar)))
+        }
+        let yesterdayIDs = draw(dayKey: yesterdayKey, avoiding: yesterdayAvoided)
+        return draw(dayKey: todayKey, avoiding: Set(yesterdayIDs))
+    }
+
+    static func draw(dayKey: String, avoiding: Set<TodayFocusItemID> = []) -> [TodayFocusItemID] {
+        let pool = TodayFocusItem.pool.map(\.id)
+        for salt in UInt64(0)..<32 {
+            var rng = SplitMix64(seed: fnv64(dayKey) &+ salt &* 0x9E3779B97F4A7C15)
+            var items = pool
+            for i in stride(from: items.count - 1, through: 1, by: -1) {
+                let j = Int.random(in: 0...i, using: &rng)
+                items.swapAt(i, j)
+            }
+            let pick = Array(items.prefix(TodayFocusItem.dailyCount))
+            if avoiding.isEmpty || Set(pick) != avoiding {
+                return pick
+            }
+        }
+        var fallback = Array(pool.prefix(TodayFocusItem.dailyCount))
+        if let swap = pool.first(where: { !avoiding.contains($0) && !fallback.contains($0) }), !fallback.isEmpty {
+            fallback[fallback.count - 1] = swap
+        }
+        return fallback
+    }
+
+    private static func fnv64(_ string: String) -> UInt64 {
+        var hash: UInt64 = 14_695_981_039_346_656_037
+        for byte in string.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 1_099_511_628_211
+        }
+        return hash
+    }
+}
+
+private struct SplitMix64: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed == 0 ? 0x9E3779B97F4A7C15 : seed
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E3779B97F4A7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+        z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+        return z ^ (z >> 31)
+    }
 }
 
 /// One Today's focus row. The whole row toggles completion; it does not navigate.

@@ -254,6 +254,7 @@ struct TevleLandscapeHeader: View {
                         .frame(width: emberSize, height: emberSize * 1.15)
                         .accessibilityLabel("Ember")
                     speechBubble
+                        .layoutPriority(1)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 14)
@@ -278,11 +279,21 @@ struct TevleLandscapeHeader: View {
     }
 
     private var speechBubble: some View {
+        ViewThatFits(in: .horizontal) {
+            speechLabel(lineLimit: 1)
+                .fixedSize()
+            speechLabel(lineLimit: 4)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func speechLabel(lineLimit: Int) -> some View {
         Text(speech)
             .font(.system(size: 14, weight: .medium, design: .rounded))
             .foregroundColor(TevlePalette.ink)
             .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+            .lineSpacing(1)
+            .lineLimit(lineLimit)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .background(
