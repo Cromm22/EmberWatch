@@ -57,14 +57,9 @@ struct TodayHomeView: View {
 
     private var topBar: some View {
         HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("tevle")
-                    .font(.system(size: 28, weight: .semibold, design: .rounded))
-                    .foregroundColor(TevlePalette.ink)
-                Text(Date().formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundColor(TevlePalette.secondary)
-            }
+            Text("tevle")
+                .font(.system(size: 33, weight: .semibold, design: .rounded))
+                .foregroundColor(TevlePalette.ink)
             Spacer()
             Button {
                 router.showWeeklyReview = true
