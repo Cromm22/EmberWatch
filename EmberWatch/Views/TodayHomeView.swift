@@ -57,7 +57,7 @@ struct TodayHomeView: View {
 
     private var topBar: some View {
         HStack(alignment: .center) {
-            Text("tevle")
+            Text("Tevle")
                 .font(.system(size: 33, weight: .semibold, design: .rounded))
                 .foregroundColor(TevlePalette.ink)
             Spacer()
