@@ -825,6 +825,28 @@ private enum ManualFoodVoiceField: Equatable {
     case servingGrams
 }
 
+/// Common serving-count labels for the Add Food sheet picker.
+/// Calories stay as entered; this only labels the amount when grams are empty.
+private enum ManualServingSizeOption: Double, CaseIterable, Identifiable {
+    case half = 0.5
+    case one = 1
+    case oneAndHalf = 1.5
+    case two = 2
+    case three = 3
+
+    var id: Double { rawValue }
+
+    var label: String {
+        switch self {
+        case .half: return "1/2 serving"
+        case .one: return "1 serving"
+        case .oneAndHalf: return "1 1/2 servings"
+        case .two: return "2 servings"
+        case .three: return "3 servings"
+        }
+    }
+}
+
 private struct ManualFoodVoiceRow: View {
     @ObservedObject var recognizer: SpeechRecognizer
     let placeholder: String
@@ -834,30 +856,36 @@ private struct ManualFoodVoiceRow: View {
     let isFieldListening: Bool
     let listeningCaption: String
     let onMicPress: () -> Void
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            fieldRow
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                TextField(
+                    "",
+                    text: $text,
+                    prompt: Text(placeholder).foregroundColor(TevlePalette.secondary)
+                )
+                .keyboardType(keyboard)
+                .font(.system(size: 16, weight: .medium, design: .rounded))
+                .foregroundColor(TevlePalette.ink)
+                .tint(TevlePalette.sage)
+                SpeechMicButton(
+                    recognizer: recognizer,
+                    accessibilityName: accessibilityName,
+                    listeningOverride: isFieldListening,
+                    onPress: onMicPress,
+                    idleColor: TevlePalette.secondary,
+                    listeningColor: TevlePalette.sage
+                )
+            }
             if isFieldListening {
                 Text(listeningCaption)
-                    .font(.caption)
-                    .foregroundColor(EmberColors.cream.opacity(0.6))
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(TevlePalette.secondary)
             }
         }
-    }
-    
-    private var fieldRow: some View {
-        HStack(spacing: 8) {
-            TextField(placeholder, text: $text)
-                .keyboardType(keyboard)
-                .foregroundColor(EmberColors.cream)
-            SpeechMicButton(
-                recognizer: recognizer,
-                accessibilityName: accessibilityName,
-                listeningOverride: isFieldListening,
-                onPress: onMicPress
-            )
-        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 }
 
@@ -867,7 +895,7 @@ struct AddFoodView: View {
     var showsScanButton: Bool = true
     @EnvironmentObject var foodDataManager: FoodDataManager
     @EnvironmentObject var emberTalkManager: EmberTalkManager
-    
+
     @StateObject private var speechRecognizer = SpeechRecognizer()
     @State private var voiceTarget: ManualFoodVoiceField?
     @State private var foodName = ""
@@ -878,48 +906,35 @@ struct AddFoodView: View {
     @State private var sodium = ""
     @State private var servingGrams = ""
     @State private var selectedMealType: MealType = MealType.suggested()
+    @State private var selectedServingSize: ManualServingSizeOption = .one
     @State private var didApplyInitialMeal = false
     @State private var showingFoodScan = false
     @State private var showingScanSetupAlert = false
-    
+
     var body: some View {
         NavigationView {
             ZStack {
-                EmberColors.dusk
-                    .ignoresSafeArea()
-                
-                Form {
-                    if showsScanButton {
-                        scanFoodSection
+                TevleScreenBackground()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        if showsScanButton {
+                            scanFoodCard
+                        }
+                        foodDetailsBlock
+                        caloriesBlock
+                        macrosBlock
+                        servingBlock
+                        servingGramsBlock
                     }
-                    foodDetailsSection
-                    caloriesSection
-                    macrosSection
-                    servingSection
+                    .padding(.horizontal, 16)
+                    .padding(.top, 4)
+                    .padding(.bottom, 28)
                 }
-                .scrollContentBackground(.hidden)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .navigationTitle("Add Food")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarColorScheme(.light, for: .navigationBar)
-            .toolbarBackground(EmberColors.dusk, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        speechRecognizer.stopListening()
-                        isPresented = false
-                    }
-                    .foregroundColor(EmberColors.cream)
-                }
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Add") {
-                        addFood()
-                    }
-                    .foregroundColor(EmberColors.ember)
-                    .disabled(!isValid)
-                }
+            .navigationBarHidden(true)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                sheetHeader
             }
             .speechPermissionAlert(speechRecognizer)
             .sheet(isPresented: $showingFoodScan, onDismiss: { AnalyticsService.endScreen("FoodDiary.foodScan") }) {
@@ -955,28 +970,108 @@ struct AddFoodView: View {
                 speechRecognizer.stopListening()
             }
         }
+        .navigationViewStyle(.stack)
+        .presentationBackground(TevlePalette.canvas)
     }
-    
-    private var scanFoodSection: some View {
-        Section {
-            Button(action: presentFoodScan) {
+
+    private var sheetHeader: some View {
+        VStack(spacing: 6) {
+            ZStack {
                 HStack {
-                    Image(systemName: "camera.fill")
-                        .font(.title3)
-                    Text("Scan Food")
-                        .font(.headline)
+                    Button {
+                        speechRecognizer.stopListening()
+                        isPresented = false
+                    } label: {
+                        Text("Cancel")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundColor(TevlePalette.sage)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(Capsule(style: .continuous).fill(Color.white))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Cancel")
+
                     Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundColor(EmberColors.cream.opacity(0.35))
+
+                    Button {
+                        addFood()
+                    } label: {
+                        Text("Add")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundColor(EmberColors.ember)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 8)
+                            .background(
+                                Capsule(style: .continuous)
+                                    .fill(TevlePalette.peachSoft)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!isValid)
+                    .opacity(isValid ? 1 : 0.45)
+                    .accessibilityLabel("Add food")
                 }
-                .foregroundColor(EmberColors.cream)
+
+                Text("Add Food")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundColor(TevlePalette.sage)
+                    .accessibilityAddTraits(.isHeader)
+                    .allowsHitTesting(false)
             }
-            .accessibilityHint("Take a photo of a meal to estimate nutrition")
+
+            Text("Log a meal, snack, or ingredient.")
+                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .foregroundColor(TevlePalette.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
         }
-        .listRowBackground(EmberColors.ember)
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .background(TevlePalette.canvas)
     }
-    
+
+    private var scanFoodCard: some View {
+        Button(action: presentFoodScan) {
+            HStack(spacing: 12) {
+                ScanFoodCameraGlyph()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Scan Food")
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .foregroundColor(TevlePalette.sage)
+                    Text("Take a photo to estimate the food and macros.")
+                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .foregroundColor(TevlePalette.sage.opacity(0.72))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(TevlePalette.peach)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                TevlePalette.peach.opacity(0.55),
+                                TevlePalette.peachSoft,
+                                TevlePalette.skyMid
+                            ],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Scan Food")
+        .accessibilityHint("Take a photo of a meal to estimate nutrition")
+    }
+
     private func presentFoodScan() {
         speechRecognizer.stopListening()
         if FoodScanService.isConfigured {
@@ -985,53 +1080,71 @@ struct AddFoodView: View {
             showingScanSetupAlert = true; AnalyticsService.track("FoodDiary.scanSetupAlert", opensScreen: false)
         }
     }
-    
-    private var foodDetailsSection: some View {
-        Section {
-            nameVoiceRow
-            
-            Picker("Meal Type", selection: $selectedMealType) {
-                ForEach(MealType.allCases, id: \.self) { type in
-                    Text(type.rawValue).tag(type)
-                }
+
+    private var foodDetailsBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AddFoodFormSectionHeader(icon: "fork.knife", title: "Food Details")
+            AddFoodFormCard {
+                nameVoiceRow
+                AddFoodHairline()
+                AddFoodMenuPickerRow(
+                    label: "Meal Type",
+                    valueText: selectedMealType.rawValue,
+                    selection: $selectedMealType,
+                    options: MealType.allCases.map { ($0, $0.rawValue) }
+                )
             }
-            .foregroundColor(EmberColors.cream)
-        } header: {
-            Text("Food Details")
         }
-        .listRowBackground(EmberColors.lightPlum)
     }
-    
-    private var caloriesSection: some View {
-        Section {
-            caloriesVoiceRow
-        } header: {
-            Text("Calories (required)")
+
+    private var caloriesBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AddFoodFormSectionHeader(icon: "flame.fill", title: "Calories", suffix: "(required)")
+            AddFoodFormCard {
+                caloriesVoiceRow
+            }
         }
-        .listRowBackground(EmberColors.lightPlum)
     }
-    
-    private var macrosSection: some View {
-        Section {
-            proteinVoiceRow
-            carbsVoiceRow
-            fatVoiceRow
-            sodiumVoiceRow
-        } header: {
-            Text("Macros (optional)")
+
+    private var macrosBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AddFoodFormSectionHeader(icon: "square.3.layers.3d", title: "Macros", suffix: "(optional)")
+            AddFoodFormCard {
+                proteinVoiceRow
+                AddFoodHairline()
+                carbsVoiceRow
+                AddFoodHairline()
+                fatVoiceRow
+                AddFoodHairline()
+                sodiumVoiceRow
+            }
         }
-        .listRowBackground(EmberColors.lightPlum)
     }
-    
-    private var servingSection: some View {
-        Section {
-            servingVoiceRow
-        } header: {
-            Text("Serving (optional)")
+
+    private var servingBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AddFoodFormSectionHeader(icon: "bowl.fill", title: "Serving", suffix: "(optional)")
+            AddFoodFormCard {
+                AddFoodMenuPickerRow(
+                    label: "Serving Size",
+                    valueText: selectedServingSize.label,
+                    selection: $selectedServingSize,
+                    options: ManualServingSizeOption.allCases.map { ($0, $0.label) }
+                )
+            }
         }
-        .listRowBackground(EmberColors.lightPlum)
     }
-    
+
+    /// Existing grams field; the mock uses a serving-count picker instead.
+    private var servingGramsBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AddFoodFormSectionHeader(icon: "scalemass.fill", title: "Serving grams", suffix: "(optional)")
+            AddFoodFormCard {
+                servingVoiceRow
+            }
+        }
+    }
+
     private var nameVoiceRow: some View {
         ManualFoodVoiceRow(
             recognizer: speechRecognizer,
@@ -1044,7 +1157,7 @@ struct AddFoodView: View {
             onMicPress: { toggleVoice(for: .name) }
         )
     }
-    
+
     private var caloriesVoiceRow: some View {
         ManualFoodVoiceRow(
             recognizer: speechRecognizer,
@@ -1057,7 +1170,7 @@ struct AddFoodView: View {
             onMicPress: { toggleVoice(for: .calories) }
         )
     }
-    
+
     private var proteinVoiceRow: some View {
         ManualFoodVoiceRow(
             recognizer: speechRecognizer,
@@ -1070,7 +1183,7 @@ struct AddFoodView: View {
             onMicPress: { toggleVoice(for: .protein) }
         )
     }
-    
+
     private var carbsVoiceRow: some View {
         ManualFoodVoiceRow(
             recognizer: speechRecognizer,
@@ -1083,7 +1196,7 @@ struct AddFoodView: View {
             onMicPress: { toggleVoice(for: .carbs) }
         )
     }
-    
+
     private var fatVoiceRow: some View {
         ManualFoodVoiceRow(
             recognizer: speechRecognizer,
@@ -1096,7 +1209,7 @@ struct AddFoodView: View {
             onMicPress: { toggleVoice(for: .fat) }
         )
     }
-    
+
     private var sodiumVoiceRow: some View {
         ManualFoodVoiceRow(
             recognizer: speechRecognizer,
@@ -1109,7 +1222,7 @@ struct AddFoodView: View {
             onMicPress: { toggleVoice(for: .sodium) }
         )
     }
-    
+
     private var servingVoiceRow: some View {
         ManualFoodVoiceRow(
             recognizer: speechRecognizer,
@@ -1122,7 +1235,7 @@ struct AddFoodView: View {
             onMicPress: { toggleVoice(for: .servingGrams) }
         )
     }
-    
+
     private var listeningCaption: String {
         let spoken = speechRecognizer.transcript
         if spoken.isEmpty {
@@ -1130,15 +1243,15 @@ struct AddFoodView: View {
         }
         return spoken
     }
-    
+
     private var isValid: Bool {
         !foodName.isEmpty && Double(calories) != nil
     }
-    
+
     private func isListening(to target: ManualFoodVoiceField) -> Bool {
         speechRecognizer.isListening && voiceTarget == target
     }
-    
+
     private func toggleVoice(for target: ManualFoodVoiceField) {
         if speechRecognizer.isListening {
             let receiveTarget = voiceTarget
@@ -1164,7 +1277,7 @@ struct AddFoodView: View {
             await speechRecognizer.startListening()
         }
     }
-    
+
     private func applyLiveTranscript(_ spoken: String) {
         guard speechRecognizer.isListening else { return }
         guard voiceTarget == .name else { return }
@@ -1174,23 +1287,22 @@ struct AddFoodView: View {
         }
         foodName = trimmed
     }
-    
+
     private func applyCompletedTranscript(_ spoken: String) {
         guard let target = voiceTarget else { return }
         applySpoken(spoken, to: target)
     }
-    
+
     private func applySpoken(_ spoken: String, to target: ManualFoodVoiceField) {
         let trimmed = spoken.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        
+
         if target == .name {
             foodName = trimmed
             return
         }
-        
-        guard let value = SpokenNumberParser.parse(trimmed) else { return }
-        let formatted = SpokenNumberParser.format(value)
+
+        guard let formatted = numericString(from: trimmed) else { return }
         switch target {
         case .name:
             break
@@ -1208,7 +1320,28 @@ struct AddFoodView: View {
             servingGrams = formatted
         }
     }
-    
+
+    /// Spoken number words first, then digits-only fallback so "250 calories" still fills 250.
+    private func numericString(from spoken: String) -> String? {
+        if let value = SpokenNumberParser.parse(spoken) {
+            return SpokenNumberParser.format(value)
+        }
+        var compact = ""
+        var sawDigit = false
+        var sawDot = false
+        for character in spoken {
+            if character.isNumber {
+                compact.append(character)
+                sawDigit = true
+            } else if (character == "." || character == ",") && !sawDot {
+                compact.append(".")
+                sawDot = true
+            }
+        }
+        guard sawDigit, let value = Double(compact), value >= 0 else { return nil }
+        return SpokenNumberParser.format(value)
+    }
+
     private func addFood() {
         if speechRecognizer.isListening, let target = voiceTarget {
             speechRecognizer.stopListening()
@@ -1217,7 +1350,7 @@ struct AddFoodView: View {
             speechRecognizer.stopListening()
         }
         guard let caloriesValue = Double(calories) else { return }
-        
+
         let proteinValue = Double(protein) ?? 0
         let carbsValue = Double(carbs) ?? 0
         let fatValue = Double(fat) ?? 0
@@ -1230,10 +1363,10 @@ struct AddFoodView: View {
             loggedQuantity = servingValue
         } else {
             loggedUnit = FoodAmountUnit.servings.rawValue
-            loggedQuantity = 1.0
+            loggedQuantity = selectedServingSize.rawValue
         }
         let cupWeight = FoodCupWeight.resolve(foodName: foodName)
-        
+
         let entry = FoodEntry(
             name: foodName,
             calories: caloriesValue,
@@ -1254,10 +1387,124 @@ struct AddFoodView: View {
             gramsPerCup: cupWeight.grams,
             gramsPerCupIsEstimated: cupWeight.isEstimated
         )
-        
+
         foodDataManager.addFoodEntry(entry)
         emberTalkManager.showFoodPhrase()
         isPresented = false
+    }
+}
+
+private struct ScanFoodCameraGlyph: View {
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Image(systemName: "camera.fill")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundColor(Color(hex: "#5A3D2B"))
+                .frame(width: 36, height: 32)
+            VStack(spacing: 3) {
+                Capsule()
+                    .fill(TevlePalette.peach)
+                    .frame(width: 8, height: 2)
+                    .rotationEffect(.degrees(-38))
+                Capsule()
+                    .fill(TevlePalette.peach)
+                    .frame(width: 6, height: 2)
+                    .rotationEffect(.degrees(48))
+            }
+            .offset(x: 6, y: -4)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct AddFoodFormSectionHeader: View {
+    let icon: String
+    let title: String
+    var suffix: String? = nil
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(TevlePalette.sageMid)
+                .frame(width: 28, height: 28)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(TevlePalette.sageSoft)
+                )
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(title)
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .foregroundColor(TevlePalette.sage)
+                if let suffix {
+                    Text(suffix)
+                        .font(.system(size: 17, weight: .medium, design: .rounded))
+                        .foregroundColor(TevlePalette.sage.opacity(0.55))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct AddFoodFormCard<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+private struct AddFoodHairline: View {
+    var body: some View {
+        Rectangle()
+            .fill(TevlePalette.cardBorder)
+            .frame(height: 1)
+            .padding(.leading, 16)
+    }
+}
+
+private struct AddFoodMenuPickerRow<Value: Hashable>: View {
+    let label: String
+    let valueText: String
+    @Binding var selection: Value
+    let options: [(Value, String)]
+
+    var body: some View {
+        HStack {
+            Text(label)
+                .font(.system(size: 16, weight: .medium, design: .rounded))
+                .foregroundColor(TevlePalette.secondary)
+            Spacer(minLength: 8)
+            Menu {
+                Picker(label, selection: $selection) {
+                    ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                        Text(option.1).tag(option.0)
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(valueText)
+                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .foregroundColor(TevlePalette.sage)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(TevlePalette.sage)
+                }
+            }
+            .accessibilityLabel(label)
+            .accessibilityValue(valueText)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 }
 
