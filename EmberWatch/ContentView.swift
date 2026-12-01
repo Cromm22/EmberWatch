@@ -20,6 +20,7 @@ struct ContentView: View {
     @State private var selectedTab = 0
     @StateObject private var router = TevleRouter()
     @ObservedObject private var companionCenter = CompanionCenter.shared
+    @ObservedObject private var celebrations = CelebrationCoordinator.shared
     private static let analyticsTabNames: [Int: String] = [0: "Today", 1: "Food", 2: "Progress", 3: "Ember"]
     @State private var showLevelUpCelebration = false
     @State private var celebrationLevel: Int = 0
@@ -122,7 +123,9 @@ struct ContentView: View {
             HealthConnectView(showsDismissButton: true)
                 .environmentObject(healthKitManager)
         }
-        .fullScreenCover(isPresented: $router.showCelebration) {
+        .fullScreenCover(isPresented: $router.showCelebration, onDismiss: {
+            router.dismissCelebration()
+        }) {
             CelebrationWinView(headline: router.celebrationHeadline, line: router.celebrationLine) {
                 router.showCelebration = false
             }
@@ -143,12 +146,14 @@ struct ContentView: View {
             // Logging reactions replace the old XP toast for the same event.
             if toast != nil, Date().timeIntervalSince(companionCenter.lastReactionAt) < 3 {
                 levelManager.xpToast = nil
+                CelebrationCoordinator.shared.end()
             }
         }
         .overlay(alignment: .bottom) {
             if showLevelUpCelebration {
                 LevelUpCelebrationView(newLevel: celebrationLevel) {
                     showLevelUpCelebration = false
+                    CelebrationCoordinator.shared.end()
                 }
                 .safeAreaPadding(.bottom)
                 .padding(.bottom, TevleTabBarLayout.contentClearance)
@@ -160,11 +165,13 @@ struct ContentView: View {
                 ) {
                     showEvolutionCelebration = false
                     companionManager.clearPendingEvolution()
+                    CelebrationCoordinator.shared.end()
                 }
                 .safeAreaPadding(.bottom)
                 .padding(.bottom, TevleTabBarLayout.contentClearance)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else if let banner = levelManager.xpToast ?? sparksManager.toast {
+            } else if let banner = levelManager.xpToast ?? sparksManager.toast,
+                      celebrations.isShowing {
                 CelebrationToastAnchor(sitsOutsideTabView: true) {
                     CelebrationToastCard(
                         accent: EmberColors.gold,
@@ -187,10 +194,14 @@ struct ContentView: View {
         .onChange(of: levelManager.levelUpEvent) { _, newLevel in
             if let level = newLevel {
                 celebrationLevel = level
-                showLevelUpCelebration = true
+                if CelebrationCoordinator.shared.begin() {
+                    showLevelUpCelebration = true
+                }
                 if let stage = companionManager.checkEvolution(level: level) {
                     evolutionStage = stage
-                    showEvolutionCelebration = true
+                    if CelebrationCoordinator.shared.begin() {
+                        showEvolutionCelebration = true
+                    }
                 }
                 // Clear the event after handling
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {

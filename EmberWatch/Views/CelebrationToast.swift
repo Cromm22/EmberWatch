@@ -1,5 +1,26 @@
 import SwiftUI
 
+/// One celebration on screen at a time: full-screen wins, bottom toasts, and other overlays.
+/// A new celebration is dropped if one is already visible; nothing is queued.
+@MainActor
+final class CelebrationCoordinator: ObservableObject {
+    static let shared = CelebrationCoordinator()
+
+    @Published private(set) var isShowing = false
+
+    /// Claims the single celebration slot. Returns false if one is already visible.
+    @discardableResult
+    func begin() -> Bool {
+        guard !isShowing else { return false }
+        isShowing = true
+        return true
+    }
+
+    func end() {
+        isShowing = false
+    }
+}
+
 /// Shared layout for celebration toasts that sit above the tab bar.
 enum CelebrationToastLayout {
     /// Overlay tab bar height including the raised Log button. Home indicator is separate.

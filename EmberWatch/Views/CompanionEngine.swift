@@ -219,6 +219,12 @@ final class CompanionCenter: ObservableObject {
         var topics = shownTopics
         guard !topics.contains(topic), topics.count < CompanionSettings.dailyCap else { return }
         guard current == nil, celebration == nil else { return }
+        if tier == .celebration, !CelebrationCoordinator.shared.begin() {
+            topics.append(topic)
+            shownTopics = topics
+            lastReactionAt = Date()
+            return
+        }
         topics.append(topic)
         shownTopics = topics
         lastReactionAt = Date()
@@ -234,8 +240,12 @@ final class CompanionCenter: ObservableObject {
     }
 
     func dismiss() {
+        let hadCelebration = celebration != nil
         current = nil
         celebration = nil
+        if hadCelebration {
+            CelebrationCoordinator.shared.end()
+        }
     }
 
     func openCheckIn(context: String?) {

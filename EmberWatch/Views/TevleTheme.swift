@@ -21,9 +21,15 @@ final class TevleRouter: ObservableObject {
     @Published var celebrationLine: String = ""
 
     func presentCelebration(headline: String? = nil, line: String) {
+        guard CelebrationCoordinator.shared.begin() else { return }
         celebrationHeadline = headline ?? "A healthy choice is a win!"
         celebrationLine = line
         showCelebration = true
+    }
+
+    func dismissCelebration() {
+        showCelebration = false
+        CelebrationCoordinator.shared.end()
     }
 }
 

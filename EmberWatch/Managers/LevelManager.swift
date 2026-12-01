@@ -331,10 +331,12 @@ final class LevelManager: ObservableObject {
                 label = "XP"
             }
             xpGainEvent = XPGainEvent(amount: delta, actionName: label, timestamp: Date())
-            showXPToast("\(label) — +\(delta) XP")
-        }
-
-        if level > previousLevel {
+            if level > previousLevel {
+                handleLevelUp(from: previousLevel, to: level)
+            } else {
+                showXPToast("\(label) — +\(delta) XP")
+            }
+        } else if level > previousLevel {
             handleLevelUp(from: previousLevel, to: level)
         }
     }
@@ -377,10 +379,12 @@ final class LevelManager: ObservableObject {
     }
 
     private func showXPToast(_ message: String) {
+        guard CelebrationCoordinator.shared.begin() else { return }
         xpToast = message
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { [weak self] in
             if self?.xpToast == message {
                 self?.xpToast = nil
+                CelebrationCoordinator.shared.end()
             }
         }
     }
