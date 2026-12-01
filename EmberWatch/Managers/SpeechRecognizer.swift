@@ -297,6 +297,8 @@ struct SpeechMicButton: View {
     var listeningOverride: Bool? = nil
     /// Replaces the default `toggleListening()` so a form can select the target field first.
     var onPress: (() -> Void)? = nil
+    var idleColor: Color = EmberColors.cream.opacity(0.65)
+    var listeningColor: Color = EmberColors.ember
 
     @State private var pulseOn = false
 
@@ -338,10 +340,7 @@ struct SpeechMicButton: View {
     }
 
     private var micColor: Color {
-        if displayedListening {
-            return EmberColors.ember
-        }
-        return EmberColors.cream.opacity(0.65)
+        displayedListening ? listeningColor : idleColor
     }
 
     private func updatePulse(_ listening: Bool) {
