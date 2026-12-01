@@ -18,10 +18,15 @@ struct FoodDiaryView: View {
     @State private var showingScanSetupAlert = false
     @EnvironmentObject var friendsManager: FriendsManager
     @State private var mealToShare: MealType?
-    @State private var copyFromTarget: MealType?
+    @State private var copyFromTarget: FoodCopySheetTarget?
     @State private var openSharedMeal: IncomingSharedMeal?
     @ObservedObject private var favorites = FavoritesStore.shared
     
+    /// The day currently shown on Food. Logging is today-only, so this is start of today.
+    private var viewedDay: Date {
+        Calendar.current.startOfDay(for: Date())
+    }
+
     var remainingCalories: Double {
         calorieGoalManager.calculateRemainingCalories(
             burned: healthKitManager.totalCaloriesBurned,
@@ -136,12 +141,15 @@ struct FoodDiaryView: View {
                 .scrollContentBackground(.hidden)
             }
             .navigationTitle("Food")
-            .sheet(item: $copyFromTarget) { target in
-                CopyFromSheet(targetMeal: target) { count in
+            .sheet(item: $copyFromTarget, onDismiss: {
+                AnalyticsService.endScreen("FoodDiary.copyFrom")
+                AnalyticsService.endScreen("FoodDiary.copyPreviousDay")
+                MealType.allCases.forEach { AnalyticsService.endScreen("FoodDiary.copyFrom.\($0.rawValue)") }
+            }) { target in
+                CopyFromSheet(targetMeal: target.meal, viewedDay: viewedDay) { count in
                     showCopyToast(count == 0 ? "Nothing to copy" : "Copied \(count) item\(count == 1 ? "" : "s")")
                 }
                 .environmentObject(foodDataManager)
-                .presentationDetents([.height(400)])
             }
             .sheet(item: $mealToShare, onDismiss: { MealType.allCases.forEach { AnalyticsService.endScreen("FoodDiary.shareMeal.\($0.rawValue)") } }) { meal in
                 ShareMealSheet(meal: meal, items: foodDataManager.entries(forMealType: meal))
@@ -161,7 +169,21 @@ struct FoodDiaryView: View {
             .toolbarBackground(EmberColors.dusk, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    Menu {
+                        Button {
+                            copyFromTarget = .entireDay
+                            AnalyticsService.track("FoodDiary.copyPreviousDay", opensScreen: true)
+                        } label: {
+                            Label("Copy a previous day", systemImage: "calendar")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title2)
+                            .foregroundColor(EmberColors.ember)
+                    }
+                    .accessibilityLabel("More food actions")
+
                     Button(action: { showingAddFood = true; AnalyticsService.track("FoodDiary.addFood", opensScreen: true) }) {
                         Image(systemName: "plus.circle.fill")
                             .font(.title2)
@@ -446,14 +468,24 @@ struct FoodDiaryView: View {
                         .foregroundColor(EmberColors.cream.opacity(0.55))
                 }
                 HStack(spacing: 8) {
-                    Button {
-                        copyFromTarget = meal
-                        AnalyticsService.track("FoodDiary.copyFrom.\(meal.rawValue)", opensScreen: true)
+                    Menu {
+                        Button {
+                            copyMealFromYesterday(meal)
+                        } label: {
+                            Label("Copy yesterday", systemImage: "doc.on.doc")
+                        }
+                        Button {
+                            copyFromTarget = .meal(meal)
+                            AnalyticsService.track("FoodDiary.copyFrom.\(meal.rawValue)", opensScreen: true)
+                        } label: {
+                            Label("Copy from a date…", systemImage: "calendar")
+                        }
                     } label: {
-                        mealHeaderActionLabel(systemName: "calendar.badge.clock")
+                        mealHeaderActionLabel(systemName: "doc.on.doc")
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Copy \(meal.rawValue) from another day")
+                    .menuIndicator(.hidden)
+                    .accessibilityLabel("Copy \(meal.rawValue)")
 
                     Button {
                         if items.isEmpty {
@@ -481,6 +513,13 @@ struct FoodDiaryView: View {
             .frame(width: 34, height: 28)
             .background(Capsule().fill(EmberColors.dusk))
             .contentShape(Capsule())
+    }
+
+    private func copyMealFromYesterday(_ meal: MealType) {
+        let count = foodDataManager.copyYesterdayMeal(toToday: meal)
+        let message = count == 0 ? "Nothing to copy" : "Copied \(count) item\(count == 1 ? "" : "s")"
+        showCopyToast(message)
+        AnalyticsService.track("FoodDiary.copyYesterday.\(meal.rawValue)")
     }
 
     private func showCopyToast(_ message: String) {
@@ -1548,93 +1587,292 @@ struct AddFoodTile: View {
     }
 }
 
-/// MyFitnessPal-style "Copy from": pick a source meal and any of the past 30 days.
+/// Meal-header or whole-day copy sheet destination.
+private enum FoodCopySheetTarget: Identifiable, Sendable {
+    case meal(MealType)
+    case entireDay
+
+    var id: String {
+        switch self {
+        case .meal(let meal): return meal.rawValue
+        case .entireDay: return "entire-day"
+        }
+    }
+
+    var meal: MealType? {
+        switch self {
+        case .meal(let meal): return meal
+        case .entireDay: return nil
+        }
+    }
+}
+
+/// Cream "Copy from a date" sheet: graphical DatePicker plus selectable entries.
 struct CopyFromSheet: View {
-    let targetMeal: MealType
+    let targetMeal: MealType?
+    let viewedDay: Date
     var onDone: (Int) -> Void
     @EnvironmentObject var foodDataManager: FoodDataManager
     @Environment(\.dismiss) private var dismiss
-    @State private var sourceMeal: MealType
-    @State private var daysAgo: Int = 1
+    @State private var sourceDate: Date
+    @State private var selectedIDs: Set<UUID> = []
 
-    init(targetMeal: MealType, onDone: @escaping (Int) -> Void) {
+    init(targetMeal: MealType?, viewedDay: Date, onDone: @escaping (Int) -> Void) {
         self.targetMeal = targetMeal
+        let viewedStart = Calendar.current.startOfDay(for: viewedDay)
+        self.viewedDay = viewedStart
         self.onDone = onDone
-        _sourceMeal = State(initialValue: targetMeal)
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: viewedStart) ?? viewedStart
+        _sourceDate = State(initialValue: yesterday)
+    }
+
+    private var latestCopyableDate: Date {
+        Calendar.current.date(byAdding: .day, value: -1, to: viewedDay) ?? viewedDay
+    }
+
+    private var dateRange: ClosedRange<Date> {
+        Date.distantPast ... latestCopyableDate
     }
 
     private var preview: [FoodEntry] {
-        foodDataManager.entries(forMealType: sourceMeal, daysAgo: daysAgo)
+        foodDataManager.entries(on: sourceDate, meal: targetMeal)
     }
 
-    private func label(for daysAgo: Int) -> String {
-        let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: Date()) ?? Date()
-        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    private var selectedCount: Int {
+        preview.filter { selectedIDs.contains($0.id) }.count
+    }
+
+    private var sheetTitle: String {
+        targetMeal == nil ? "Copy a previous day" : "Copy from a date"
+    }
+
+    private var sheetSubtitle: String {
+        if let targetMeal {
+            return "Add \(targetMeal.sectionTitle.lowercased()) from an earlier day."
+        }
+        return "Add meals from an earlier day."
     }
 
     var body: some View {
-        let items = preview
-        VStack(spacing: 12) {
+        NavigationView {
             ZStack {
-                Text("Copy from")
-                    .font(.headline)
-                    .foregroundColor(.black)
-                HStack {
-                    Spacer()
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.headline)
-                            .foregroundColor(.black)
+                TevleScreenBackground()
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 18) {
+                            datePickerBlock
+                            previewBlock
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 4)
+                        .padding(.bottom, 16)
                     }
-                    .accessibilityLabel("Close")
+                    copyButton
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 16)
                 }
             }
-            .padding(.top, 16)
-
-            HStack(spacing: 0) {
-                Picker("Meal", selection: $sourceMeal) {
-                    ForEach(MealType.allCases) { Text($0.sectionTitle).tag($0) }
-                }
-                .pickerStyle(.wheel)
-                .frame(maxWidth: .infinity)
-                Picker("Day", selection: $daysAgo) {
-                    ForEach(1...30, id: \.self) { Text(label(for: $0)).tag($0) }
-                }
-                .pickerStyle(.wheel)
-                .frame(maxWidth: .infinity)
+            .navigationBarHidden(true)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                sheetHeader
             }
-            .frame(height: 170)
-
-            Group {
-                if items.isEmpty {
-                    Text("Nothing logged")
-                        .foregroundColor(.gray)
-                } else {
-                    Text("\(items.count) item\(items.count == 1 ? "" : "s") · \(Int(items.reduce(0) { $0 + $1.calories })) cal → \(targetMeal.sectionTitle) today")
-                        .foregroundColor(Color.black.opacity(0.7))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
+            .onAppear {
+                selectAllPreview()
             }
-            .font(.subheadline)
-
-            Button {
-                let count = foodDataManager.copyMeal(sourceMeal: sourceMeal, daysAgo: daysAgo, toToday: targetMeal)
-                AnalyticsService.track("FoodDiary.copyFromLog")
-                onDone(count)
-                dismiss()
-            } label: {
-                Text("Log")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Capsule().fill(items.isEmpty ? Color.blue.opacity(0.35) : Color.blue))
+            .onChange(of: Calendar.current.startOfDay(for: sourceDate)) { _, _ in
+                selectAllPreview()
             }
-            .disabled(items.isEmpty)
-            .padding(.bottom, 12)
         }
-        .padding(.horizontal, 20)
-        .background(Color.white.ignoresSafeArea())
+        .navigationViewStyle(.stack)
+        .presentationBackground(TevlePalette.canvas)
+        .environment(\.colorScheme, .light)
+    }
+
+    private var sheetHeader: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Cancel")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundColor(TevlePalette.sage)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(Capsule(style: .continuous).fill(Color.white))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Cancel")
+
+                    Spacer()
+                }
+
+                Text(sheetTitle)
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundColor(TevlePalette.sage)
+                    .accessibilityAddTraits(.isHeader)
+                    .allowsHitTesting(false)
+            }
+
+            Text(sheetSubtitle)
+                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .foregroundColor(TevlePalette.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .background(TevlePalette.canvas)
+    }
+
+    private var datePickerBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AddFoodFormSectionHeader(icon: "calendar", title: "Date")
+            AddFoodFormCard {
+                DatePicker(
+                    "Previous date",
+                    selection: $sourceDate,
+                    in: dateRange,
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+                .tint(TevlePalette.sage)
+                .padding(.horizontal, 4)
+                .padding(.bottom, 4)
+                .accessibilityLabel("Previous date")
+            }
+        }
+    }
+
+    private var previewBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AddFoodFormSectionHeader(
+                icon: "fork.knife",
+                title: targetMeal?.sectionTitle ?? "Meals",
+                suffix: preview.isEmpty ? nil : "(\(preview.count))"
+            )
+            AddFoodFormCard {
+                if preview.isEmpty {
+                    emptyState
+                } else if targetMeal == nil {
+                    groupedPreview
+                } else {
+                    entryRows(preview)
+                }
+            }
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "fork.knife")
+                .font(.system(size: 28, weight: .regular))
+                .foregroundColor(TevlePalette.secondary.opacity(0.7))
+            Text("Nothing logged on this date")
+                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                .foregroundColor(TevlePalette.ink)
+            Text("Pick another day to copy from.")
+                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .foregroundColor(TevlePalette.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 28)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var groupedPreview: some View {
+        VStack(spacing: 0) {
+            ForEach(MealType.allCases) { meal in
+                let items = preview.filter { $0.resolvedMealType == meal.rawValue }
+                if !items.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(meal.sectionTitle)
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundColor(TevlePalette.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 12)
+                            .padding(.bottom, 4)
+                        entryRows(items)
+                    }
+                }
+            }
+        }
+    }
+
+    private func entryRows(_ items: [FoodEntry]) -> some View {
+        ForEach(Array(items.enumerated()), id: \.element.id) { index, entry in
+            VStack(spacing: 0) {
+                if index > 0 {
+                    AddFoodHairline()
+                }
+                previewRow(entry)
+            }
+        }
+    }
+
+    private func previewRow(_ entry: FoodEntry) -> some View {
+        let isOn = selectedIDs.contains(entry.id)
+        return Button {
+            if isOn {
+                selectedIDs.remove(entry.id)
+            } else {
+                selectedIDs.insert(entry.id)
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundColor(isOn ? TevlePalette.sage : TevlePalette.secondary.opacity(0.55))
+                Text(entry.name)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundColor(TevlePalette.ink)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Text("\(Int(entry.calories)) cal")
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .foregroundColor(TevlePalette.secondary)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(entry.name)
+        .accessibilityValue("\(Int(entry.calories)) calories")
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+
+    private var copyButton: some View {
+        let count = selectedCount
+        return Button {
+            let countCopied = foodDataManager.copySelectedEntries(
+                ids: selectedIDs,
+                from: sourceDate,
+                onto: viewedDay,
+                meal: targetMeal
+            )
+            AnalyticsService.track("FoodDiary.copyFromLog")
+            onDone(countCopied)
+            dismiss()
+        } label: {
+            Text(count == 0 ? "Copy items" : "Copy \(count) item\(count == 1 ? "" : "s")")
+                .tevlePrimaryButton()
+                .opacity(count == 0 ? 0.45 : 1)
+        }
+        .buttonStyle(.plain)
+        .disabled(count == 0)
+        .accessibilityLabel(count == 0 ? "Copy items" : "Copy \(count) items")
+    }
+
+    private func selectAllPreview() {
+        selectedIDs = Set(preview.map(\.id))
     }
 }
