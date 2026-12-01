@@ -259,7 +259,7 @@ class FoodEntry {
     }
 }
 
-enum MealType: String, CaseIterable, Identifiable {
+enum MealType: String, CaseIterable, Identifiable, Sendable {
     case breakfast = "Breakfast"
     case lunch = "Lunch"
     case dinner = "Dinner"
