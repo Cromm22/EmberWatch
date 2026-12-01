@@ -310,10 +310,12 @@ final class SparksManager: ObservableObject {
     }
 
     private func showToast(_ message: String) {
+        guard CelebrationCoordinator.shared.begin() else { return }
         toast = message
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { [weak self] in
             if self?.toast == message {
                 self?.toast = nil
+                CelebrationCoordinator.shared.end()
             }
         }
     }

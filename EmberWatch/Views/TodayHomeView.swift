@@ -142,15 +142,17 @@ struct TodayHomeView: View {
     private var todayFocus: some View {
         VStack(alignment: .leading, spacing: 12) {
             TevleSectionHeader(title: "Today's focus", subtitle: "Personalized for you")
-            ForEach(TodayFocusDailyPicks.items()) { item in
+            ForEach(focusCompletions.todayItems()) { item in
                 TodayFocusRow(
                     icon: item.icon,
                     title: item.title,
                     subtitle: subtitle(for: item),
-                    done: focusCompletions.isCompleted(item.id, autoDone: autoDone(for: item.id))
-                ) {
-                    toggleFocus(item.id, autoDone: autoDone(for: item.id))
-                }
+                    done: focusCompletions.isCompleted(item.id, autoDone: autoDone(for: item.id)),
+                    onToggle: { toggleFocus(item.id, autoDone: autoDone(for: item.id)) },
+                    onSwap: { swapFocus(item.id) }
+                )
+                .id(item.id)
+                .transition(.opacity.combined(with: .scale(scale: 0.98)))
             }
         }
         .padding(16)
@@ -163,12 +165,22 @@ struct TodayHomeView: View {
             focusCompletions.toggle(id, autoDone: autoDone)
         }
         AnalyticsService.track("Home.focusToggle.\(id.rawValue)")
-        if nowComplete, focusCompletions.consumeCelebration(for: id) {
+        guard nowComplete else { return }
+        let ids = focusCompletions.todayItemIDs()
+        if focusCompletions.areAllCompleted(ids, autoDone: { self.autoDone(for: $0) }) {
             router.presentCelebration(
                 headline: FocusCelebrationHeadlines.next(),
                 line: Self.focusCelebrationLine
             )
         }
+    }
+
+    private func swapFocus(_ id: TodayFocusItemID) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) {
+            _ = focusCompletions.swapItem(id)
+        }
+        AnalyticsService.track("Home.focusSwap.\(id.rawValue)")
     }
 
     /// Subtitle under the rotating focus-completion headline.
@@ -403,12 +415,53 @@ struct TodayFocusItem: Identifiable, Equatable, Hashable {
 
 /// Picks 3 focus items for the local day from the pool of 10.
 /// Seeded by date so relaunch and re-render keep the same set; avoids yesterday's exact set when another combination exists.
+/// Manual swaps persist under `tevle.focus.picks.YYYY-MM-DD` for the rest of that local day.
 enum TodayFocusDailyPicks {
-    static func items(now: Date = Date(), calendar: Calendar = .current) -> [TodayFocusItem] {
-        itemIDs(now: now, calendar: calendar).compactMap { TodayFocusItem.byID[$0] }
+    static let picksKeyPrefix = "tevle.focus.picks"
+
+    static func items(now: Date = Date(), calendar: Calendar = .current, defaults: UserDefaults = .standard) -> [TodayFocusItem] {
+        itemIDs(now: now, calendar: calendar, defaults: defaults).compactMap { TodayFocusItem.byID[$0] }
     }
 
-    static func itemIDs(now: Date = Date(), calendar: Calendar = .current) -> [TodayFocusItemID] {
+    static func itemIDs(now: Date = Date(), calendar: Calendar = .current, defaults: UserDefaults = .standard) -> [TodayFocusItemID] {
+        let todayKey = TodayFocusCompletionStore.dayKey(now, calendar: calendar)
+        if let stored = persistedIDs(dayKey: todayKey, defaults: defaults) {
+            return stored
+        }
+        return seededItemIDs(now: now, calendar: calendar)
+    }
+
+    static func picksKey(_ dayKey: String) -> String {
+        "\(picksKeyPrefix).\(dayKey)"
+    }
+
+    /// Replaces `id` with a random pool item that is not currently shown. Persists the new set for today.
+    @discardableResult
+    static func replace(
+        _ id: TodayFocusItemID,
+        now: Date = Date(),
+        calendar: Calendar = .current,
+        defaults: UserDefaults = .standard
+    ) -> TodayFocusItemID? {
+        var ids = itemIDs(now: now, calendar: calendar, defaults: defaults)
+        guard let index = ids.firstIndex(of: id) else { return nil }
+        let shown = Set(ids)
+        let candidates = TodayFocusItem.pool.map(\.id).filter { !shown.contains($0) }
+        guard let replacement = candidates.randomElement() else { return nil }
+        ids[index] = replacement
+        defaults.set(ids.map(\.rawValue), forKey: picksKey(TodayFocusCompletionStore.dayKey(now, calendar: calendar)))
+        return replacement
+    }
+
+    static func persistedIDs(dayKey: String, defaults: UserDefaults) -> [TodayFocusItemID]? {
+        guard let raw = defaults.stringArray(forKey: picksKey(dayKey)),
+              raw.count == TodayFocusItem.dailyCount else { return nil }
+        let ids = raw.compactMap(TodayFocusItemID.init(rawValue:))
+        guard ids.count == TodayFocusItem.dailyCount, Set(ids).count == TodayFocusItem.dailyCount else { return nil }
+        return ids
+    }
+
+    static func seededItemIDs(now: Date = Date(), calendar: Calendar = .current) -> [TodayFocusItemID] {
         let today = calendar.startOfDay(for: now)
         let todayKey = TodayFocusCompletionStore.dayKey(today, calendar: calendar)
         guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else {
@@ -470,44 +523,65 @@ private struct SplitMix64: RandomNumberGenerator {
     }
 }
 
-/// One Today's focus row. The whole row toggles completion; it does not navigate.
+/// One Today's focus row. Tapping the row toggles completion; the trailing swap control replaces the goal.
 private struct TodayFocusRow: View {
     let icon: String
     let title: String
     let subtitle: String
     let done: Bool
     let onToggle: () -> Void
+    let onSwap: () -> Void
 
     var body: some View {
-        Button(action: onToggle) {
-            HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(done ? TevlePalette.sage.opacity(0.7) : TevlePalette.sage)
-                    .frame(width: 22)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .foregroundColor(done ? TevlePalette.secondary : TevlePalette.ink)
-                        .strikethrough(done, color: TevlePalette.secondary)
-                    Text(subtitle)
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundColor(TevlePalette.secondary)
+        HStack(spacing: 8) {
+            Button(action: onToggle) {
+                HStack(spacing: 12) {
+                    Image(systemName: icon)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(done ? TevlePalette.sage.opacity(0.7) : TevlePalette.sage)
+                        .frame(width: 22)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title)
+                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundColor(done ? TevlePalette.secondary : TevlePalette.ink)
+                            .strikethrough(done, color: TevlePalette.secondary)
+                        Text(subtitle)
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .foregroundColor(TevlePalette.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    TevleCheckCircle(filled: done)
+                        .scaleEffect(done ? 1.04 : 1)
                 }
-                Spacer(minLength: 0)
-                TevleCheckCircle(filled: done)
-                    .scaleEffect(done ? 1.04 : 1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .animation(.spring(response: 0.32, dampingFraction: 0.78), value: done)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .animation(.spring(response: 0.32, dampingFraction: 0.78), value: done)
+            .buttonStyle(TodayFocusRowButtonStyle())
+            .accessibilityLabel(title)
+            .accessibilityValue(done ? "Completed" : "Not completed")
+            .accessibilityHint("Marks this focus item complete or incomplete")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(done ? .isSelected : [])
+
+            Button(action: onSwap) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(TevlePalette.secondary)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Swap goal")
+            .accessibilityHint("Replaces this focus item with a different one")
         }
-        .buttonStyle(TodayFocusRowButtonStyle())
-        .accessibilityLabel(title)
-        .accessibilityValue(done ? "Completed" : "Not completed")
-        .accessibilityHint("Marks this focus item complete or incomplete")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAddTraits(done ? .isSelected : [])
+        .contextMenu {
+            Button {
+                onSwap()
+            } label: {
+                Label("Swap goal", systemImage: "arrow.triangle.2.circlepath")
+            }
+        }
     }
 }
 
@@ -536,6 +610,18 @@ final class TodayFocusCompletionStore: ObservableObject {
         Self.resolved(override: override(for: id, now: now), autoDone: autoDone)
     }
 
+    func todayItems(now: Date = Date()) -> [TodayFocusItem] {
+        TodayFocusDailyPicks.items(now: now, calendar: calendar, defaults: defaults)
+    }
+
+    func todayItemIDs(now: Date = Date()) -> [TodayFocusItemID] {
+        TodayFocusDailyPicks.itemIDs(now: now, calendar: calendar, defaults: defaults)
+    }
+
+    func areAllCompleted(_ ids: [TodayFocusItemID], autoDone: (TodayFocusItemID) -> Bool, now: Date = Date()) -> Bool {
+        ids.allSatisfy { isCompleted($0, autoDone: autoDone($0), now: now) }
+    }
+
     @discardableResult
     func toggle(_ id: TodayFocusItemID, autoDone: Bool, now: Date = Date()) -> Bool {
         let next = !isCompleted(id, autoDone: autoDone, now: now)
@@ -544,12 +630,15 @@ final class TodayFocusCompletionStore: ObservableObject {
         return next
     }
 
-    /// First complete-tap for this item today returns true and records it; later toggles do not.
-    func consumeCelebration(for id: TodayFocusItemID, now: Date = Date()) -> Bool {
-        let key = celebratedKey(id, now: now)
-        if defaults.bool(forKey: key) { return false }
-        defaults.set(true, forKey: key)
-        return true
+    /// Replaces a shown item with another from the pool. The incoming item starts incomplete.
+    @discardableResult
+    func swapItem(_ id: TodayFocusItemID, now: Date = Date()) -> TodayFocusItemID? {
+        guard let replacement = TodayFocusDailyPicks.replace(id, now: now, calendar: calendar, defaults: defaults) else {
+            return nil
+        }
+        defaults.set(false, forKey: storageKey(replacement, now: now))
+        objectWillChange.send()
+        return replacement
     }
 
     func override(for id: TodayFocusItemID, now: Date = Date()) -> Bool? {
@@ -564,10 +653,6 @@ final class TodayFocusCompletionStore: ObservableObject {
 
     func storageKey(_ id: TodayFocusItemID, now: Date = Date()) -> String {
         "\(Self.keyPrefix).\(Self.dayKey(now, calendar: calendar)).\(id.rawValue)"
-    }
-
-    func celebratedKey(_ id: TodayFocusItemID, now: Date = Date()) -> String {
-        "\(Self.keyPrefix).celebrated.\(Self.dayKey(now, calendar: calendar)).\(id.rawValue)"
     }
 
     static func resolved(override: Bool?, autoDone: Bool) -> Bool {

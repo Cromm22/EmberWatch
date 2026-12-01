@@ -102,13 +102,18 @@ class EmberTalkManager: ObservableObject {
     
     func dismiss() {
         dismissTask?.cancel()
+        let wasShowing = currentPhrase != nil
         withAnimation(.easeOut(duration: 0.3)) {
             currentPhrase = nil
+        }
+        if wasShowing {
+            CelebrationCoordinator.shared.end()
         }
     }
     
     private func showPhrase(from pool: [String], category: EmberTalkCategory) {
         guard !pool.isEmpty else { return }
+        guard CelebrationCoordinator.shared.begin() else { return }
         
         dismissTask?.cancel()
         
@@ -117,7 +122,10 @@ class EmberTalkManager: ObservableObject {
             candidates = pool.filter { $0 != last }
         }
         
-        guard let text = candidates.randomElement() else { return }
+        guard let text = candidates.randomElement() else {
+            CelebrationCoordinator.shared.end()
+            return
+        }
         
         lastPhrase = text
         currentPhrase = EmberPhrase(text: text, category: category)
@@ -125,9 +133,7 @@ class EmberTalkManager: ObservableObject {
         dismissTask = Task {
             try? await Task.sleep(nanoseconds: UInt64(autoDismissDuration * 1_000_000_000))
             guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.3)) {
-                currentPhrase = nil
-            }
+            dismiss()
         }
     }
 }

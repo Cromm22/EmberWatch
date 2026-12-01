@@ -57,8 +57,7 @@ struct HomeView: View {
                     .environmentObject(router)
             }
             .overlay(alignment: .bottom) {
-                if let banner = levelManager.streakBanner
-                    ?? levelManager.levelUpBanner {
+                if let banner = levelManager.streakBanner {
                     CelebrationToastAnchor(sitsOutsideTabView: true) {
                         CelebrationToastCard(
                             accent: banner.contains("Crystal") ? EmberColors.ember : EmberColors.gold,
@@ -75,7 +74,6 @@ struct HomeView: View {
                 }
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: levelManager.streakBanner)
-            .animation(.spring(response: 0.35, dampingFraction: 0.85), value: levelManager.levelUpBanner)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
