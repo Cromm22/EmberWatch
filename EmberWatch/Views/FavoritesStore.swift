@@ -110,16 +110,13 @@ struct FavoriteFoodRow: View {
             emberTalkManager.showFoodPhrase()
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "star.fill")
-                    .font(.caption)
-                    .foregroundColor(EmberColors.gold)
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(TevlePalette.canvas))
                 Text(item.name)
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .foregroundColor(TevlePalette.ink)
                     .lineLimit(1)
+                    .multilineTextAlignment(.leading)
+
                 Spacer(minLength: 4)
                 HStack(spacing: 6) {
                     Text("\(Int(item.calories)) cal")
