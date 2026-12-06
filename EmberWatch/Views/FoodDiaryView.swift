@@ -369,10 +369,6 @@ struct FoodDiaryView: View {
             fatTarget: calorieGoalManager.dailyFatGoal,
             sodiumTarget: calorieGoalManager.dailySodiumGoal
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: MacrosCardChrome.cardCornerRadius, style: .continuous)
-                .strokeBorder(TevlePalette.cardBorder, lineWidth: 1)
-        )
     }
     
     private func mealTypeSection(for meal: MealType) -> some View {
@@ -1528,13 +1524,13 @@ private struct AddFoodMenuPickerRow<Value: Hashable>: View {
     }
 }
 
-/// Colors sampled from docs/mocks/add-food-v1.png.
+/// Colors sampled from docs/mocks/add-food-v1.png, aligned to the cream diary palette.
 enum AddFoodPalette {
     static let orange = Color(hex: "#FF6F2C")
-    static let tileFill = Color(hex: "#F4F4F6")
-    static let tileBorder = Color(hex: "#E9E9EC")
-    static let label = Color(hex: "#1C1C1E")
-    static let heading = Color(hex: "#111111")
+    static let tileFill = Color.white
+    static let tileBorder = TevlePalette.cardBorder
+    static let label = TevlePalette.ink
+    static let heading = TevlePalette.ink
 }
 
 /// White diary card with the cream-border chrome used on Add Food tiles.
@@ -1551,7 +1547,7 @@ struct FoodDiarySurface: View {
     }
 }
 
-/// Light-gray square tile: orange icon centered above a dark label.
+/// White cream-bordered square tile: orange icon centered above a dark label.
 struct AddFoodTile: View {
     let icon: String
     let title: String
@@ -1570,14 +1566,7 @@ struct AddFoodTile: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 124)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(AddFoodPalette.tileFill)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(AddFoodPalette.tileBorder, lineWidth: 1)
-                )
-        )
+        .background(FoodDiarySurface(corner: 18))
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
