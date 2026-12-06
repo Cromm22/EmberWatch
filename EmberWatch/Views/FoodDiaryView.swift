@@ -606,20 +606,12 @@ struct RecentFoodRow: View {
             emberTalkManager.showFoodPhrase()
         }) {
             HStack(spacing: 10) {
-                Image(systemName: "clock.arrow.circlepath")
-                    .font(.caption)
-                    .foregroundColor(AddFoodPalette.orange)
-                    .frame(width: 24, height: 24)
-                    .background(
-                        Circle()
-                            .fill(TevlePalette.canvas)
-                    )
-                
                 Text(entry.name)
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .foregroundColor(TevlePalette.ink)
                     .lineLimit(1)
+                    .multilineTextAlignment(.leading)
                 
                 Spacer(minLength: 4)
                 
