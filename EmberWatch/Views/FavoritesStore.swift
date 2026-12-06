@@ -114,34 +114,34 @@ struct FavoriteFoodRow: View {
                     .font(.caption)
                     .foregroundColor(EmberColors.gold)
                     .frame(width: 24, height: 24)
-                    .background(Circle().fill(EmberColors.dusk))
+                    .background(Circle().fill(TevlePalette.canvas))
                 Text(item.name)
                     .font(.subheadline)
                     .fontWeight(.medium)
-                    .foregroundColor(EmberColors.cream)
+                    .foregroundColor(TevlePalette.ink)
                     .lineLimit(1)
                 Spacer(minLength: 4)
                 HStack(spacing: 6) {
                     Text("\(Int(item.calories)) cal")
                         .font(.caption)
-                        .foregroundColor(EmberColors.cream.opacity(0.7))
+                        .foregroundColor(TevlePalette.secondary)
                         .lineLimit(1)
                         .fixedSize()
                     if !item.amountLabel.isEmpty {
                         Text(item.amountLabel)
                             .font(.caption2)
-                            .foregroundColor(EmberColors.ember.opacity(0.85))
+                            .foregroundColor(AddFoodPalette.orange)
                             .lineLimit(1)
                             .fixedSize()
                     }
                     Image(systemName: "plus.circle.fill")
                         .font(.body)
-                        .foregroundColor(EmberColors.ember)
+                        .foregroundColor(AddFoodPalette.orange)
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 10).fill(EmberColors.lightPlum))
+            .background(FoodDiarySurface(corner: 10))
         }
         .buttonStyle(.plain)
         .contextMenu {

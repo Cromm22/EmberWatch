@@ -223,24 +223,24 @@ struct SharedMealBannerRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "gift.fill")
-                .foregroundColor(EmberColors.ember)
+                .foregroundColor(AddFoodPalette.orange)
                 .frame(width: 32, height: 32)
-                .background(Circle().fill(EmberColors.ember.opacity(0.15)))
+                .background(Circle().fill(AddFoodPalette.orange.opacity(0.15)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(meal.headline)
                     .font(.subheadline).fontWeight(.semibold)
-                    .foregroundColor(EmberColors.cream)
+                    .foregroundColor(TevlePalette.ink)
                 Text("\(meal.payload.items.count) item\(meal.payload.items.count == 1 ? "" : "s") · \(Int(meal.payload.totalCalories)) cal · \(meal.sentAt.formatted(.relative(presentation: .named)))")
                     .font(.caption)
-                    .foregroundColor(EmberColors.cream.opacity(0.6))
+                    .foregroundColor(TevlePalette.secondary)
             }
             Spacer()
             Image(systemName: "chevron.right")
                 .font(.caption)
-                .foregroundColor(EmberColors.cream.opacity(0.4))
+                .foregroundColor(TevlePalette.secondary.opacity(0.7))
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14).fill(EmberColors.ember.opacity(0.08)))
+        .background(FoodDiarySurface(corner: 14))
         .contentShape(Rectangle())
     }
 }

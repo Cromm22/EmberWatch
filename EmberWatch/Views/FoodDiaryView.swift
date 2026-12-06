@@ -37,8 +37,7 @@ struct FoodDiaryView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                EmberColors.dusk
-                    .ignoresSafeArea()
+                TevleScreenBackground()
                 
                 List {
                     Section {
@@ -55,11 +54,7 @@ struct FoodDiaryView: View {
                                     .buttonStyle(.plain)
                             }
                         } header: {
-                            Text("Shared with you")
-                                .font(.subheadline)
-                                .fontWeight(.semibold)
-                                .foregroundColor(EmberColors.cream.opacity(0.85))
-                                .textCase(nil)
+                            diarySectionTitle("Shared with you")
                         }
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                         .listRowSeparator(.hidden)
@@ -93,11 +88,7 @@ struct FoodDiaryView: View {
                             }
                             .frame(height: 184)
                         } header: {
-                            Text("Recents")
-                                .font(.subheadline)
-                                .fontWeight(.semibold)
-                                .foregroundColor(EmberColors.cream.opacity(0.85))
-                                .textCase(nil)
+                            diarySectionTitle("Recents")
                         }
                         .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
                         .listRowSeparator(.hidden)
@@ -122,11 +113,7 @@ struct FoodDiaryView: View {
                                     }
                             }
                         } header: {
-                            Text("Favorites")
-                                .font(.subheadline)
-                                .fontWeight(.semibold)
-                                .foregroundColor(EmberColors.cream.opacity(0.85))
-                                .textCase(nil)
+                            diarySectionTitle("Favorites")
                         }
                         .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
                         .listRowSeparator(.hidden)
@@ -166,28 +153,14 @@ struct FoodDiaryView: View {
             .refreshable { await friendsManager.fetchIncomingMeals() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.light, for: .navigationBar)
-            .toolbarBackground(EmberColors.dusk, for: .navigationBar)
+            .toolbarBackground(TevlePalette.canvas, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
-                ToolbarItemGroup(placement: .navigationBarTrailing) {
-                    Menu {
-                        Button {
-                            copyFromTarget = .entireDay
-                            AnalyticsService.track("FoodDiary.copyPreviousDay", opensScreen: true)
-                        } label: {
-                            Label("Copy a previous day", systemImage: "calendar")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .font(.title2)
-                            .foregroundColor(EmberColors.ember)
-                    }
-                    .accessibilityLabel("More food actions")
-
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { showingAddFood = true; AnalyticsService.track("FoodDiary.addFood", opensScreen: true) }) {
                         Image(systemName: "plus.circle.fill")
                             .font(.title2)
-                            .foregroundColor(EmberColors.ember)
+                            .foregroundColor(AddFoodPalette.orange)
                     }
                     .accessibilityLabel("Add food")
                 }
@@ -254,15 +227,15 @@ struct FoodDiaryView: View {
                     Text(copyToastMessage)
                         .font(.subheadline)
                         .fontWeight(.medium)
-                        .foregroundColor(EmberColors.cream)
+                        .foregroundColor(TevlePalette.ink)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .background(
                             Capsule()
-                                .fill(EmberColors.dusk2.opacity(0.95))
+                                .fill(Color.white)
                                 .overlay(
                                     Capsule()
-                                        .strokeBorder(EmberColors.ember.opacity(0.45), lineWidth: 1)
+                                        .strokeBorder(AddFoodPalette.orange.opacity(0.45), lineWidth: 1)
                                 )
                         )
                         .padding(.bottom, 24)
@@ -271,6 +244,17 @@ struct FoodDiaryView: View {
                 }
             }
         }
+        .navigationViewStyle(.stack)
+        .presentationBackground(TevlePalette.canvas)
+        .environment(\.colorScheme, .light)
+    }
+
+    private func diarySectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.subheadline)
+            .fontWeight(.semibold)
+            .foregroundColor(TevlePalette.ink)
+            .textCase(nil)
     }
     
     private var remainingCaloriesCard: some View {
@@ -278,31 +262,31 @@ struct FoodDiaryView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Calories")
                     .font(.headline)
-                    .foregroundColor(EmberColors.cream)
+                    .foregroundColor(TevlePalette.ink)
                 
                 Text(remainingCalories >= 0 ? "remaining" : "over")
                     .font(.subheadline)
-                    .foregroundColor(EmberColors.cream.opacity(0.7))
+                    .foregroundColor(TevlePalette.secondary)
                     .accessibilityHidden(true)
             }
             
             Spacer(minLength: 8)
             
-            Text("\(Int(remainingCalories))")
+            Text(Int(remainingCalories).formatted())
                 .font(.system(size: 48, weight: .bold, design: .rounded))
-                .foregroundColor(remainingCalories >= 0 ? EmberColors.ember : Color.orange)
+                .foregroundColor(AddFoodPalette.orange)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .monospacedDigit()
                 .accessibilityLabel("\(Int(remainingCalories)) calories \(remainingCalories >= 0 ? "remaining" : "over")")
             
             Image(systemName: remainingCalories >= 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                 .font(.title2)
-                .foregroundColor(remainingCalories >= 0 ? Color.green : Color.orange)
+                .foregroundColor(remainingCalories >= 0 ? Color.green : AddFoodPalette.orange)
                 .accessibilityHidden(true)
         }
         .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(EmberColors.lightPlum)
-        )
+        .background(FoodDiarySurface())
     }
     
     /// Add Food entry panel, matched to docs/mocks/add-food-v1.png.
@@ -385,6 +369,10 @@ struct FoodDiaryView: View {
             fatTarget: calorieGoalManager.dailyFatGoal,
             sodiumTarget: calorieGoalManager.dailySodiumGoal
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: MacrosCardChrome.cardCornerRadius, style: .continuous)
+                .strokeBorder(TevlePalette.cardBorder, lineWidth: 1)
+        )
     }
     
     private func mealTypeSection(for meal: MealType) -> some View {
@@ -393,7 +381,7 @@ struct FoodDiaryView: View {
             if items.isEmpty {
                 Text("Nothing logged")
                     .font(.caption)
-                    .foregroundColor(EmberColors.cream.opacity(0.4))
+                    .foregroundColor(TevlePalette.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
                     .listRowSeparator(.hidden)
@@ -449,11 +437,11 @@ struct FoodDiaryView: View {
             HStack(spacing: 8) {
                 Image(systemName: meal.icon)
                     .font(.subheadline)
-                    .foregroundColor(EmberColors.ember)
+                    .foregroundColor(AddFoodPalette.orange)
                 Text(meal.sectionTitle)
                     .font(.headline)
                     .fontWeight(.semibold)
-                    .foregroundColor(EmberColors.cream)
+                    .foregroundColor(TevlePalette.ink)
                     .textCase(nil)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -465,7 +453,7 @@ struct FoodDiaryView: View {
                         .lineLimit(1)
                         .fixedSize()
                         .layoutPriority(1)
-                        .foregroundColor(EmberColors.cream.opacity(0.55))
+                        .foregroundColor(TevlePalette.secondary)
                 }
                 HStack(spacing: 8) {
                     Menu {
@@ -509,9 +497,16 @@ struct FoodDiaryView: View {
     private func mealHeaderActionLabel(systemName: String) -> some View {
         Image(systemName: systemName)
             .font(.system(size: 14, weight: .semibold))
-            .foregroundColor(EmberColors.ember)
+            .foregroundColor(AddFoodPalette.orange)
             .frame(width: 34, height: 28)
-            .background(Capsule().fill(EmberColors.dusk))
+            .background(
+                Capsule()
+                    .fill(Color.white)
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(TevlePalette.cardBorder, lineWidth: 1)
+                    )
+            )
             .contentShape(Capsule())
     }
 
@@ -547,17 +542,17 @@ struct FoodEntryRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(entry.name)
                         .font(.headline)
-                        .foregroundColor(EmberColors.cream)
+                        .foregroundColor(TevlePalette.ink)
                         .multilineTextAlignment(.leading)
                     
                     HStack(spacing: 12) {
                         Text("\(Int(entry.calories)) cal")
                         Text(entry.amountDisplayLabel)
                             .font(.caption)
-                            .foregroundColor(EmberColors.ember)
+                            .foregroundColor(AddFoodPalette.orange)
                     }
                     .font(.subheadline)
-                    .foregroundColor(EmberColors.cream.opacity(0.7))
+                    .foregroundColor(TevlePalette.secondary)
                 }
                 
                 Spacer(minLength: 8)
@@ -565,18 +560,15 @@ struct FoodEntryRow: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(entry.timestamp, style: .time)
                         .font(.caption)
-                        .foregroundColor(EmberColors.cream.opacity(0.6))
+                        .foregroundColor(TevlePalette.secondary)
                     
                     Image(systemName: "chevron.right")
                         .font(.caption2)
-                        .foregroundColor(EmberColors.cream.opacity(0.35))
+                        .foregroundColor(TevlePalette.secondary.opacity(0.55))
                 }
             }
             .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(EmberColors.lightPlum)
-            )
+            .background(FoodDiarySurface())
         }
         .buttonStyle(.plain)
         .accessibilityHint("Tap to edit amount. Swipe left to delete.")
@@ -616,17 +608,17 @@ struct RecentFoodRow: View {
             HStack(spacing: 10) {
                 Image(systemName: "clock.arrow.circlepath")
                     .font(.caption)
-                    .foregroundColor(EmberColors.ember)
+                    .foregroundColor(AddFoodPalette.orange)
                     .frame(width: 24, height: 24)
                     .background(
                         Circle()
-                            .fill(EmberColors.dusk)
+                            .fill(TevlePalette.canvas)
                     )
                 
                 Text(entry.name)
                     .font(.subheadline)
                     .fontWeight(.medium)
-                    .foregroundColor(EmberColors.cream)
+                    .foregroundColor(TevlePalette.ink)
                     .lineLimit(1)
                 
                 Spacer(minLength: 4)
@@ -634,23 +626,20 @@ struct RecentFoodRow: View {
                 HStack(spacing: 6) {
                     Text("\(Int(entry.calories)) cal")
                         .font(.caption)
-                        .foregroundColor(EmberColors.cream.opacity(0.7))
+                        .foregroundColor(TevlePalette.secondary)
                     if !entry.amountDisplayLabel.isEmpty {
                         Text(entry.amountDisplayLabel)
                             .font(.caption2)
-                            .foregroundColor(EmberColors.ember.opacity(0.85))
+                            .foregroundColor(AddFoodPalette.orange)
                     }
                     Image(systemName: "plus.circle.fill")
                         .font(.body)
-                        .foregroundColor(EmberColors.ember)
+                        .foregroundColor(AddFoodPalette.orange)
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(EmberColors.lightPlum)
-            )
+            .background(FoodDiarySurface(corner: 10))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Add \(entry.name), \(Int(entry.calories)) calories")
@@ -1554,6 +1543,20 @@ enum AddFoodPalette {
     static let tileBorder = Color(hex: "#E9E9EC")
     static let label = Color(hex: "#1C1C1E")
     static let heading = Color(hex: "#111111")
+}
+
+/// White diary card with the cream-border chrome used on Add Food tiles.
+struct FoodDiarySurface: View {
+    var corner: CGFloat = 16
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: corner, style: .continuous)
+            .fill(Color.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: corner, style: .continuous)
+                    .strokeBorder(TevlePalette.cardBorder, lineWidth: 1)
+            )
+    }
 }
 
 /// Light-gray square tile: orange icon centered above a dark label.
