@@ -8,7 +8,8 @@ enum MacrosCardChrome {
     static let gridSpacing: CGFloat = 12
     static let ringSize: CGFloat = 102
     static let ringLineWidth: CGFloat = 9
-    static let tileFill = Color(hex: "#F3F4F6")
+    static let tileFill = TevlePalette.card
+    static let tileBorder = TevlePalette.cardBorder
     
     /// Consumed / target, clamped to 0...1. A zero or negative target is an empty ring.
     static func clampedProgress(consumed: Double, target: Double) -> CGFloat {
@@ -55,7 +56,7 @@ struct MacrosCard: View {
         Text("Macros")
             .font(.headline)
             .fontWeight(.bold)
-            .foregroundColor(EmberColors.cream)
+            .foregroundColor(TevlePalette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
     
@@ -73,8 +74,7 @@ struct MacrosCard: View {
     }
     
     private var cardBackground: some View {
-        RoundedRectangle(cornerRadius: MacrosCardChrome.cardCornerRadius)
-            .fill(Color.white)
+        FoodDiarySurface(corner: MacrosCardChrome.cardCornerRadius)
     }
 }
 
@@ -156,7 +156,7 @@ struct DailyMacrosGrid: View {
     }
 }
 
-/// One light-gray tile: large ring (icon + value + target inside) and a name under it.
+/// One cream-bordered tile: large ring (icon + value + target inside) and a name under it.
 struct MacroCard: View {
     let name: String
     let consumed: Double
@@ -219,12 +219,16 @@ struct MacroCard: View {
         Text(name)
             .font(.caption)
             .fontWeight(.medium)
-            .foregroundColor(EmberColors.muted)
+            .foregroundColor(TevlePalette.secondary)
     }
     
     private var tileBackground: some View {
-        RoundedRectangle(cornerRadius: MacrosCardChrome.tileCornerRadius)
+        RoundedRectangle(cornerRadius: MacrosCardChrome.tileCornerRadius, style: .continuous)
             .fill(MacrosCardChrome.tileFill)
+            .overlay(
+                RoundedRectangle(cornerRadius: MacrosCardChrome.tileCornerRadius, style: .continuous)
+                    .strokeBorder(MacrosCardChrome.tileBorder, lineWidth: 1)
+            )
     }
 }
 
@@ -255,7 +259,7 @@ private struct MacroRingCenter: View {
     private var amountView: some View {
         Text(amountText)
             .font(.system(size: 22, weight: .bold, design: .rounded))
-            .foregroundColor(EmberColors.cream)
+            .foregroundColor(TevlePalette.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .monospacedDigit()
@@ -265,7 +269,7 @@ private struct MacroRingCenter: View {
     private var targetView: some View {
         Text(targetText)
             .font(.system(size: 11, weight: .medium, design: .rounded))
-            .foregroundColor(EmberColors.muted)
+            .foregroundColor(TevlePalette.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .monospacedDigit()
