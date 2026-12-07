@@ -2,26 +2,112 @@ import SwiftUI
 import SwiftData
 import UIKit
 
+/// Sheet and toast flags for Today's meals. Shared so the Food tab tiles
+/// open the same flows as the standalone diary without duplicating state.
+@MainActor
+final class FoodDiaryPresentation: ObservableObject {
+    @Published var showingAddFood = false
+    @Published var showingFoodScan = false
+    @Published var showingLabelScan = false
+    @Published var showingBarcodeScanner = false
+    @Published var scannedProduct: FoodProduct?
+    @Published var showingFoodSearch = false
+    @Published var entryToEdit: FoodEntry?
+    @Published var copyToastMessage: String?
+    @Published var showingScanSetupAlert = false
+    @Published var mealToShare: MealType?
+    @Published var copyFromTarget: FoodCopySheetTarget?
+    @Published var openSharedMeal: IncomingSharedMeal?
+
+    func presentAddFood() {
+        showingAddFood = true
+        AnalyticsService.track("FoodDiary.addFood", opensScreen: true)
+    }
+
+    func presentBarcodeScanner() {
+        showingBarcodeScanner = true
+        AnalyticsService.track("FoodDiary.barcodeScanner", opensScreen: true)
+    }
+
+    func presentFoodSearch() {
+        showingFoodSearch = true
+        AnalyticsService.track("FoodDiary.foodSearch", opensScreen: true)
+    }
+
+    func presentLabelScan() {
+        showingLabelScan = true
+        AnalyticsService.track("FoodDiary.labelScan", opensScreen: true)
+    }
+
+    func presentFoodScan() {
+        if FoodScanService.isConfigured {
+            showingFoodScan = true
+            AnalyticsService.track("FoodDiary.foodScan", opensScreen: true)
+        } else {
+            showingScanSetupAlert = true
+            AnalyticsService.track("FoodDiary.scanSetupAlert", opensScreen: false)
+        }
+    }
+}
+
 struct FoodDiaryView: View {
+    @StateObject private var presentation = FoodDiaryPresentation()
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                TevleScreenBackground()
+                FoodDiaryMealsBody(showsScanRow: true, presentation: presentation)
+            }
+            .navigationTitle("Food")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.light, for: .navigationBar)
+            .toolbarBackground(TevlePalette.canvas, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { presentation.presentAddFood() }) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title2)
+                            .foregroundColor(AddFoodPalette.orange)
+                    }
+                    .accessibilityLabel("Add food")
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+        .presentationBackground(TevlePalette.canvas)
+        .environment(\.colorScheme, .light)
+    }
+}
+
+/// Today's meals list: calories remaining, Search Foods, macros, recents,
+/// favorites, and Breakfast/Lunch/Dinner/Snacks. Used by the standalone Food
+/// diary and embedded on the Food tab under the four quick-action tiles.
+struct FoodDiaryMealsBody<Leading: View>: View {
+    var showsScanRow: Bool
+    @ObservedObject var presentation: FoodDiaryPresentation
+    var leading: Leading
+    private let includesLeading: Bool
+
     @EnvironmentObject var foodDataManager: FoodDataManager
     @EnvironmentObject var healthKitManager: HealthKitManager
     @EnvironmentObject var calorieGoalManager: CalorieGoalManager
     @EnvironmentObject var emberTalkManager: EmberTalkManager
-    @State private var showingAddFood = false
-    @State private var showingFoodScan = false
-    @State private var showingLabelScan = false
-    @State private var showingBarcodeScanner = false
-    @State private var scannedProduct: FoodProduct?
-    @State private var showingFoodSearch = false
-    @State private var entryToEdit: FoodEntry?
-    @State private var copyToastMessage: String?
-    @State private var showingScanSetupAlert = false
     @EnvironmentObject var friendsManager: FriendsManager
-    @State private var mealToShare: MealType?
-    @State private var copyFromTarget: FoodCopySheetTarget?
-    @State private var openSharedMeal: IncomingSharedMeal?
     @ObservedObject private var favorites = FavoritesStore.shared
-    
+
+    init(
+        showsScanRow: Bool,
+        presentation: FoodDiaryPresentation,
+        @ViewBuilder leading: () -> Leading
+    ) {
+        self.showsScanRow = showsScanRow
+        self._presentation = ObservedObject(wrappedValue: presentation)
+        self.leading = leading()
+        self.includesLeading = Leading.self != EmptyView.self
+    }
+
     /// The day currently shown on Food. Logging is today-only, so this is start of today.
     private var viewedDay: Date {
         Calendar.current.startOfDay(for: Date())
@@ -33,219 +119,206 @@ struct FoodDiaryView: View {
             consumed: foodDataManager.totalCaloriesConsumed
         )
     }
-    
-    var body: some View {
-        NavigationView {
-            ZStack {
-                TevleScreenBackground()
-                
-                List {
-                    Section {
-                        remainingCaloriesCard
-                    }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    
-                    if !friendsManager.incomingMeals.isEmpty {
-                        Section {
-                            ForEach(friendsManager.incomingMeals) { shared in
-                                Button { openSharedMeal = shared; AnalyticsService.track("FoodDiary.openSharedMeal", opensScreen: true) } label: { SharedMealBannerRow(meal: shared) }
-                                    .buttonStyle(.plain)
-                            }
-                        } header: {
-                            diarySectionTitle("Shared with you")
-                        }
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                    }
 
-                    Section {
-                        addFoodPanel
-                    }
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    
-                    Section {
-                        macrosSummaryCard
-                    }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    
-                    if !foodDataManager.recentFoodEntries.isEmpty {
-                        Section {
-                            ScrollView {
-                                VStack(spacing: 8) {
-                                    ForEach(foodDataManager.recentFoodEntries, id: \.id) { entry in
-                                        RecentFoodRow(entry: entry)
-                                            .environmentObject(foodDataManager)
-                                            .environmentObject(emberTalkManager)
-                                    }
-                                }
-                            }
-                            .frame(height: 184)
-                        } header: {
-                            diarySectionTitle("Recents")
+    var body: some View {
+        List {
+            if includesLeading {
+                leading
+            }
+
+            Section {
+                remainingCaloriesCard
+            }
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            if !friendsManager.incomingMeals.isEmpty {
+                Section {
+                    ForEach(friendsManager.incomingMeals) { shared in
+                        Button {
+                            presentation.openSharedMeal = shared
+                            AnalyticsService.track("FoodDiary.openSharedMeal", opensScreen: true)
+                        } label: {
+                            SharedMealBannerRow(meal: shared)
                         }
-                        .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+                        .buttonStyle(.plain)
                     }
-                    
-                    if !favorites.favorites.isEmpty {
-                        Section {
-                            ForEach(favorites.favorites, id: \.self) { item in
-                                FavoriteFoodRow(item: item)
+                } header: {
+                    diarySectionTitle("Shared with you")
+                }
+                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            }
+
+            Section {
+                addFoodPanel
+            }
+            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            Section {
+                macrosSummaryCard
+            }
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            if !foodDataManager.recentFoodEntries.isEmpty {
+                Section {
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            ForEach(foodDataManager.recentFoodEntries, id: \.id) { entry in
+                                RecentFoodRow(entry: entry)
                                     .environmentObject(foodDataManager)
                                     .environmentObject(emberTalkManager)
-                                    .padding(.vertical, 2)
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                        Button(role: .destructive) {
-                                            favorites.remove(item)
-                                            AnalyticsService.track("FoodDiary.favoriteRemoveSwipe")
-                                        } label: {
-                                            Label("Remove", systemImage: "star.slash")
-                                        }
-                                        .tint(.red)
-                                    }
                             }
-                        } header: {
-                            diarySectionTitle("Favorites")
                         }
-                        .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
                     }
+                    .frame(height: 184)
+                } header: {
+                    diarySectionTitle("Recents")
+                }
+                .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            }
 
-                    ForEach(MealType.allCases) { meal in
-                        mealTypeSection(for: meal)
+            if !favorites.favorites.isEmpty {
+                Section {
+                    ForEach(favorites.favorites, id: \.self) { item in
+                        FavoriteFoodRow(item: item)
+                            .environmentObject(foodDataManager)
+                            .environmentObject(emberTalkManager)
+                            .padding(.vertical, 2)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    favorites.remove(item)
+                                    AnalyticsService.track("FoodDiary.favoriteRemoveSwipe")
+                                } label: {
+                                    Label("Remove", systemImage: "star.slash")
+                                }
+                                .tint(.red)
+                            }
                     }
+                } header: {
+                    diarySectionTitle("Favorites")
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
+                .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
             }
-            .navigationTitle("Food")
-            .sheet(item: $copyFromTarget, onDismiss: {
-                AnalyticsService.endScreen("FoodDiary.copyFrom")
-                AnalyticsService.endScreen("FoodDiary.copyPreviousDay")
-                MealType.allCases.forEach { AnalyticsService.endScreen("FoodDiary.copyFrom.\($0.rawValue)") }
-            }) { target in
-                CopyFromSheet(targetMeal: target.meal, viewedDay: viewedDay) { count in
-                    showCopyToast(count == 0 ? "Nothing to copy" : "Copied \(count) item\(count == 1 ? "" : "s")")
-                }
-                .environmentObject(foodDataManager)
-            }
-            .sheet(item: $mealToShare, onDismiss: { MealType.allCases.forEach { AnalyticsService.endScreen("FoodDiary.shareMeal.\($0.rawValue)") } }) { meal in
-                ShareMealSheet(meal: meal, items: foodDataManager.entries(forMealType: meal))
-                    .environmentObject(friendsManager)
-            }
-            .sheet(item: $openSharedMeal, onDismiss: { AnalyticsService.endScreen("FoodDiary.openSharedMeal") }) { shared in
-                SharedMealDetailSheet(meal: shared) { count in
-                    showCopyToast("Added \(count) item\(count == 1 ? "" : "s")")
-                }
-                .environmentObject(friendsManager)
-                .environmentObject(foodDataManager)
-            }
-            .task { await friendsManager.fetchIncomingMeals() }
-            .refreshable { await friendsManager.fetchIncomingMeals() }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarColorScheme(.light, for: .navigationBar)
-            .toolbarBackground(TevlePalette.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: { showingAddFood = true; AnalyticsService.track("FoodDiary.addFood", opensScreen: true) }) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title2)
-                            .foregroundColor(AddFoodPalette.orange)
-                    }
-                    .accessibilityLabel("Add food")
-                }
-            }
-            .sheet(isPresented: $showingAddFood, onDismiss: { AnalyticsService.endScreen("FoodDiary.addFood") }) {
-                AddFoodView(isPresented: $showingAddFood)
-                    .environmentObject(foodDataManager)
-                    .environmentObject(emberTalkManager)
-            }
-            .sheet(isPresented: $showingFoodScan, onDismiss: { AnalyticsService.endScreen("FoodDiary.foodScan") }) {
-                FoodScanSheet(isPresented: $showingFoodScan)
-                    .environmentObject(foodDataManager)
-                    .environmentObject(emberTalkManager)
-            }
-            .sheet(isPresented: $showingLabelScan, onDismiss: { AnalyticsService.endScreen("FoodDiary.labelScan") }) {
-                ScanLabelSheet(isPresented: $showingLabelScan)
-                    .environmentObject(foodDataManager)
-                    .environmentObject(emberTalkManager)
-            }
-            .alert("AI scan isn't set up yet", isPresented: $showingScanSetupAlert) {
-                Button("Enter manually") {
-                    showingAddFood = true; AnalyticsService.track("FoodDiary.addFood", opensScreen: true)
-                }
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Add an OpenAI API key on this device to estimate nutrition from photos, or enter the meal by hand.")
-            }
-            .sheet(isPresented: $showingBarcodeScanner, onDismiss: { AnalyticsService.endScreen("FoodDiary.barcodeScanner") }) {
-                BarcodeScannerView(
-                    isPresented: $showingBarcodeScanner,
-                    scannedProduct: $scannedProduct
-                )
-            }
-            .sheet(isPresented: $showingFoodSearch, onDismiss: { AnalyticsService.endScreen("FoodDiary.foodSearch") }) {
-                FoodSearchView(isPresented: $showingFoodSearch)
-                    .environmentObject(foodDataManager)
-                    .environmentObject(emberTalkManager)
-            }
-            .sheet(item: $scannedProduct) { product in
-                FoodServingSheet(
-                    isPresented: Binding(
-                        get: { scannedProduct != nil },
-                        set: { if !$0 { scannedProduct = nil } }
-                    ),
-                    product: product,
-                    onConfirm: { entry in
-                        foodDataManager.addFoodEntry(entry)
-                        emberTalkManager.showFoodPhrase()
-                        scannedProduct = nil
-                    }
-                )
-            }
-            .sheet(isPresented: Binding(
-                get: { entryToEdit != nil },
-                set: { if !$0 { entryToEdit = nil } }
-            )) {
-                if let entry = entryToEdit {
-                    EditServingsView(entry: entry, isPresentedEntry: $entryToEdit)
-                        .environmentObject(foodDataManager)
-                }
-            }
-            .overlay(alignment: .bottom) {
-                if let copyToastMessage {
-                    Text(copyToastMessage)
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .foregroundColor(TevlePalette.ink)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(
-                            Capsule()
-                                .fill(Color.white)
-                                .overlay(
-                                    Capsule()
-                                        .strokeBorder(AddFoodPalette.orange.opacity(0.45), lineWidth: 1)
-                                )
-                        )
-                        .padding(.bottom, 24)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .allowsHitTesting(false)
-                }
+
+            ForEach(MealType.allCases) { meal in
+                mealTypeSection(for: meal)
             }
         }
-        .navigationViewStyle(.stack)
-        .presentationBackground(TevlePalette.canvas)
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .tevleTabBarContentInset()
+        .sheet(item: $presentation.copyFromTarget, onDismiss: {
+            AnalyticsService.endScreen("FoodDiary.copyFrom")
+            AnalyticsService.endScreen("FoodDiary.copyPreviousDay")
+            MealType.allCases.forEach { AnalyticsService.endScreen("FoodDiary.copyFrom.\($0.rawValue)") }
+        }) { target in
+            CopyFromSheet(targetMeal: target.meal, viewedDay: viewedDay) { count in
+                showCopyToast(count == 0 ? "Nothing to copy" : "Copied \(count) item\(count == 1 ? "" : "s")")
+            }
+            .environmentObject(foodDataManager)
+        }
+        .sheet(item: $presentation.mealToShare, onDismiss: { MealType.allCases.forEach { AnalyticsService.endScreen("FoodDiary.shareMeal.\($0.rawValue)") } }) { meal in
+            ShareMealSheet(meal: meal, items: foodDataManager.entries(forMealType: meal))
+                .environmentObject(friendsManager)
+        }
+        .sheet(item: $presentation.openSharedMeal, onDismiss: { AnalyticsService.endScreen("FoodDiary.openSharedMeal") }) { shared in
+            SharedMealDetailSheet(meal: shared) { count in
+                showCopyToast("Added \(count) item\(count == 1 ? "" : "s")")
+            }
+            .environmentObject(friendsManager)
+            .environmentObject(foodDataManager)
+        }
+        .task { await friendsManager.fetchIncomingMeals() }
+        .refreshable { await friendsManager.fetchIncomingMeals() }
+        .sheet(isPresented: $presentation.showingAddFood, onDismiss: { AnalyticsService.endScreen("FoodDiary.addFood") }) {
+            AddFoodView(isPresented: $presentation.showingAddFood)
+                .environmentObject(foodDataManager)
+                .environmentObject(emberTalkManager)
+        }
+        .sheet(isPresented: $presentation.showingFoodScan, onDismiss: { AnalyticsService.endScreen("FoodDiary.foodScan") }) {
+            FoodScanSheet(isPresented: $presentation.showingFoodScan)
+                .environmentObject(foodDataManager)
+                .environmentObject(emberTalkManager)
+        }
+        .sheet(isPresented: $presentation.showingLabelScan, onDismiss: { AnalyticsService.endScreen("FoodDiary.labelScan") }) {
+            ScanLabelSheet(isPresented: $presentation.showingLabelScan)
+                .environmentObject(foodDataManager)
+                .environmentObject(emberTalkManager)
+        }
+        .alert("AI scan isn't set up yet", isPresented: $presentation.showingScanSetupAlert) {
+            Button("Enter manually") {
+                presentation.presentAddFood()
+            }
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Add an OpenAI API key on this device to estimate nutrition from photos, or enter the meal by hand.")
+        }
+        .sheet(isPresented: $presentation.showingBarcodeScanner, onDismiss: { AnalyticsService.endScreen("FoodDiary.barcodeScanner") }) {
+            BarcodeScannerView(
+                isPresented: $presentation.showingBarcodeScanner,
+                scannedProduct: $presentation.scannedProduct
+            )
+        }
+        .sheet(isPresented: $presentation.showingFoodSearch, onDismiss: { AnalyticsService.endScreen("FoodDiary.foodSearch") }) {
+            FoodSearchView(isPresented: $presentation.showingFoodSearch)
+                .environmentObject(foodDataManager)
+                .environmentObject(emberTalkManager)
+        }
+        .sheet(item: $presentation.scannedProduct) { product in
+            FoodServingSheet(
+                isPresented: Binding(
+                    get: { presentation.scannedProduct != nil },
+                    set: { if !$0 { presentation.scannedProduct = nil } }
+                ),
+                product: product,
+                onConfirm: { entry in
+                    foodDataManager.addFoodEntry(entry)
+                    emberTalkManager.showFoodPhrase()
+                    presentation.scannedProduct = nil
+                }
+            )
+        }
+        .sheet(isPresented: Binding(
+            get: { presentation.entryToEdit != nil },
+            set: { if !$0 { presentation.entryToEdit = nil } }
+        )) {
+            if let entry = presentation.entryToEdit {
+                EditServingsView(entry: entry, isPresentedEntry: $presentation.entryToEdit)
+                    .environmentObject(foodDataManager)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if let copyToastMessage = presentation.copyToastMessage {
+                Text(copyToastMessage)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .foregroundColor(TevlePalette.ink)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(
+                        Capsule()
+                            .fill(Color.white)
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(AddFoodPalette.orange.opacity(0.45), lineWidth: 1)
+                            )
+                    )
+                    .padding(.bottom, 24)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .allowsHitTesting(false)
+            }
+        }
         .environment(\.colorScheme, .light)
     }
 
@@ -290,24 +363,30 @@ struct FoodDiaryView: View {
     }
     
     /// Add Food entry panel, matched to docs/mocks/add-food-v1.png.
+    /// On the Food tab the heading and scan tiles are omitted so they do not
+    /// duplicate the four quick actions; Search Foods stays.
     private var addFoodPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Add Food")
-                .font(.system(size: 28, weight: .bold))
-                .foregroundColor(AddFoodPalette.heading)
-                .accessibilityAddTraits(.isHeader)
+            if showsScanRow {
+                Text("Add Food")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundColor(AddFoodPalette.heading)
+                    .accessibilityAddTraits(.isHeader)
+            }
             searchFoodButton
-            HStack(spacing: 12) {
-                scanBarcodeButton
-                scanFoodButton
-                scanLabelButton
+            if showsScanRow {
+                HStack(spacing: 12) {
+                    scanBarcodeButton
+                    scanFoodButton
+                    scanLabelButton
+                }
             }
         }
         .buttonStyle(.plain)
     }
 
     private var scanFoodButton: some View {
-        Button(action: presentFoodScan) {
+        Button(action: { presentation.presentFoodScan() }) {
             AddFoodTile(icon: "camera.fill", title: "Scan Food")
         }
         .buttonStyle(.plain)
@@ -315,30 +394,22 @@ struct FoodDiaryView: View {
     }
 
     private var scanLabelButton: some View {
-        Button(action: { showingLabelScan = true; AnalyticsService.track("FoodDiary.labelScan", opensScreen: true) }) {
+        Button(action: { presentation.presentLabelScan() }) {
             AddFoodTile(icon: "list.bullet.rectangle.portrait", title: "Scan Label")
         }
         .buttonStyle(.plain)
         .accessibilityHint("Photograph a Nutrition or Supplement Facts label to save it as a custom food")
     }
 
-    private func presentFoodScan() {
-        if FoodScanService.isConfigured {
-            showingFoodScan = true; AnalyticsService.track("FoodDiary.foodScan", opensScreen: true)
-        } else {
-            showingScanSetupAlert = true; AnalyticsService.track("FoodDiary.scanSetupAlert", opensScreen: false)
-        }
-    }
-    
     private var scanBarcodeButton: some View {
-        Button(action: { showingBarcodeScanner = true; AnalyticsService.track("FoodDiary.barcodeScanner", opensScreen: true) }) {
+        Button(action: { presentation.presentBarcodeScanner() }) {
             AddFoodTile(icon: "barcode.viewfinder", title: "Scan Barcode")
         }
         .buttonStyle(.plain)
     }
 
     private var searchFoodButton: some View {
-        Button(action: { showingFoodSearch = true; AnalyticsService.track("FoodDiary.foodSearch", opensScreen: true) }) {
+        Button(action: { presentation.presentFoodSearch() }) {
             HStack(spacing: 14) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 26, weight: .semibold))
@@ -385,7 +456,7 @@ struct FoodDiaryView: View {
             } else {
                 ForEach(items, id: \.id) { entry in
                     FoodEntryRow(entry: entry) {
-                        entryToEdit = entry
+                        presentation.entryToEdit = entry
                     }
                     .environmentObject(foodDataManager)
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
@@ -459,7 +530,7 @@ struct FoodDiaryView: View {
                             Label("Copy yesterday", systemImage: "doc.on.doc")
                         }
                         Button {
-                            copyFromTarget = .meal(meal)
+                            presentation.copyFromTarget = .meal(meal)
                             AnalyticsService.track("FoodDiary.copyFrom.\(meal.rawValue)", opensScreen: true)
                         } label: {
                             Label("Copy from a date…", systemImage: "calendar")
@@ -475,7 +546,7 @@ struct FoodDiaryView: View {
                         if items.isEmpty {
                             showCopyToast("Add food to this meal to share it")
                         } else {
-                            mealToShare = meal
+                            presentation.mealToShare = meal
                             AnalyticsService.track("FoodDiary.shareMeal.\(meal.rawValue)", opensScreen: true)
                         }
                     } label: {
@@ -515,14 +586,23 @@ struct FoodDiaryView: View {
 
     private func showCopyToast(_ message: String) {
         withAnimation(.easeInOut(duration: 0.2)) {
-            copyToastMessage = message
+            presentation.copyToastMessage = message
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_600_000_000)
             withAnimation(.easeInOut(duration: 0.25)) {
-                if copyToastMessage == message {
-                    copyToastMessage = nil
+                if presentation.copyToastMessage == message {
+                    presentation.copyToastMessage = nil
                 }
             }
+        }
+    }
+}
+
+extension FoodDiaryMealsBody where Leading == EmptyView {
+    init(showsScanRow: Bool, presentation: FoodDiaryPresentation) {
+        self.init(showsScanRow: showsScanRow, presentation: presentation) {
+            EmptyView()
         }
     }
 }
@@ -1572,7 +1652,7 @@ struct AddFoodTile: View {
 }
 
 /// Meal-header or whole-day copy sheet destination.
-private enum FoodCopySheetTarget: Identifiable, Sendable {
+enum FoodCopySheetTarget: Identifiable, Sendable {
     case meal(MealType)
     case entireDay
 
