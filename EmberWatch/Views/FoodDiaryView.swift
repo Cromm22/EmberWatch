@@ -83,15 +83,16 @@ struct FoodDiaryView: View {
 
 /// Today's meals list: calories remaining, Search Foods, macros, recents,
 /// favorites, and Breakfast/Lunch/Dinner/Snacks. Used by the standalone Food
-/// diary and embedded on the Food tab under the four quick-action tiles.
+/// diary and embedded on the Food tab. The hub can hide calories and Search
+/// Foods so it can render them above the four quick-action tiles.
 struct FoodDiaryMealsBody<Leading: View>: View {
     var showsScanRow: Bool
+    var showsCaloriesAndSearch: Bool
     @ObservedObject var presentation: FoodDiaryPresentation
     var leading: Leading
     private let includesLeading: Bool
 
     @EnvironmentObject var foodDataManager: FoodDataManager
-    @EnvironmentObject var healthKitManager: HealthKitManager
     @EnvironmentObject var calorieGoalManager: CalorieGoalManager
     @EnvironmentObject var emberTalkManager: EmberTalkManager
     @EnvironmentObject var friendsManager: FriendsManager
@@ -99,10 +100,12 @@ struct FoodDiaryMealsBody<Leading: View>: View {
 
     init(
         showsScanRow: Bool,
+        showsCaloriesAndSearch: Bool = true,
         presentation: FoodDiaryPresentation,
         @ViewBuilder leading: () -> Leading
     ) {
         self.showsScanRow = showsScanRow
+        self.showsCaloriesAndSearch = showsCaloriesAndSearch
         self._presentation = ObservedObject(wrappedValue: presentation)
         self.leading = leading()
         self.includesLeading = Leading.self != EmptyView.self
@@ -113,25 +116,20 @@ struct FoodDiaryMealsBody<Leading: View>: View {
         Calendar.current.startOfDay(for: Date())
     }
 
-    var remainingCalories: Double {
-        calorieGoalManager.calculateRemainingCalories(
-            burned: healthKitManager.totalCaloriesBurned,
-            consumed: foodDataManager.totalCaloriesConsumed
-        )
-    }
-
     var body: some View {
         List {
             if includesLeading {
                 leading
             }
 
-            Section {
-                remainingCaloriesCard
+            if showsCaloriesAndSearch {
+                Section {
+                    FoodDiaryCaloriesRemainingCard()
+                }
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
             }
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
 
             if !friendsManager.incomingMeals.isEmpty {
                 Section {
@@ -152,12 +150,14 @@ struct FoodDiaryMealsBody<Leading: View>: View {
                 .listRowBackground(Color.clear)
             }
 
-            Section {
-                addFoodPanel
+            if showsCaloriesAndSearch {
+                Section {
+                    addFoodPanel
+                }
+                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
             }
-            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
 
             Section {
                 macrosSummaryCard
@@ -330,41 +330,9 @@ struct FoodDiaryMealsBody<Leading: View>: View {
             .textCase(nil)
     }
     
-    private var remainingCaloriesCard: some View {
-        HStack(alignment: .center, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Calories")
-                    .font(.headline)
-                    .foregroundColor(TevlePalette.ink)
-                
-                Text(remainingCalories >= 0 ? "remaining" : "over")
-                    .font(.subheadline)
-                    .foregroundColor(TevlePalette.secondary)
-                    .accessibilityHidden(true)
-            }
-            
-            Spacer(minLength: 8)
-            
-            Text(Int(remainingCalories).formatted())
-                .font(.system(size: 48, weight: .bold, design: .rounded))
-                .foregroundColor(AddFoodPalette.orange)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .monospacedDigit()
-                .accessibilityLabel("\(Int(remainingCalories)) calories \(remainingCalories >= 0 ? "remaining" : "over")")
-            
-            Image(systemName: remainingCalories >= 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .font(.title2)
-                .foregroundColor(remainingCalories >= 0 ? Color.green : AddFoodPalette.orange)
-                .accessibilityHidden(true)
-        }
-        .padding()
-        .background(FoodDiarySurface())
-    }
-    
     /// Add Food entry panel, matched to docs/mocks/add-food-v1.png.
-    /// On the Food tab the heading and scan tiles are omitted so they do not
-    /// duplicate the four quick actions; Search Foods stays.
+    /// Shown on the standalone Today's meals screen. The Food tab hub renders
+    /// Search Foods above the quick-action tiles instead, and omits this panel.
     private var addFoodPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
             if showsScanRow {
@@ -373,7 +341,9 @@ struct FoodDiaryMealsBody<Leading: View>: View {
                     .foregroundColor(AddFoodPalette.heading)
                     .accessibilityAddTraits(.isHeader)
             }
-            searchFoodButton
+            FoodDiarySearchFoodsButton {
+                presentation.presentFoodSearch()
+            }
             if showsScanRow {
                 HStack(spacing: 12) {
                     scanBarcodeButton
@@ -404,27 +374,6 @@ struct FoodDiaryMealsBody<Leading: View>: View {
     private var scanBarcodeButton: some View {
         Button(action: { presentation.presentBarcodeScanner() }) {
             AddFoodTile(icon: "barcode.viewfinder", title: "Scan Barcode")
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var searchFoodButton: some View {
-        Button(action: { presentation.presentFoodSearch() }) {
-            HStack(spacing: 14) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 26, weight: .semibold))
-                Text("Search Foods")
-                    .font(.system(size: 22, weight: .semibold))
-            }
-            .foregroundColor(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 70)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(AddFoodPalette.orange)
-                    .shadow(color: AddFoodPalette.orange.opacity(0.25), radius: 6, y: 3)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -600,10 +549,86 @@ struct FoodDiaryMealsBody<Leading: View>: View {
 }
 
 extension FoodDiaryMealsBody where Leading == EmptyView {
-    init(showsScanRow: Bool, presentation: FoodDiaryPresentation) {
-        self.init(showsScanRow: showsScanRow, presentation: presentation) {
+    init(showsScanRow: Bool, showsCaloriesAndSearch: Bool = true, presentation: FoodDiaryPresentation) {
+        self.init(
+            showsScanRow: showsScanRow,
+            showsCaloriesAndSearch: showsCaloriesAndSearch,
+            presentation: presentation
+        ) {
             EmptyView()
         }
+    }
+}
+
+/// Calories remaining card used by Today's meals and the Add Food hub.
+struct FoodDiaryCaloriesRemainingCard: View {
+    @EnvironmentObject var foodDataManager: FoodDataManager
+    @EnvironmentObject var healthKitManager: HealthKitManager
+    @EnvironmentObject var calorieGoalManager: CalorieGoalManager
+
+    private var remainingCalories: Double {
+        calorieGoalManager.calculateRemainingCalories(
+            burned: healthKitManager.totalCaloriesBurned,
+            consumed: foodDataManager.totalCaloriesConsumed
+        )
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Calories")
+                    .font(.headline)
+                    .foregroundColor(TevlePalette.ink)
+
+                Text(remainingCalories >= 0 ? "remaining" : "over")
+                    .font(.subheadline)
+                    .foregroundColor(TevlePalette.secondary)
+                    .accessibilityHidden(true)
+            }
+
+            Spacer(minLength: 8)
+
+            Text(Int(remainingCalories).formatted())
+                .font(.system(size: 48, weight: .bold, design: .rounded))
+                .foregroundColor(AddFoodPalette.orange)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .monospacedDigit()
+                .accessibilityLabel("\(Int(remainingCalories)) calories \(remainingCalories >= 0 ? "remaining" : "over")")
+
+            Image(systemName: remainingCalories >= 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .font(.title2)
+                .foregroundColor(remainingCalories >= 0 ? Color.green : AddFoodPalette.orange)
+                .accessibilityHidden(true)
+        }
+        .padding()
+        .background(FoodDiarySurface())
+    }
+}
+
+/// Orange Search Foods bar used by Today's meals and the Add Food hub.
+struct FoodDiarySearchFoodsButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 26, weight: .semibold))
+                Text("Search Foods")
+                    .font(.system(size: 22, weight: .semibold))
+            }
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 70)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(AddFoodPalette.orange)
+                    .shadow(color: AddFoodPalette.orange.opacity(0.25), radius: 6, y: 3)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 }
 
