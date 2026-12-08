@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Food tab, matched to the Add Food mock. Tiles only open existing flows.
-/// Content below the four tiles is the shared Today's meals diary body.
+/// Calories remaining and Search Foods sit above the four tiles; Macros,
+/// Recents, Favorites, and meals from Today's meals follow below.
 struct AddFoodHubView: View {
     @EnvironmentObject var foodDataManager: FoodDataManager
     @EnvironmentObject var router: TevleRouter
@@ -11,11 +12,31 @@ struct AddFoodHubView: View {
         NavigationView {
             ZStack {
                 TevleScreenBackground()
-                FoodDiaryMealsBody(showsScanRow: false, presentation: presentation) {
+                FoodDiaryMealsBody(
+                    showsScanRow: false,
+                    showsCaloriesAndSearch: false,
+                    presentation: presentation
+                ) {
                     Section {
                         header
                     }
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+
+                    Section {
+                        FoodDiaryCaloriesRemainingCard()
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+
+                    Section {
+                        FoodDiarySearchFoodsButton {
+                            presentation.presentFoodSearch()
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
 
