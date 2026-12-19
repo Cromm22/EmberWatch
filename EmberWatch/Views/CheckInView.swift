@@ -381,12 +381,15 @@ enum CheckInAI {
         Never encourage undereating, skipping meals, large calorie deficits or rapid weight loss; never praise eating less.
         Stay weight-neutral, never shame or guilt. If calories remaining is negative, don't scold; suggest balance.
         """
-        var msgs: [[String: String]] = [["role": "system", "content": system]]
+        var msgs: [[String: Any]] = [["role": "system", "content": system]]
         for m in history { msgs.append(["role": m.fromUser ? "user" : "assistant", "content": m.text]) }
-        let body: [String: Any] = ["model": "gpt-4o-mini", "messages": msgs, "temperature": 0.7, "max_tokens": 220]
-        guard let url = URL(string: "https://api.openai.com/v1/chat/completions"),
-              let data = try? JSONSerialization.data(withJSONObject: body) else { return nil }
-        var req = URLRequest(url: url, timeoutInterval: 20)
+        let body = OpenAIChatCompletions.requestBody(
+            messages: msgs,
+            temperature: 0.7,
+            maxCompletionTokens: 220
+        )
+        guard let data = try? JSONSerialization.data(withJSONObject: body) else { return nil }
+        var req = URLRequest(url: OpenAIChatCompletions.endpoint, timeoutInterval: 20)
         req.httpMethod = "POST"
         req.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
