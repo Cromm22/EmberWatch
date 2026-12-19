@@ -179,9 +179,6 @@ enum FoodScanJPEG {
 // MARK: - Service
 
 enum FoodScanService: Sendable {
-    nonisolated private static let endpoint = URL(string: "https://api.openai.com/v1/chat/completions")!
-    nonisolated private static let modelName = "gpt-4o"
-
     nonisolated private static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 45
@@ -227,7 +224,7 @@ enum FoodScanService: Sendable {
             throw FoodScanError.imageEncodingFailed
         }
 
-        var request = URLRequest(url: endpoint)
+        var request = URLRequest(url: OpenAIChatCompletions.endpoint)
         request.httpMethod = "POST"
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -328,43 +325,25 @@ enum FoodScanService: Sendable {
         return trimmed
     }
 
-    nonisolated private static func makeRequestBody(jpegData: Data) throws -> Data {
-        let base64 = jpegData.base64EncodedString()
-        let dataURI = "data:image/jpeg;base64,\(base64)"
-        let body: [String: Any] = [
-            "model": modelName,
-            "temperature": 0.2,
-            "response_format": [
-                "type": "json_schema",
-                "json_schema": [
-                    "name": "food_scan_result",
-                    "strict": true,
-                    "schema": try jsonSchemaObject()
-                ]
-            ],
-            "messages": [
-                [
-                    "role": "system",
-                    "content": systemPrompt
-                ],
+    /// Meal-photo Chat Completions body. Internal so payload tests can inspect it.
+    nonisolated static func makeRequestBody(jpegData: Data) throws -> Data {
+        let body = OpenAIChatCompletions.requestBody(
+            messages: [
+                ["role": "system", "content": systemPrompt],
                 [
                     "role": "user",
-                    "content": [
-                        [
-                            "type": "text",
-                            "text": userPrompt
-                        ],
-                        [
-                            "type": "image_url",
-                            "image_url": [
-                                "url": dataURI,
-                                "detail": "high"
-                            ]
-                        ]
-                    ]
+                    "content": OpenAIChatCompletions.visionUserContent(
+                        text: userPrompt,
+                        jpegData: jpegData
+                    )
                 ]
-            ]
-        ]
+            ],
+            temperature: 0.2,
+            responseFormat: OpenAIChatCompletions.jsonSchemaFormat(
+                name: "food_scan_result",
+                schema: try jsonSchemaObject()
+            )
+        )
         return try JSONSerialization.data(withJSONObject: body)
     }
 
@@ -658,7 +637,7 @@ extension FoodScanService {
         guard let apiKey else { throw FoodScanError.missingAPIKey }
         guard !jpegData.isEmpty else { throw FoodScanError.imageEncodingFailed }
 
-        var request = URLRequest(url: endpoint)
+        var request = URLRequest(url: OpenAIChatCompletions.endpoint)
         request.httpMethod = "POST"
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -692,8 +671,8 @@ extension FoodScanService {
         return label
     }
 
-    nonisolated private static func makeLabelRequestBody(jpegData: Data) throws -> Data {
-        let dataURI = "data:image/jpeg;base64,\(jpegData.base64EncodedString())"
+    /// Nutrition-label Chat Completions body. Internal so payload tests can inspect it.
+    nonisolated static func makeLabelRequestBody(jpegData: Data) throws -> Data {
         let schemaJSON = """
         {"type":"object","additionalProperties":false,
          "required":["name","serving_size_text","serving_grams","servings_per_container","calories","protein_g","carbs_g","sugars_g","fiber_g","fat_g","saturated_fat_g","sodium_mg"],
@@ -706,14 +685,8 @@ extension FoodScanService {
         """
         guard let schemaData = schemaJSON.data(using: .utf8) else { throw FoodScanError.unparsable }
         let schema = try JSONSerialization.jsonObject(with: schemaData)
-        let body: [String: Any] = [
-            "model": modelName,
-            "temperature": 0,
-            "response_format": [
-                "type": "json_schema",
-                "json_schema": ["name": "nutrition_label", "strict": true, "schema": schema]
-            ],
-            "messages": [
+        let body = OpenAIChatCompletions.requestBody(
+            messages: [
                 ["role": "system", "content": """
                 You transcribe Nutrition Facts and Supplement Facts panels exactly as printed. \
                 Report values PER SERVING as printed on the label, never estimates. Use 0 for \
@@ -721,12 +694,20 @@ extension FoodScanService {
                 if printed, else 0. name is the product name if visible, else empty. \
                 Respond only with the JSON schema.
                 """],
-                ["role": "user", "content": [
-                    ["type": "text", "text": "Read this nutrition or supplement facts label."],
-                    ["type": "image_url", "image_url": ["url": dataURI, "detail": "high"]]
-                ]]
-            ]
-        ]
+                [
+                    "role": "user",
+                    "content": OpenAIChatCompletions.visionUserContent(
+                        text: "Read this nutrition or supplement facts label.",
+                        jpegData: jpegData
+                    )
+                ]
+            ],
+            temperature: 0,
+            responseFormat: OpenAIChatCompletions.jsonSchemaFormat(
+                name: "nutrition_label",
+                schema: schema
+            )
+        )
         return try JSONSerialization.data(withJSONObject: body)
     }
 }

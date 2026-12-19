@@ -90,6 +90,7 @@
 		EVOCEL000000000000000002 /* EvolutionCelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EVOCEL000000000000000001 /* EvolutionCelebrationView.swift */; };
 		EQVIEW000000000000000002 /* EquipmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQVIEW000000000000000001 /* EquipmentView.swift */; };
 		F0ODSCAN0000000000000002 /* FoodScanService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0ODSCAN0000000000000001 /* FoodScanService.swift */; };
+		OAI6LUNA0000000000000002 /* OpenAIChatCompletions.swift in Sources */ = {isa = PBXBuildFile; fileRef = OAI6LUNA0000000000000001 /* OpenAIChatCompletions.swift */; };
 		F0ODSCANV000000000000002 /* FoodScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0ODSCANV000000000000001 /* FoodScanView.swift */; };
 		TEVTHEME00000000000002 /* TevleTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = TEVTHEME00000000000001 /* TevleTheme.swift */; };
 		TODAYHOME000000000002 /* TodayHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = TODAYHOME000000000001 /* TodayHomeView.swift */; };
@@ -189,6 +190,7 @@
 		EVOCEL000000000000000001 /* EvolutionCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionCelebrationView.swift; sourceTree = "<group>"; };
 		EQVIEW000000000000000001 /* EquipmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentView.swift; sourceTree = "<group>"; };
 		F0ODSCAN0000000000000001 /* FoodScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodScanService.swift; sourceTree = "<group>"; };
+		OAI6LUNA0000000000000001 /* OpenAIChatCompletions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIChatCompletions.swift; sourceTree = "<group>"; };
 		F0ODSCANV000000000000001 /* FoodScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodScanView.swift; sourceTree = "<group>"; };
 		TEVTHEME00000000000001 /* TevleTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TevleTheme.swift; sourceTree = "<group>"; };
 		TODAYHOME000000000001 /* TodayHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayHomeView.swift; sourceTree = "<group>"; };
@@ -334,6 +336,7 @@
 			children = (
 				E207C3D8A8E94B9795D0B344 /* FoodLookupService.swift */,
 				F0ODSCAN0000000000000001 /* FoodScanService.swift */,
+				OAI6LUNA0000000000000001 /* OpenAIChatCompletions.swift */,
 				FN4MEFMT0000000000000001 /* FoodNameFormatting.swift */,
 			);
 			path = Services;
@@ -486,6 +489,7 @@
 				764DDF56756743BC868300EF /* BarcodeScannerView.swift in Sources */,
 				8F2CDB3CB6AF4483BE07C4BB /* FoodLookupService.swift in Sources */,
 				F0ODSCAN0000000000000002 /* FoodScanService.swift in Sources */,
+				OAI6LUNA0000000000000002 /* OpenAIChatCompletions.swift in Sources */,
 				F0ODSCANV000000000000002 /* FoodScanView.swift in Sources */,
 				FN4MEFMT0000000000000002 /* FoodNameFormatting.swift in Sources */,
 				17A3DEE4B67041BFA987AF40 /* WaterManager.swift in Sources */,
